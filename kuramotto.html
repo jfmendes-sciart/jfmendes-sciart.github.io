@@ -1,26 +1,23 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Two-Lobe SCN Circadian Splitting Simulator — Goltsev &amp; Mendes (2026)</title>
+<title>Kuramoto Model Network Simulator</title>
 <style>
   :root {
     --bg-main: #070d19;
     --bg-panel: #0e1629;
-    --bg-card: #131e36;
-    --bg-input: #192642;
-    --border: #1e2d4d;
-    --border-bright: #2e4370;
-    --text-main: #e6eefc;
-    --text-dim: #8da0c4;
-    --text-muted: #5a6e94;
+    --bg-card: #121c33;
+    --bg-control: #18243f;
+    --bg-control-hover: #213154;
+    --border-color: #1e2c4a;
+    --text-primary: #eef4ff;
+    --text-secondary: #8ea1c4;
+    --text-muted: #5a6d91;
+    --accent-teal: #4ee2b5;
     --accent-cyan: #5ce1e6;
-    --accent-teal: #38d9a9;
-    --accent-coral: #ff6b6b;
-    --accent-amber: #ffd166;
-    --accent-blue: #4dabf7;
-    --accent-purple: #b197fc;
+    --accent-coral: #e05a6d;
   }
 
   * {
@@ -35,13 +32,12 @@
     height: 100vh;
     overflow: hidden;
     background-color: var(--bg-main);
-    color: var(--text-main);
+    color: var(--text-primary);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
     font-size: 12px;
-    line-height: 1.3;
   }
 
-  #app {
+  .app-shell {
     display: flex;
     flex-direction: column;
     width: 100vw;
@@ -50,78 +46,72 @@
     gap: 8px;
   }
 
-  /* Header Bar */
-  header {
+  /* Header */
+  .top-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     background: var(--bg-panel);
-    border: 1px solid var(--border);
+    border: 1px solid var(--border-color);
     border-radius: 8px;
-    padding: 6px 14px;
+    padding: 0 14px;
     height: 44px;
     flex-shrink: 0;
   }
 
-  .header-title {
+  .header-left {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
   }
 
-  .header-title h1 {
-    font-size: 15px;
+  .app-title {
+    font-size: 17px;
     font-weight: 700;
-    letter-spacing: 0.2px;
+    letter-spacing: -0.2px;
     color: #ffffff;
     white-space: nowrap;
   }
 
-  .header-eq {
+  .formula-strip {
+    display: flex;
+    align-items: center;
+    gap: 18px;
     font-family: "Cambria Math", "Times New Roman", Georgia, serif;
-    font-size: 13px;
-    color: var(--accent-cyan);
-    background: rgba(92, 225, 230, 0.08);
-    border: 1px solid rgba(92, 225, 230, 0.2);
-    padding: 2px 10px;
-    border-radius: 5px;
+    font-size: 14.5px;
+    color: #dbe8ff;
     white-space: nowrap;
   }
 
-  .header-metrics {
-    display: flex;
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
     align-items: center;
-    gap: 10px;
+    vertical-align: middle;
+    font-size: 12px;
+    line-height: 1.05;
+    margin: 0 2px;
   }
 
-  .metric-pill {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    background: var(--bg-card);
-    border: 1px solid var(--border);
+  .frac > span:first-child {
+    border-bottom: 1px solid #dbe8ff;
+    padding: 0 3px 1px 3px;
+  }
+
+  .frac > span:last-child {
+    padding: 1px 3px 0 3px;
+  }
+
+  .header-badge {
+    background: var(--bg-control);
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
     padding: 3px 9px;
-    border-radius: 5px;
-    font-size: 11.5px;
-    white-space: nowrap;
-  }
-
-  .metric-pill .lbl {
-    color: var(--text-dim);
-  }
-
-  .metric-pill .val {
-    font-weight: 700;
+    font-size: 11px;
+    color: var(--accent-teal);
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
-    color: var(--accent-teal);
-  }
-
-  .metric-pill.split .val {
-    color: var(--accent-coral);
-  }
-
-  .metric-pill.unsplit .val {
-    color: var(--accent-teal);
+    white-space: nowrap;
   }
 
   /* Main Workspace */
@@ -133,48 +123,57 @@
     width: 100%;
   }
 
-  /* Left Sidebar (<= 28% width) */
-  aside.sidebar {
-    width: 27.5%;
-    min-width: 290px;
-    max-width: 365px;
+  /* Left Sidebar: strictly <= 1/3 width */
+  .sidebar {
+    width: 28%;
+    min-width: 270px;
+    max-width: 340px;
     background: var(--bg-panel);
-    border: 1px solid var(--border);
+    border: 1px solid var(--border-color);
     border-radius: 8px;
-    padding: 8px 10px;
+    padding: 9px 11px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 6px;
+    gap: 5px;
     overflow: hidden;
   }
 
-  .ctrl-section {
-    background: rgba(19, 30, 54, 0.65);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 6px 8px;
+  .control-block {
     display: flex;
     flex-direction: column;
-    gap: 5px;
+    gap: 3px;
   }
 
-  .ctrl-section-title {
-    font-size: 10.5px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.6px;
-    color: var(--text-dim);
+  .control-row-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    font-size: 11.5px;
+  }
+
+  .control-label {
+    color: var(--text-primary);
+    font-weight: 500;
+  }
+
+  .control-label em {
+    font-family: "Cambria Math", "Times New Roman", serif;
+    font-style: italic;
+    color: #cfe0ff;
+  }
+
+  .control-value {
+    font-weight: 700;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
   }
 
   select {
     width: 100%;
-    background: var(--bg-input);
-    color: #fff;
-    border: 1px solid var(--border-bright);
+    background: var(--bg-control);
+    color: var(--text-primary);
+    border: 1px solid #283a61;
     border-radius: 5px;
     padding: 4px 8px;
     font-size: 11.5px;
@@ -183,230 +182,245 @@
     cursor: pointer;
   }
 
-  select:focus {
+  select:hover, select:focus {
     border-color: var(--accent-cyan);
   }
 
-  .preset-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 4px;
-  }
-
-  .btn {
-    background: var(--bg-input);
-    color: var(--text-main);
-    border: 1px solid var(--border-bright);
-    border-radius: 5px;
-    padding: 4px 6px;
-    font-size: 11px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.15s ease;
-    text-align: center;
-  }
-
-  .btn:hover {
-    background: #223459;
-    border-color: var(--accent-cyan);
-  }
-
-  .btn.active {
-    background: rgba(56, 217, 169, 0.2);
-    border-color: var(--accent-teal);
-    color: #ffffff;
-  }
-
-  .btn.active-split {
-    background: rgba(255, 107, 107, 0.2);
-    border-color: var(--accent-coral);
-    color: #ffffff;
-  }
-
-  .btn-primary {
-    background: linear-gradient(135deg, #2b8a78, #38d9a9);
-    color: #05131a;
-    border: none;
-    font-weight: 700;
-  }
-
-  .btn-primary:hover {
-    filter: brightness(1.08);
-  }
-
-  /* Sliders */
-  .slider-row {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .slider-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    font-size: 11px;
-  }
-
-  .slider-label {
-    color: var(--text-main);
-    font-family: "Cambria Math", "Segoe UI", serif;
-  }
-
-  .slider-label span.sub {
-    color: var(--text-dim);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    font-size: 10px;
-  }
-
-  .slider-val {
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    color: var(--accent-cyan);
-  }
-
-  .slider-val.neg {
-    color: var(--accent-coral);
-  }
-
-  .slider-val.pos {
-    color: var(--accent-teal);
-  }
-
+  /* Custom Range Sliders */
   input[type="range"] {
     -webkit-appearance: none;
     appearance: none;
     width: 100%;
     height: 4px;
-    background: #1d2d4e;
+    background: #1b2845;
     border-radius: 3px;
     outline: none;
     cursor: pointer;
+    margin: 3px 0;
   }
 
   input[type="range"]::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
-    width: 12px;
-    height: 12px;
+    width: 13px;
+    height: 13px;
     border-radius: 50%;
-    background: var(--accent-cyan);
-    border: 2px solid #070d19;
-    box-shadow: 0 0 6px rgba(92, 225, 230, 0.6);
+    background: #d9f7f0;
+    border: 2px solid var(--accent-teal);
+    box-shadow: 0 0 6px rgba(78, 226, 181, 0.55);
     cursor: pointer;
+    transition: transform 0.1s ease;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.12);
   }
 
   input[type="range"]::-moz-range-thumb {
-    width: 12px;
-    height: 12px;
+    width: 13px;
+    height: 13px;
     border-radius: 50%;
-    background: var(--accent-cyan);
-    border: 2px solid #070d19;
+    background: #d9f7f0;
+    border: 2px solid var(--accent-teal);
+    box-shadow: 0 0 6px rgba(78, 226, 181, 0.55);
     cursor: pointer;
   }
 
-  .transport-bar {
+  /* Sweep Media Controls */
+  .media-controls {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    margin-top: 2px;
+  }
+
+  .media-btn {
+    background: var(--bg-control);
+    color: var(--text-primary);
+    border: 1px solid #26375c;
+    border-radius: 5px;
+    height: 24px;
     display: flex;
-    gap: 5px;
     align-items: center;
-  }
-
-  .transport-bar .btn {
-    flex: 1;
-    padding: 5px 4px;
-  }
-
-  .toggle-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 11px;
-    color: var(--text-dim);
-  }
-
-  .toggle-row input[type="checkbox"] {
-    accent-color: var(--accent-cyan);
+    justify-content: center;
     cursor: pointer;
+    font-size: 10.5px;
+    transition: all 0.15s ease;
   }
 
-  .footer-credit {
-    font-size: 10px;
-    color: var(--text-muted);
-    text-align: center;
-    padding-top: 1px;
+  .media-btn:hover {
+    background: var(--bg-control-hover);
+    border-color: #3a548a;
   }
 
-  /* Right Visualization Grid (2x2) */
-  .viz-grid {
-    flex: 1;
+  .media-btn.active {
+    background: rgba(78, 226, 181, 0.16);
+    border-color: var(--accent-teal);
+    color: var(--accent-teal);
+  }
+
+  .sweep-status {
+    text-align: right;
+    font-size: 10.5px;
+    color: var(--text-secondary);
+    margin-top: 1px;
+  }
+
+  .sweep-status strong {
+    color: #ffffff;
+  }
+
+  .two-col-selects {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    grid-template-rows: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .sub-lbl {
+    font-size: 10.5px;
+    color: var(--text-secondary);
+    margin-bottom: 2px;
+    display: block;
+  }
+
+  .action-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: filter 0.15s ease, transform 0.1s ease;
+    text-align: center;
+    line-height: 1.15;
+  }
+
+  .btn:hover {
+    filter: brightness(1.08);
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #43d3a8, #5be7c4);
+    color: #06141e;
+  }
+
+  .btn-secondary {
+    background: var(--bg-control);
+    color: var(--text-primary);
+    border: 1px solid #2a3d66;
+  }
+
+  .sidebar-footer {
+    font-size: 10px;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 2px;
+    border-top: 1px solid rgba(30, 44, 74, 0.7);
+  }
+
+  /* Right Visualization Area */
+  .viz-area {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
     gap: 8px;
     min-width: 0;
     min-height: 0;
   }
 
-  .viz-card {
+  .viz-top-row {
+    display: grid;
+    grid-template-columns: 1.18fr 1fr;
+    gap: 8px;
+    flex: 1.15;
+    min-height: 0;
+  }
+
+  .viz-bottom-row {
+    flex: 0.85;
+    min-height: 0;
+    display: flex;
+  }
+
+  .panel-card {
     background: var(--bg-panel);
-    border: 1px solid var(--border);
+    border: 1px solid var(--border-color);
     border-radius: 8px;
     padding: 7px 10px;
     display: flex;
     flex-direction: column;
+    position: relative;
     min-width: 0;
     min-height: 0;
-    position: relative;
+    flex: 1;
   }
 
-  .card-header {
+  .panel-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 4px;
+    height: 20px;
     flex-shrink: 0;
+    margin-bottom: 2px;
   }
 
-  .card-title {
-    font-size: 12px;
+  .panel-title {
+    font-size: 12.5px;
     font-weight: 700;
     color: #ffffff;
-    display: flex;
-    align-items: center;
-    gap: 6px;
   }
 
-  .card-badge {
-    font-size: 10px;
-    font-weight: 600;
-    padding: 1px 6px;
-    border-radius: 4px;
-    background: var(--bg-input);
-    color: var(--text-dim);
-    border: 1px solid var(--border);
-  }
-
-  .legend-inline {
+  .panel-meta {
+    font-size: 11px;
+    color: var(--text-secondary);
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 10.5px;
-    color: var(--text-dim);
   }
 
-  .dot {
+  .order-dot {
     display: inline-block;
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    margin-right: 3px;
+    background: var(--accent-teal);
+    box-shadow: 0 0 6px var(--accent-teal);
+    margin-right: 4px;
   }
 
-  .canvas-wrap {
+  .btn-clear {
+    background: var(--bg-control);
+    color: var(--text-primary);
+    border: 1px solid #2b3e68;
+    border-radius: 5px;
+    padding: 2px 9px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .btn-clear:hover {
+    background: var(--bg-control-hover);
+    border-color: var(--accent-cyan);
+  }
+
+  .canvas-container {
     flex: 1;
-    position: relative;
     width: 100%;
     height: 100%;
+    position: relative;
     min-height: 0;
   }
 
@@ -414,1477 +428,1105 @@
     display: block;
     width: 100%;
     height: 100%;
-    border-radius: 5px;
   }
 </style>
 </head>
 <body>
-<div id="app">
-  <!-- Top Header -->
-  <header>
-    <div class="header-title">
-      <h1>Two-Lobe SCN Circadian Splitting Model</h1>
-      <div class="header-eq">
-        d&rho;<sub>n</sub>/dt = &minus;&rho;<sub>n</sub>&Delta;<sub>n</sub> + &frac12;&Sigma; K<sub>mn</sub>&rho;<sub>m</sub>(1&minus;&rho;<sub>n</sub><sup>2</sup>)cos(&psi;<sub>m</sub>&minus;&psi;<sub>n</sub>) &nbsp;|&nbsp; Z(t) = [KCC2]/[NKCC1]
+<div class="app-shell">
+  <!-- Header -->
+  <header class="top-header">
+    <div class="header-left">
+      <div class="app-title">Kuramoto model:</div>
+      <div class="formula-strip">
+        <span>
+          <span class="frac"><span>d&theta;<sub>i</sub></span><span>dt</span></span> = &omega;<sub>i</sub> +
+          <span class="frac"><span>K</span><span>DN</span></span> &Sigma;<sub>j</sub> A<sub>ij</sub> sin(&theta;<sub>j</sub> &minus; &theta;<sub>i</sub>)
+        </span>
+        <span>
+          r = <span class="frac"><span>1</span><span>N</span></span> |&Sigma;<sub>j</sub> e<sup>i&theta;<sub>j</sub></sup>|
+        </span>
       </div>
     </div>
-    <div class="header-metrics">
-      <div class="metric-pill" id="pill-regime">
-        <span class="lbl">Regime:</span>
-        <span class="val" id="val-regime">UNSPLIT (DD)</span>
-      </div>
-      <div class="metric-pill">
-        <span class="lbl">&tau;<sub>SCN</sub>:</span>
-        <span class="val" id="val-period">24.96 h</span>
-      </div>
-      <div class="metric-pill">
-        <span class="lbl">&alpha; (&psi;<sub>2</sub>&minus;&psi;<sub>1</sub>):</span>
-        <span class="val" id="val-alpha">26.7&deg;</span>
-      </div>
-      <div class="metric-pill">
-        <span class="lbl">&Delta;&psi;<sub>L-R</sub>:</span>
-        <span class="val" id="val-lr">0.0&deg;</span>
-      </div>
-    </div>
+    <div class="header-badge" id="liveReadout">r = 0.142 &nbsp;|&nbsp; &langle;k&rangle; = 5.0</div>
   </header>
 
-  <!-- Main Content -->
+  <!-- Main Workspace -->
   <div class="workspace">
-    <!-- Left Sidebar Controls -->
+    <!-- Left Controls Sidebar (<= 1/3 width) -->
     <aside class="sidebar">
-      <!-- Scenario Selector -->
-      <div class="ctrl-section">
-        <div class="ctrl-section-title">
-          <span>Cenário / Protocolo (Tabela 1 &amp; Fig. 4)</span>
+      <!-- Topology Selector -->
+      <div class="control-block">
+        <div class="control-row-header">
+          <span class="control-label">Network topology</span>
+          <span class="control-value" id="topoTag" style="color: var(--accent-teal); font-size: 10.5px;">Random (ER)</span>
         </div>
-        <select id="scenario-select">
-          <option value="dd">1. Escuridão Constante (DD — Unsplit, K &gt; 0)</option>
-          <option value="ll">2. Luz Crónica (LL — Split, K &lt; 0, &gamma;B = &minus;0.5)</option>
-          <option value="ul_ll">3. Lesão Unilateral sob Luz Crónica (UL-LL)</option>
-          <option value="ul_dd">4. Lesão Unilateral sob Escuridão (UL-DD)</option>
-          <option value="protocol">5. Protocolo Dinâmico 170d (DD &rarr; LL &rarr; DD &rarr; LL)</option>
+        <select id="topologySelect">
+          <option value="er">Erdős–Rényi (Random Graph)</option>
+          <option value="ba">Scale-Free (Barabási–Albert)</option>
+          <option value="ws">Small-World (Watts–Strogatz)</option>
+          <option value="all">All-to-All (Complete Graph)</option>
+          <option value="ring">1D Ring Lattice (Regular)</option>
         </select>
-        <div class="preset-grid">
-          <button class="btn active" id="btn-dd" onclick="applyScenario('dd')">DD (Unsplit)</button>
-          <button class="btn" id="btn-ll" onclick="applyScenario('ll')">LL (Split)</button>
-          <button class="btn" id="btn-ul" onclick="toggleLesion()">Lesão Lobo Dir.: OFF</button>
-          <button class="btn" id="btn-proto" onclick="applyScenario('protocol')">Protocolo Z(t)</button>
+      </div>
+
+      <!-- N - network size -->
+      <div class="control-block">
+        <div class="control-row-header">
+          <span class="control-label"><em>N</em> - network size</span>
+          <span class="control-value" id="valN">100</span>
+        </div>
+        <input type="range" id="sliderN" min="20" max="250" step="5" value="100" />
+      </div>
+
+      <!-- D - density -->
+      <div class="control-block">
+        <div class="control-row-header">
+          <span class="control-label"><em>D</em> - density</span>
+          <span class="control-value" id="valD">0.05</span>
+        </div>
+        <input type="range" id="sliderD" min="0.02" max="0.50" step="0.01" value="0.05" />
+      </div>
+
+      <!-- <omega> - mean frequency -->
+      <div class="control-block">
+        <div class="control-row-header">
+          <span class="control-label"><em>&langle;&omega;&rangle;</em> - mean frequency</span>
+          <span class="control-value" id="valOmega">0.50</span>
+        </div>
+        <input type="range" id="sliderOmega" min="-2.0" max="2.0" step="0.05" value="0.50" />
+      </div>
+
+      <!-- sigma_omega - frequency std. deviation -->
+      <div class="control-block">
+        <div class="control-row-header">
+          <span class="control-label"><em>&sigma;<sub>&omega;</sub></em> - frequency std. deviation</span>
+          <span class="control-value" id="valSigma">1.00</span>
+        </div>
+        <input type="range" id="sliderSigma" min="0.10" max="2.50" step="0.05" value="1.00" />
+      </div>
+
+      <!-- K - coupling strength + sweep buttons -->
+      <div class="control-block">
+        <div class="control-row-header">
+          <span class="control-label"><em>K</em> - coupling strength</span>
+          <span class="control-value" id="valK">0.50</span>
+        </div>
+        <input type="range" id="sliderK" min="0.00" max="3.00" step="0.01" value="0.50" />
+
+        <div class="media-controls">
+          <button class="media-btn" id="btnFastRev" title="Fast Backward Sweep">&#9664;&#9664;</button>
+          <button class="media-btn" id="btnSlowRev" title="Slow Backward Sweep">&#9664;</button>
+          <button class="media-btn active" id="btnPause" title="Hold K (Pause Sweep)">&#10074;&#10074;</button>
+          <button class="media-btn" id="btnSlowFwd" title="Slow Forward Sweep">&#9654;</button>
+          <button class="media-btn" id="btnFastFwd" title="Fast Forward Sweep">&#9654;&#9654;</button>
+        </div>
+        <div class="sweep-status">sweep speed <strong id="sweepSpeedVal">0</strong></div>
+      </div>
+
+      <!-- Simulation speed & frequency distribution -->
+      <div class="two-col-selects">
+        <div>
+          <span class="sub-lbl">simulation speed</span>
+          <select id="simSpeedSelect">
+            <option value="0.5">0.5x (Slow)</option>
+            <option value="1" selected>Auto (1x)</option>
+            <option value="2">2x (Fast)</option>
+            <option value="3">3x (Turbo)</option>
+          </select>
+        </div>
+        <div>
+          <span class="sub-lbl">freq. distribution</span>
+          <select id="distSelect">
+            <option value="gaussian" selected>Gaussian</option>
+            <option value="uniform">Uniform</option>
+            <option value="lorentzian">Lorentzian</option>
+          </select>
         </div>
       </div>
 
-      <!-- Coupling & Photic Parameters -->
-      <div class="ctrl-section">
-        <div class="ctrl-section-title">
-          <span>Acoplamentos GABA &amp; Luz (Eqs. 1–8)</span>
-        </div>
-
-        <div class="slider-row">
-          <div class="slider-header">
-            <span class="slider-label">&gamma;B <span class="sub">(forçamento fótico nos cores)</span></span>
-            <span class="slider-val" id="lbl-gb">0.00</span>
-          </div>
-          <input type="range" id="sl-gb" min="-1.5" max="1.0" step="0.05" value="0.0" />
-        </div>
-
-        <div class="slider-row">
-          <div class="slider-header">
-            <span class="slider-label">K<sub>11</sub> = K<sub>33</sub> <span class="sub">(intra-core VIP)</span></span>
-            <span class="slider-val pos" id="lbl-k11">5.60</span>
-          </div>
-          <input type="range" id="sl-k11" min="1.0" max="8.0" step="0.1" value="5.6" />
-        </div>
-
-        <div class="slider-row">
-          <div class="slider-header">
-            <span class="slider-label">K<sub>22</sub> = K<sub>44</sub> <span class="sub">(intra-shell AVP)</span></span>
-            <span class="slider-val pos" id="lbl-k22">4.00</span>
-          </div>
-          <input type="range" id="sl-k22" min="1.0" max="8.0" step="0.1" value="4.0" />
-        </div>
-
-        <div class="slider-row">
-          <div class="slider-header">
-            <span class="slider-label">K<sub>12</sub> = K<sub>34</sub> <span class="sub">(core &rarr; shell)</span></span>
-            <span class="slider-val pos" id="lbl-k12">+2.50</span>
-          </div>
-          <input type="range" id="sl-k12" min="-4.0" max="4.0" step="0.05" value="2.5" />
-        </div>
-
-        <div class="slider-row">
-          <div class="slider-header">
-            <span class="slider-label">K<sub>21</sub> = K<sub>43</sub> <span class="sub">(shell &rarr; core)</span></span>
-            <span class="slider-val pos" id="lbl-k21">+0.25</span>
-          </div>
-          <input type="range" id="sl-k21" min="-2.0" max="2.0" step="0.05" value="0.25" />
-        </div>
-
-        <div class="slider-row">
-          <div class="slider-header">
-            <span class="slider-label">K<sub>13</sub> / K<sub>24</sub> <span class="sub">(contralateral L&harr;R)</span></span>
-            <span class="slider-val pos" id="lbl-kcontra">+1.00 / +0.20</span>
-          </div>
-          <input type="range" id="sl-kcontra" min="-1.5" max="1.5" step="0.05" value="1.0" />
-        </div>
+      <!-- Action buttons -->
+      <div class="action-buttons">
+        <button class="btn btn-primary" id="btnRegenerate">Regenerate<br/>network</button>
+        <button class="btn btn-secondary" id="btnResetPhases">Reset phases</button>
       </div>
 
-      <!-- Cotransporter Kinetics Z(t) -->
-      <div class="ctrl-section">
-        <div class="ctrl-section-title">
-          <span>Cinética KCC2/NKCC1 (Eqs. 22–34)</span>
-          <span style="color:var(--accent-amber); font-weight:700;" id="lbl-z-now">Z = 0.700</span>
-        </div>
-
-        <div class="slider-row">
-          <div class="slider-header">
-            <span class="slider-label">Dia do Protocolo t <span class="sub">(0 &ndash; 170 dias)</span></span>
-            <span class="slider-val" id="lbl-day">0.0 d</span>
-          </div>
-          <input type="range" id="sl-day" min="0" max="170" step="0.2" value="0" />
-        </div>
-
-        <div class="slider-row">
-          <div class="slider-header">
-            <span class="slider-label">&tau;<sub>Z</sub>(B) / &tau;<sub>Z</sub>(0) <span class="sub">(inércia metabólica, d)</span></span>
-            <span class="slider-val" id="lbl-tauz">50 d / 60 d</span>
-          </div>
-          <input type="range" id="sl-tauz" min="15" max="90" step="1" value="50" />
-        </div>
-      </div>
-
-      <!-- Simulation Controls -->
-      <div class="ctrl-section">
-        <div class="toggle-row">
-          <span>Referencial co-rotativo (Fig. 2)</span>
-          <input type="checkbox" id="chk-corot" checked />
-        </div>
-        <div class="transport-bar">
-          <button class="btn btn-primary" id="btn-play" onclick="togglePlay()">&#9208; Pausar</button>
-          <button class="btn" onclick="resetPhases()">Reset Fases</button>
-          <button class="btn" onclick="stepProtocolDay()">Avançar Dia</button>
-        </div>
-      </div>
-
-      <div class="footer-credit">
-        Baseado em Goltsev &amp; Mendes (2026) &bull; Integração RK4 em Tempo Real
+      <div class="sidebar-footer">
+        <span>RK4 Solver &bull; Drag nodes</span>
+        <span id="kcFooter">Kc &approx; 1.60</span>
       </div>
     </aside>
 
-    <!-- Right 2x2 Visualization Grid -->
-    <main class="viz-grid">
-      <!-- Panel 1: Two-Lobe SCN Network Architecture (Fig. 1) -->
-      <section class="viz-card">
-        <div class="card-header">
-          <div class="card-title">
-            <span>Arquitetura Bi-Lobar do SCN</span>
-            <span class="card-badge">Fig. 1</span>
+    <!-- Right 3-Panel Visualization Grid -->
+    <main class="viz-area">
+      <!-- Top Row: Network + Phase Circle -->
+      <div class="viz-top-row">
+        <!-- Network Panel -->
+        <section class="panel-card">
+          <div class="panel-header">
+            <span class="panel-title">Network</span>
+            <span class="panel-meta" id="netStatsMeta">E = 248 edges</span>
           </div>
-          <div class="legend-inline">
-            <span><i class="dot" style="background:#38d9a9"></i>Excitatório (+)</span>
-            <span><i class="dot" style="background:#ff6b6b"></i>Inibitório (&minus;)</span>
+          <div class="canvas-container" id="netWrap">
+            <canvas id="networkCanvas"></canvas>
           </div>
-        </div>
-        <div class="canvas-wrap">
-          <canvas id="cv-network"></canvas>
-        </div>
-      </section>
+        </section>
 
-      <!-- Panel 2: Phase Circle & Group Vectors (Fig. 2) -->
-      <section class="viz-card">
-        <div class="card-header">
-          <div class="card-title">
-            <span>Fases de Grupo &psi;<sub>n</sub> &amp; Sincronização &rho;<sub>n</sub></span>
-            <span class="card-badge">Fig. 2</span>
+        <!-- Phase Circle Panel -->
+        <section class="panel-card">
+          <div class="panel-header">
+            <span class="panel-title">Phase circle</span>
+            <span class="panel-meta"><span class="order-dot"></span>Order parameter</span>
           </div>
-          <div class="legend-inline">
-            <span><i class="dot" style="background:#ffd166"></i>Lobo Esq (1,2)</span>
-            <span><i class="dot" style="background:#4dabf7"></i>Lobo Dir (3,4)</span>
+          <div class="canvas-container" id="circleWrap">
+            <canvas id="circleCanvas"></canvas>
           </div>
-        </div>
-        <div class="canvas-wrap">
-          <canvas id="cv-phases"></canvas>
-        </div>
-      </section>
+        </section>
+      </div>
 
-      <!-- Panel 3: Downstream Shell Outputs g2(t), g4(t) (Fig. 3) -->
-      <section class="viz-card">
-        <div class="card-header">
-          <div class="card-title">
-            <span>Saída Comportamental das Cascas g<sub>2</sub>(t), g<sub>4</sub>(t)</span>
-            <span class="card-badge">Fig. 3</span>
+      <!-- Bottom Row: Bifurcation r vs K -->
+      <div class="viz-bottom-row">
+        <section class="panel-card">
+          <div class="panel-header">
+            <span class="panel-title" style="font-family: 'Cambria Math', Georgia, serif; font-weight: 500; font-size: 13px;" id="kcHeaderFormula">
+              K<sub>c</sub> = 2&sigma;<sub>&omega;</sub>&radic;(2/&pi;) &approx; 1.60
+            </span>
+            <button class="btn-clear" id="btnClearTrace">Clear trace</button>
           </div>
-          <div class="legend-inline">
-            <span><i class="dot" style="background:#ffd166"></i>g<sub>2</sub>(t) Esq</span>
-            <span><i class="dot" style="background:#4dabf7"></i>g<sub>4</sub>(t) Dir</span>
-            <span><i class="dot" style="background:#38d9a9"></i>Soma</span>
+          <div class="canvas-container" id="bifWrap">
+            <canvas id="bifCanvas"></canvas>
           </div>
-        </div>
-        <div class="canvas-wrap">
-          <canvas id="cv-output"></canvas>
-        </div>
-      </section>
-
-      <!-- Panel 4: Chloride Cotransporter Dynamics Z(t) & K13(t) (Fig. 4) -->
-      <section class="viz-card">
-        <div class="card-header">
-          <div class="card-title">
-            <span>Cinética Cotransportadores Z(t) &amp; K<sub>13</sub>(t)</span>
-            <span class="card-badge">Fig. 4</span>
-          </div>
-          <div class="legend-inline">
-            <span><i class="dot" style="background:#5ce1e6"></i>Z(t)</span>
-            <span><i class="dot" style="background:#ff6b6b"></i>Z<sub>c</sub>=1</span>
-            <span><i class="dot" style="background:#38d9a9"></i>K<sub>13</sub>(t)</span>
-          </div>
-        </div>
-        <div class="canvas-wrap">
-          <canvas id="cv-cotrans"></canvas>
-        </div>
-      </section>
+        </section>
+      </div>
     </main>
   </div>
 </div>
 
 <script>
-/**
- * Two-Lobe Biophysical Model of Circadian Rhythm Splitting in the SCN
- * Implementation of Eqs. (1)-(8) & Eqs. (22)-(34) from Goltsev & Mendes (2026)
- */
-
-// Intrinsic parameters from Table 1 (rescaled in dimensionless units where Delta_1 = 1)
-// Dimensional periods: tau_1 = 25.1 h, tau_2 = 23.3 h => omega_bar_1 = 19.3, omega_bar_2 = 20.8
-// Scale factor: 1 dimensionless time unit = (2 * Math.PI) / (25.1 * 19.3) hours
-const OMEGA_1 = 19.3;
-const OMEGA_2 = 20.8;
-const DELTA_1 = 1.0;
-const DELTA_2 = 1.7;
-const TIME_TO_HOURS = (2 * Math.PI) / (25.1 * 19.3); // ~0.01297 h per dimensionless unit
-
-// Cotransporter protocol constants (Eqs. 35-37)
-const Z0 = 0.7;
-const ZB = 1.1;
-const ZC = 1.0;
-const SIGMA_SW = 70.0;
-
-// Simulation State
-const state = {
-  scenario: 'dd',
-  running: true,
-  lesionRight: false,
-  protocolMode: false,
-  protocolDay: 0.0,
-  autoAdvanceDay: false,
-  tauZB: 50.0,
-  tauZ0: 60.0,
-
-  // Couplings & photic drive
-  gammaB: 0.0,
-  K11: 5.6,
-  K22: 4.0,
-  K12: 2.5,
-  K21: 0.25,
-  K13: 1.0,
-  K24: 0.2,
-
-  // Dynamic 8D state: [rho1, psi1, rho2, psi2, rho3, psi3, rho4, psi4]
-  rho: [0.88, 0.65, 0.88, 0.65],
-  psi: [0.0, 0.466, 0.01, 0.476],
-  dpsi: [19.3, 19.3, 19.3, 19.3],
-  tSim: 0.0,
-
-  // Output history buffer (48 hours window)
-  history: [],
-  // Microscopic sub-oscillators for visual richness on phase circle
-  subOsc: []
-};
-
-// Initialize visual sub-oscillators per population (28 per compartment)
-function initSubOscillators() {
-  state.subOsc = [];
-  for (let p = 0; p < 4; p++) {
-    const arr = [];
-    for (let i = 0; i < 28; i++) {
-      // Deterministic pseudo-random spread
-      const u1 = ((i * 73 + p * 19) % 100) / 100;
-      const u2 = ((i * 37 + p * 53) % 100) / 100;
-      arr.push({
-        jitterPhase: (u1 - 0.5) * 2.0,
-        radialOffset: 0.86 + u2 * 0.14
-      });
-    }
-    state.subOsc.push(arr);
-  }
-}
-
-// Compute Cotransporter Ratio Z(t) and transition times tc1, t1, tc2, t2, tc3 (Eqs. 27-34)
-function getCotransporterData(day, tauZB) {
-  const tauZ0 = tauZB * 1.2; // 60d when tauZB=50d
-  const tc1 = -tauZB * Math.log((ZB - ZC) / (ZB - Z0));
-  const t1 = tc1 + 30.0;
-  const Z_t1 = ZB - (ZB - Z0) * Math.exp(-t1 / tauZB);
-  const tc2 = t1 - tauZ0 * Math.log((ZC - Z0) / (Z_t1 - Z0));
-  const t2 = t1 + 20.0;
-  const Z_t2 = Z0 + (Z_t1 - Z0) * Math.exp(-(t2 - t1) / tauZ0);
-  const tc3 = t2 - tauZB * Math.log((ZB - ZC) / (ZB - Z_t2));
-
-  let Z = Z0;
-  let lightOn = false;
-  if (day <= t1) {
-    Z = ZB - (ZB - Z0) * Math.exp(-day / tauZB);
-    lightOn = true;
-  } else if (day <= t2) {
-    Z = Z0 + (Z_t1 - Z0) * Math.exp(-(day - t1) / tauZ0);
-    lightOn = false;
-  } else {
-    Z = ZB + (Z_t2 - ZB) * Math.exp(-(day - t2) / tauZB);
-    lightOn = true;
-  }
-
-  // Eq. (24): K_nm(t) = K_nm^(m) * tanh[sigma * (Z_c - Z(t))]
-  const sw = Math.tanh(SIGMA_SW * (ZC - Z));
-  return { Z, sw, lightOn, tc1, t1, tc2, t2, tc3, Z_t1, Z_t2 };
-}
-
-// Apply protocol couplings when protocolMode is active
-function syncProtocolCouplings() {
-  if (!state.protocolMode) return;
-  const info = getCotransporterData(state.protocolDay, state.tauZB);
-  state.K12 = 2.5 * info.sw;
-  state.K21 = 0.25 * info.sw;
-  state.K13 = 1.0 * info.sw;
-  state.K24 = 0.2 * info.sw;
-  state.gammaB = info.lightOn ? -0.5 : 0.0;
-  updateSlidersFromState();
-}
-
-// Scenario presets from Table 1 & Table 2
-function applyScenario(sc) {
-  state.scenario = sc;
-  document.getElementById('scenario-select').value = sc;
-
-  state.protocolMode = (sc === 'protocol');
-  state.autoAdvanceDay = (sc === 'protocol');
-
-  if (sc === 'dd') {
-    state.lesionRight = false;
-    state.gammaB = 0.0;
-    state.K11 = 5.6; state.K22 = 4.0;
-    state.K12 = 2.5; state.K21 = 0.25;
-    state.K13 = 1.0; state.K24 = 0.2;
-    state.protocolDay = 0.0;
-    // Set close to DD basin
-    state.psi = [0.0, 0.46, 0.02, 0.48];
-  } else if (sc === 'll') {
-    state.lesionRight = false;
-    state.gammaB = -0.5;
-    state.K11 = 5.6; state.K22 = 4.0;
-    state.K12 = -2.5; state.K21 = -0.25;
-    state.K13 = -1.0; state.K24 = -0.2;
-    state.protocolDay = 85.0;
-    // Set close to antiphase split basin (psi3 - psi1 = pi, alpha ~ 3.67 rad)
-    state.psi = [0.0, 3.67, Math.PI, Math.PI + 3.67];
-  } else if (sc === 'ul_ll') {
-    state.lesionRight = true;
-    state.gammaB = -0.5;
-    state.K11 = 5.6; state.K22 = 4.0;
-    state.K12 = -2.5; state.K21 = -0.25;
-    state.K13 = 0.0; state.K24 = 0.0;
-    state.rho[2] = 0.0; state.rho[3] = 0.0;
-    state.psi[0] = 0.0; state.psi[1] = 3.88;
-  } else if (sc === 'ul_dd') {
-    state.lesionRight = true;
-    state.gammaB = 0.0;
-    state.K11 = 5.6; state.K22 = 4.0;
-    state.K12 = 2.5; state.K21 = 0.25;
-    state.K13 = 0.0; state.K24 = 0.0;
-    state.rho[2] = 0.0; state.rho[3] = 0.0;
-    state.psi[0] = 0.0; state.psi[1] = 0.615;
-  } else if (sc === 'protocol') {
-    state.lesionRight = false;
-    state.protocolDay = 0.0;
-    state.psi = [0.0, 0.46, 0.03, 0.49];
-    syncProtocolCouplings();
-  }
-
-  if (!state.lesionRight) {
-    state.rho = [0.86, 0.64, 0.86, 0.64];
-  } else {
-    state.rho[0] = 0.83; state.rho[1] = 0.61;
-    state.rho[2] = 0.0; state.rho[3] = 0.0;
-  }
-
-  state.history = [];
-  updateSlidersFromState();
-  updateButtonHighlights();
-}
-
-function toggleLesion() {
-  state.lesionRight = !state.lesionRight;
-  if (state.lesionRight) {
-    state.rho[2] = 0.0;
-    state.rho[3] = 0.0;
-  } else {
-    state.rho[2] = state.rho[0];
-    state.rho[3] = state.rho[1];
-    state.psi[2] = state.psi[0] + (state.K13 < 0 ? Math.PI : 0.05);
-    state.psi[3] = state.psi[1] + (state.K24 < 0 ? Math.PI : 0.05);
-  }
-  updateButtonHighlights();
-}
-
-function togglePlay() {
-  state.running = !state.running;
-  document.getElementById('btn-play').innerHTML = state.running ? '&#9208; Pausar' : '&#9654; Retomar';
-}
-
-function resetPhases() {
-  const splitBias = (state.K12 < 0 || state.K13 < 0);
-  state.rho[0] = 0.85; state.rho[1] = 0.63;
-  state.psi[0] = 0.0;
-  state.psi[1] = splitBias ? 3.65 : 0.47;
-  if (!state.lesionRight) {
-    state.rho[2] = 0.85; state.rho[3] = 0.63;
-    state.psi[2] = splitBias ? Math.PI + 0.04 : 0.04;
-    state.psi[3] = state.psi[1] + (splitBias ? Math.PI : 0.04);
-  } else {
-    state.rho[2] = 0.0; state.rho[3] = 0.0;
-  }
-  state.history = [];
-}
-
-function stepProtocolDay() {
-  state.protocolMode = true;
-  state.protocolDay = (state.protocolDay + 10) % 170;
-  syncProtocolCouplings();
-  // Kick tiny symmetry breaking noise so transition occurs smoothly
-  if (!state.lesionRight) {
-    state.psi[2] += 0.08;
-    state.psi[3] += 0.08;
-  }
-}
-
-function updateButtonHighlights() {
-  document.getElementById('btn-dd').className = 'btn' + (state.scenario === 'dd' && !state.lesionRight ? ' active' : '');
-  document.getElementById('btn-ll').className = 'btn' + (state.scenario === 'll' && !state.lesionRight ? ' active-split' : '');
-  document.getElementById('btn-proto').className = 'btn' + (state.protocolMode ? ' active' : '');
-  const ulBtn = document.getElementById('btn-ul');
-  ulBtn.textContent = state.lesionRight ? 'Lesão Lobo Dir.: ON' : 'Lesão Lobo Dir.: OFF';
-  ulBtn.className = 'btn' + (state.lesionRight ? ' active-split' : '');
-}
-
-function updateSlidersFromState() {
-  const fmtSigned = (v) => (v >= 0 ? '+' : '\u2212') + Math.abs(v).toFixed(2);
-  const setValClass = (el, v) => {
-    el.className = 'slider-val ' + (v < -0.001 ? 'neg' : (v > 0.001 ? 'pos' : ''));
+(() => {
+  // Simulation State
+  const state = {
+    N: 100,
+    D: 0.05,
+    meanOmega: 0.50,
+    sigmaOmega: 1.00,
+    K: 0.50,
+    topology: 'er',
+    distType: 'gaussian',
+    simSpeed: 1.0,
+    sweepSpeed: 0, // -2, -1, 0, 1, 2
+    dt: 0.025,
+    adj: [],        // Array of Int32Array neighbor lists
+    edgeList: [],   // Array of [u, v]
+    avgDegree: 5,
+    actualDensity: 0.05,
+    baseOmega: new Float64Array(0),
+    omega: new Float64Array(0),
+    theta: new Float64Array(0),
+    // Layout positions in normalized [-1, 1] space
+    posX: new Float64Array(0),
+    posY: new Float64Array(0),
+    velX: new Float64Array(0),
+    velY: new Float64Array(0),
+    layoutStepsLeft: 0,
+    dragNode: -1,
+    // Order parameter
+    r: 0,
+    psi: 0,
+    // Trace history for r vs K: array of {K, r, age}
+    trace: []
   };
 
-  document.getElementById('sl-gb').value = state.gammaB;
-  document.getElementById('lbl-gb').textContent = fmtSigned(state.gammaB);
-
-  document.getElementById('sl-k11').value = state.K11;
-  document.getElementById('lbl-k11').textContent = state.K11.toFixed(2);
-
-  document.getElementById('sl-k22').value = state.K22;
-  document.getElementById('lbl-k22').textContent = state.K22.toFixed(2);
-
-  document.getElementById('sl-k12').value = state.K12;
-  const l12 = document.getElementById('lbl-k12');
-  l12.textContent = fmtSigned(state.K12);
-  setValClass(l12, state.K12);
-
-  document.getElementById('sl-k21').value = state.K21;
-  const l21 = document.getElementById('lbl-k21');
-  l21.textContent = fmtSigned(state.K21);
-  setValClass(l21, state.K21);
-
-  document.getElementById('sl-kcontra').value = state.K13;
-  const lc = document.getElementById('lbl-kcontra');
-  lc.textContent = `${fmtSigned(state.K13)} / ${fmtSigned(state.K24)}`;
-  setValClass(lc, state.K13);
-
-  document.getElementById('sl-day').value = state.protocolDay;
-  document.getElementById('lbl-day').textContent = state.protocolDay.toFixed(1) + ' d';
-
-  const info = getCotransporterData(state.protocolDay, state.tauZB);
-  document.getElementById('lbl-z-now').textContent = `Z = ${info.Z.toFixed(3)}`;
-  document.getElementById('lbl-tauz').textContent = `${state.tauZB.toFixed(0)} d / ${(state.tauZB * 1.2).toFixed(0)} d`;
-}
-
-// Bind UI Events
-function bindControls() {
-  document.getElementById('scenario-select').addEventListener('change', (e) => {
-    applyScenario(e.target.value);
-  });
-
-  document.getElementById('sl-gb').addEventListener('input', (e) => {
-    state.protocolMode = false;
-    state.autoAdvanceDay = false;
-    state.gammaB = parseFloat(e.target.value);
-    updateSlidersFromState();
-  });
-
-  document.getElementById('sl-k11').addEventListener('input', (e) => {
-    state.K11 = parseFloat(e.target.value);
-    updateSlidersFromState();
-  });
-
-  document.getElementById('sl-k22').addEventListener('input', (e) => {
-    state.K22 = parseFloat(e.target.value);
-    updateSlidersFromState();
-  });
-
-  document.getElementById('sl-k12').addEventListener('input', (e) => {
-    state.protocolMode = false;
-    state.autoAdvanceDay = false;
-    state.K12 = parseFloat(e.target.value);
-    updateSlidersFromState();
-  });
-
-  document.getElementById('sl-k21').addEventListener('input', (e) => {
-    state.protocolMode = false;
-    state.autoAdvanceDay = false;
-    state.K21 = parseFloat(e.target.value);
-    updateSlidersFromState();
-  });
-
-  document.getElementById('sl-kcontra').addEventListener('input', (e) => {
-    state.protocolMode = false;
-    state.autoAdvanceDay = false;
-    state.K13 = parseFloat(e.target.value);
-    state.K24 = +(state.K13 * 0.2).toFixed(3);
-    updateSlidersFromState();
-  });
-
-  document.getElementById('sl-day').addEventListener('input', (e) => {
-    state.protocolMode = true;
-    state.autoAdvanceDay = false;
-    state.protocolDay = parseFloat(e.target.value);
-    syncProtocolCouplings();
-    if (!state.lesionRight && Math.abs(state.psi[2] - state.psi[0]) < 0.02) {
-      state.psi[2] += 0.06;
-      state.psi[3] += 0.06;
-    }
-  });
-
-  document.getElementById('sl-tauz').addEventListener('input', (e) => {
-    state.tauZB = parseFloat(e.target.value);
-    if (state.protocolMode) syncProtocolCouplings();
-    else updateSlidersFromState();
-  });
-
-  // Allow clicking/dragging directly on Fig. 4 canvas to scrub protocol day
-  const cvCotrans = document.getElementById('cv-cotrans');
-  let scrubbing = false;
-  const scrubFromMouse = (evt) => {
-    const rect = cvCotrans.getBoundingClientRect();
-    const padL = 44, padR = 16;
-    const x = evt.clientX - rect.left;
-    const frac = Math.max(0, Math.min(1, (x - padL) / (rect.width - padL - padR)));
-    state.protocolMode = true;
-    state.autoAdvanceDay = false;
-    state.protocolDay = frac * 170.0;
-    syncProtocolCouplings();
-    if (!state.lesionRight && Math.abs(state.psi[2] - state.psi[0]) < 0.02) {
-      state.psi[2] += 0.06;
-      state.psi[3] += 0.06;
+  // DOM References
+  const el = {
+    topologySelect: document.getElementById('topologySelect'),
+    topoTag: document.getElementById('topoTag'),
+    sliderN: document.getElementById('sliderN'),
+    valN: document.getElementById('valN'),
+    sliderD: document.getElementById('sliderD'),
+    valD: document.getElementById('valD'),
+    sliderOmega: document.getElementById('sliderOmega'),
+    valOmega: document.getElementById('valOmega'),
+    sliderSigma: document.getElementById('sliderSigma'),
+    valSigma: document.getElementById('valSigma'),
+    sliderK: document.getElementById('sliderK'),
+    valK: document.getElementById('valK'),
+    sweepSpeedVal: document.getElementById('sweepSpeedVal'),
+    simSpeedSelect: document.getElementById('simSpeedSelect'),
+    distSelect: document.getElementById('distSelect'),
+    btnRegenerate: document.getElementById('btnRegenerate'),
+    btnResetPhases: document.getElementById('btnResetPhases'),
+    btnClearTrace: document.getElementById('btnClearTrace'),
+    liveReadout: document.getElementById('liveReadout'),
+    netStatsMeta: document.getElementById('netStatsMeta'),
+    kcHeaderFormula: document.getElementById('kcHeaderFormula'),
+    kcFooter: document.getElementById('kcFooter'),
+    netCanvas: document.getElementById('networkCanvas'),
+    circleCanvas: document.getElementById('circleCanvas'),
+    bifCanvas: document.getElementById('bifCanvas'),
+    netWrap: document.getElementById('netWrap'),
+    circleWrap: document.getElementById('circleWrap'),
+    bifWrap: document.getElementById('bifWrap'),
+    sweepBtns: {
+      '-2': document.getElementById('btnFastRev'),
+      '-1': document.getElementById('btnSlowRev'),
+      '0': document.getElementById('btnPause'),
+      '1': document.getElementById('btnSlowFwd'),
+      '2': document.getElementById('btnFastFwd')
     }
   };
-  cvCotrans.addEventListener('mousedown', (e) => { scrubbing = true; scrubFromMouse(e); });
-  window.addEventListener('mousemove', (e) => { if (scrubbing) scrubFromMouse(e); });
-  window.addEventListener('mouseup', () => { scrubbing = false; });
-}
 
-/**
- * RHS of Eqs. (1) - (8)
- * y = [rho1, psi1, rho2, psi2, rho3, psi3, rho4, psi4]
- */
-function derivatives(y) {
-  const r1 = y[0], p1 = y[1];
-  const r2 = y[2], p2 = y[3];
-  const r3 = state.lesionRight ? 0.0 : y[4], p3 = y[5];
-  const r4 = state.lesionRight ? 0.0 : y[6], p4 = y[7];
-
-  const K11 = state.K11, K33 = state.K11;
-  const K22 = state.K22, K44 = state.K22;
-  const K12 = state.K12, K34 = state.K12;
-  const K21 = state.K21, K43 = state.K21;
-  const K13 = state.lesionRight ? 0.0 : state.K13;
-  const K31 = K13;
-  const K24 = state.lesionRight ? 0.0 : state.K24;
-  const K42 = K24;
-  const gB = state.gammaB;
-
-  const eps = 1e-4;
-  const r1Safe = Math.max(r1, eps);
-  const r2Safe = Math.max(r2, eps);
-  const r3Safe = Math.max(r3, eps);
-  const r4Safe = Math.max(r4, eps);
-
-  // Eq. (1) & (2): Left Core (1)
-  const dr1 = -r1 * DELTA_1
-    + 0.5 * r1 * K11 * (1 - r1 * r1)
-    + 0.5 * r2 * K21 * (1 - r1 * r1) * Math.cos(p2 - p1)
-    + 0.5 * r3 * K31 * (1 - r1 * r1) * Math.cos(p3 - p1);
-
-  const dp1 = OMEGA_1 + gB
-    + 0.5 * r2 * K21 * ((1 + r1 * r1) / r1Safe) * Math.sin(p2 - p1)
-    + 0.5 * r3 * K31 * ((1 + r1 * r1) / r1Safe) * Math.sin(p3 - p1);
-
-  // Eq. (3) & (4): Left Shell (2)
-  const dr2 = -r2 * DELTA_2
-    + 0.5 * r2 * K22 * (1 - r2 * r2)
-    + 0.5 * r1 * K12 * (1 - r2 * r2) * Math.cos(p1 - p2)
-    + 0.5 * r4 * K42 * (1 - r2 * r2) * Math.cos(p4 - p2);
-
-  const dp2 = OMEGA_2
-    + 0.5 * r1 * K12 * ((1 + r2 * r2) / r2Safe) * Math.sin(p1 - p2)
-    + 0.5 * r4 * K42 * ((1 + r2 * r2) / r2Safe) * Math.sin(p4 - p2);
-
-  // Eq. (5) & (6): Right Core (3)
-  let dr3 = 0.0, dp3 = OMEGA_1 + gB;
-  if (!state.lesionRight) {
-    dr3 = -r3 * DELTA_1
-      + 0.5 * r3 * K33 * (1 - r3 * r3)
-      + 0.5 * r1 * K13 * (1 - r3 * r3) * Math.cos(p1 - p3)
-      + 0.5 * r4 * K43 * (1 - r3 * r3) * Math.cos(p4 - p3);
-
-    dp3 = OMEGA_1 + gB
-      + 0.5 * r1 * K13 * ((1 + r3 * r3) / r3Safe) * Math.sin(p1 - p3)
-      + 0.5 * r4 * K43 * ((1 + r3 * r3) / r3Safe) * Math.sin(p4 - p3);
+  // Random helpers
+  function randNormal() {
+    let u = 0, v = 0;
+    while (u === 0) u = Math.random();
+    while (v === 0) v = Math.random();
+    return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
   }
 
-  // Eq. (7) & (8): Right Shell (4)
-  let dr4 = 0.0, dp4 = OMEGA_2;
-  if (!state.lesionRight) {
-    dr4 = -r4 * DELTA_2
-      + 0.5 * r4 * K44 * (1 - r4 * r4)
-      + 0.5 * r2 * K24 * (1 - r4 * r4) * Math.cos(p2 - p4)
-      + 0.5 * r3 * K34 * (1 - r4 * r4) * Math.cos(p3 - p4);
-
-    dp4 = OMEGA_2
-      + 0.5 * r2 * K24 * ((1 + r4 * r4) / r4Safe) * Math.sin(p2 - p4)
-      + 0.5 * r3 * K34 * ((1 + r4 * r4) / r4Safe) * Math.sin(p3 - p4);
+  function generateBaseFrequencies() {
+    const N = state.N;
+    state.baseOmega = new Float64Array(N);
+    for (let i = 0; i < N; i++) {
+      if (state.distType === 'gaussian') {
+        state.baseOmega[i] = randNormal();
+      } else if (state.distType === 'uniform') {
+        state.baseOmega[i] = (Math.random() * 2 - 1) * Math.sqrt(3);
+      } else {
+        // Truncated Lorentzian
+        const u = (Math.random() - 0.5) * 0.92;
+        state.baseOmega[i] = Math.tan(Math.PI * u) * 0.65;
+      }
+    }
+    // Zero-mean & unit-variance normalization for clean finite-N behavior
+    let mean = 0;
+    for (let i = 0; i < N; i++) mean += state.baseOmega[i];
+    mean /= N;
+    let variance = 0;
+    for (let i = 0; i < N; i++) {
+      state.baseOmega[i] -= mean;
+      variance += state.baseOmega[i] * state.baseOmega[i];
+    }
+    const std = Math.sqrt(variance / N) || 1;
+    for (let i = 0; i < N; i++) state.baseOmega[i] /= std;
+    updateFrequencies();
   }
 
-  return [dr1, dp1, dr2, dp2, dr3, dp3, dr4, dp4];
-}
-
-// 4th-Order Runge-Kutta Step
-function stepRK4(dt) {
-  const y = [
-    state.rho[0], state.psi[0],
-    state.rho[1], state.psi[1],
-    state.rho[2], state.psi[2],
-    state.rho[3], state.psi[3]
-  ];
-
-  const k1 = derivatives(y);
-  const y2 = y.map((v, i) => v + 0.5 * dt * k1[i]);
-  const k2 = derivatives(y2);
-  const y3 = y.map((v, i) => v + 0.5 * dt * k2[i]);
-  const k3 = derivatives(y3);
-  const y4 = y.map((v, i) => v + dt * k3[i]);
-  const k4 = derivatives(y4);
-
-  for (let i = 0; i < 8; i++) {
-    y[i] += (dt / 6.0) * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]);
+  function updateFrequencies() {
+    const N = state.N;
+    if (state.omega.length !== N) state.omega = new Float64Array(N);
+    for (let i = 0; i < N; i++) {
+      state.omega[i] = state.meanOmega + state.sigmaOmega * state.baseOmega[i];
+    }
+    updateKcDisplay();
   }
 
-  state.rho[0] = Math.max(0.01, Math.min(0.999, y[0]));
-  state.psi[0] = y[1];
-  state.rho[1] = Math.max(0.01, Math.min(0.999, y[2]));
-  state.psi[1] = y[3];
-
-  if (!state.lesionRight) {
-    state.rho[2] = Math.max(0.01, Math.min(0.999, y[4]));
-    state.psi[2] = y[5];
-    state.rho[3] = Math.max(0.01, Math.min(0.999, y[6]));
-    state.psi[3] = y[7];
-  } else {
-    state.rho[2] = 0.0;
-    state.rho[3] = 0.0;
+  function resetPhases() {
+    const N = state.N;
+    state.theta = new Float64Array(N);
+    for (let i = 0; i < N; i++) {
+      state.theta[i] = (Math.random() * 2 - 1) * Math.PI;
+    }
+    computeOrderParameter();
   }
 
-  state.dpsi = [k1[1], k1[3], k1[5], k1[7]];
-  state.tSim += dt;
-}
-
-function wrapAngle(a) {
-  let x = (a + Math.PI) % (2 * Math.PI);
-  if (x < 0) x += 2 * Math.PI;
-  return x - Math.PI;
-}
-
-function wrapAngle2Pi(a) {
-  let x = a % (2 * Math.PI);
-  if (x < 0) x += 2 * Math.PI;
-  return x;
-}
-
-// Update Header Telemetry Metrics
-function updateHeaderMetrics() {
-  const omegaInst = state.dpsi[1]; // Left shell instantaneous frequency
-  const tauHours = (2 * Math.PI) / (Math.max(1.0, omegaInst) * TIME_TO_HOURS);
-
-  const alphaRad = wrapAngle2Pi(state.psi[1] - state.psi[0]);
-  const alphaDeg = (alphaRad * 180) / Math.PI;
-
-  const lrRad = state.lesionRight ? 0 : Math.abs(wrapAngle(state.psi[3] - state.psi[1]));
-  const lrDeg = (lrRad * 180) / Math.PI;
-
-  const isSplit = !state.lesionRight && (lrDeg > 110);
-
-  const pillRegime = document.getElementById('pill-regime');
-  const valRegime = document.getElementById('val-regime');
-  if (state.lesionRight) {
-    pillRegime.className = 'metric-pill unsplit';
-    valRegime.textContent = state.K12 < 0 ? 'UL-LL (1-BOUT)' : 'UL-DD (1-BOUT)';
-  } else if (isSplit) {
-    pillRegime.className = 'metric-pill split';
-    valRegime.textContent = 'SPLIT (12h BOUTS)';
-  } else {
-    pillRegime.className = 'metric-pill unsplit';
-    valRegime.textContent = 'UNSPLIT (24h BOUT)';
+  function getTheoreticalKc() {
+    // Standard Gaussian Kuramoto critical coupling Kc = 2 * sigma * sqrt(2 / pi)
+    return 2.0 * state.sigmaOmega * Math.sqrt(2.0 / Math.PI);
   }
 
-  document.getElementById('val-period').textContent = tauHours.toFixed(2) + ' h';
-  document.getElementById('val-alpha').textContent = alphaDeg.toFixed(1) + '\u00B0';
-  document.getElementById('val-lr').textContent = state.lesionRight ? 'LESION' : lrDeg.toFixed(1) + '\u00B0';
-}
-
-// Canvas DPI Resize Helper
-function prepareCanvas(canvas) {
-  const dpr = window.devicePixelRatio || 1;
-  const rect = canvas.getBoundingClientRect();
-  const w = Math.max(10, Math.floor(rect.width * dpr));
-  const h = Math.max(10, Math.floor(rect.height * dpr));
-  if (canvas.width !== w || canvas.height !== h) {
-    canvas.width = w;
-    canvas.height = h;
-  }
-  const ctx = canvas.getContext('2d');
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  return { ctx, w: rect.width, h: rect.height };
-}
-
-/**
- * PANEL 1: Two-Lobe SCN Anatomical Schematic (Fig. 1)
- */
-function drawNetworkPanel() {
-  const { ctx, w, h } = prepareCanvas(document.getElementById('cv-network'));
-  ctx.clearRect(0, 0, w, h);
-
-  // Subtle background grid
-  ctx.strokeStyle = 'rgba(46, 67, 112, 0.18)';
-  ctx.lineWidth = 1;
-  for (let x = 20; x < w; x += 28) {
-    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
-  }
-  for (let y = 20; y < h; y += 28) {
-    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+  function updateKcDisplay() {
+    const kc = getTheoreticalKc();
+    el.kcHeaderFormula.innerHTML = `K<sub>c</sub> = 2&sigma;<sub>&omega;</sub>&radic;(2/&pi;) &approx; ${kc.toFixed(2)}`;
+    el.kcFooter.textContent = `Kc \u2248 ${kc.toFixed(2)}`;
   }
 
-  const cx = w * 0.5;
-  const lobeOffset = Math.min(w * 0.25, 130);
-  const leftX = cx - lobeOffset;
-  const rightX = cx + lobeOffset;
-  const shellY = h * 0.30;
-  const coreY = h * 0.68;
-  const nodeR = Math.min(w, h) * 0.085;
+  // Graph Generators
+  function buildNetwork() {
+    const N = state.N;
+    const D = state.D;
+    const topo = state.topology;
+    const adjSets = Array.from({ length: N }, () => new Set());
 
-  // Draw Lobe Outer Envelopes
-  const drawLobeBoundary = (lx, label, disabled) => {
-    ctx.save();
-    ctx.beginPath();
-    ctx.ellipse(lx, h * 0.49, nodeR * 2.15, h * 0.39, 0, 0, Math.PI * 2);
-    ctx.fillStyle = disabled ? 'rgba(255, 107, 107, 0.03)' : 'rgba(92, 225, 230, 0.04)';
-    ctx.fill();
-    ctx.strokeStyle = disabled ? 'rgba(255, 107, 107, 0.35)' : 'rgba(141, 160, 196, 0.32)';
-    ctx.setLineDash(disabled ? [5, 5] : []);
-    ctx.lineWidth = 1.4;
-    ctx.stroke();
-
-    // Ventral core shaded sub-region
-    ctx.beginPath();
-    ctx.ellipse(lx, coreY - 4, nodeR * 1.65, h * 0.19, 0, 0, Math.PI * 2);
-    ctx.fillStyle = disabled ? 'rgba(255, 107, 107, 0.04)' : 'rgba(77, 171, 247, 0.07)';
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = disabled ? '#ff6b6b' : '#8da0c4';
-    ctx.font = '600 10.5px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(disabled ? `${label} (LESIONADO)` : label, lx, h - 8);
-    ctx.restore();
-  };
-
-  drawLobeBoundary(leftX, 'Lobo Esquerdo', false);
-  drawLobeBoundary(rightX, 'Lobo Direito', state.lesionRight);
-
-  // Midline dashed separator
-  ctx.save();
-  ctx.strokeStyle = 'rgba(141, 160, 196, 0.2)';
-  ctx.setLineDash([4, 4]);
-  ctx.beginPath();
-  ctx.moveTo(cx, 12);
-  ctx.lineTo(cx, h - 18);
-  ctx.stroke();
-  ctx.restore();
-
-  // Helper to draw directional curved coupling arrow
-  const drawCouplingArrow = (x1, y1, x2, y2, kVal, label, curveOffset, disabled) => {
-    if (disabled) return;
-    const isPos = kVal >= 0;
-    const color = Math.abs(kVal) < 0.01 ? '#5a6e94' : (isPos ? '#38d9a9' : '#ff6b6b');
-    const alpha = Math.min(0.95, 0.35 + Math.abs(kVal) * 0.25);
-
-    const mx = (x1 + x2) * 0.5;
-    const my = (y1 + y2) * 0.5;
-    const dx = x2 - x1;
-    const dy = y2 - y1;
-    const len = Math.hypot(dx, dy) || 1;
-    const nx = -dy / len;
-    const ny = dx / len;
-
-    const cpx = mx + nx * curveOffset;
-    const cpy = my + ny * curveOffset;
-
-    ctx.save();
-    ctx.strokeStyle = color;
-    ctx.globalAlpha = alpha;
-    ctx.lineWidth = Math.max(1.3, Math.min(3.2, 1.2 + Math.abs(kVal) * 0.6));
-    ctx.beginPath();
-    ctx.moveTo(x1, y1);
-    ctx.quadraticCurveTo(cpx, cpy, x2, y2);
-    ctx.stroke();
-
-    // Arrowhead at (x2, y2)
-    const ang = Math.atan2(y2 - cpy, x2 - cpx);
-    const headLen = 6.5;
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    ctx.moveTo(x2, y2);
-    ctx.lineTo(x2 - headLen * Math.cos(ang - 0.42), y2 - headLen * Math.sin(ang - 0.42));
-    ctx.lineTo(x2 - headLen * Math.cos(ang + 0.42), y2 - headLen * Math.sin(ang + 0.42));
-    ctx.closePath();
-    ctx.fill();
-
-    // Label
-    ctx.globalAlpha = 0.95;
-    ctx.fillStyle = color;
-    ctx.font = '600 9.5px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(label, cpx + nx * 8, cpy + ny * 8 + 3);
-    ctx.restore();
-  };
-
-  // Ipsilateral Left: 1 <-> 2
-  drawCouplingArrow(leftX - 8, coreY - nodeR, leftX - 8, shellY + nodeR, state.K12, `K12=${state.K12.toFixed(1)}`, 14, false);
-  drawCouplingArrow(leftX + 8, shellY + nodeR, leftX + 8, coreY - nodeR, state.K21, `K21=${state.K21.toFixed(2)}`, 14, false);
-
-  // Ipsilateral Right: 3 <-> 4
-  drawCouplingArrow(rightX - 8, coreY - nodeR, rightX - 8, shellY + nodeR, state.K12, `K34`, 14, state.lesionRight);
-  drawCouplingArrow(rightX + 8, shellY + nodeR, rightX + 8, coreY - nodeR, state.K21, `K43`, 14, state.lesionRight);
-
-  // Contralateral Shells: 2 <-> 4
-  drawCouplingArrow(leftX + nodeR, shellY - 6, rightX - nodeR, shellY - 6, state.K24, `K24=${state.K24.toFixed(2)}`, 12, state.lesionRight);
-  drawCouplingArrow(rightX - nodeR, shellY + 6, leftX + nodeR, shellY + 6, state.K24, `K42`, 12, state.lesionRight);
-
-  // Contralateral Cores: 1 <-> 3
-  drawCouplingArrow(leftX + nodeR, coreY - 6, rightX - nodeR, coreY - 6, state.K13, `K13=${state.K13.toFixed(2)}`, 12, state.lesionRight);
-  drawCouplingArrow(rightX - nodeR, coreY + 6, leftX + nodeR, coreY + 6, state.K13, `K31`, 12, state.lesionRight);
-
-  // Photic input yellow arrows when gammaB != 0
-  if (Math.abs(state.gammaB) > 0.01) {
-    const drawLightArrow = (tx, ty, fromLeft) => {
-      const sx = fromLeft ? tx - nodeR * 2.1 : tx + nodeR * 2.1;
-      const sy = ty + nodeR * 1.4;
-      ctx.save();
-      ctx.strokeStyle = '#ffd166';
-      ctx.fillStyle = '#ffd166';
-      ctx.lineWidth = 2.6;
-      ctx.beginPath();
-      ctx.moveTo(sx, sy);
-      ctx.lineTo(tx, ty);
-      ctx.stroke();
-
-      const ang = Math.atan2(ty - sy, tx - sx);
-      ctx.beginPath();
-      ctx.moveTo(tx, ty);
-      ctx.lineTo(tx - 8 * Math.cos(ang - 0.4), ty - 8 * Math.sin(ang - 0.4));
-      ctx.lineTo(tx - 8 * Math.cos(ang + 0.4), ty - 8 * Math.sin(ang + 0.4));
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.font = '700 9.5px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(`Luz (\u03B3B=${state.gammaB.toFixed(2)})`, sx, sy + 11);
-      ctx.restore();
+    const addEdge = (u, v) => {
+      if (u !== v) {
+        adjSets[u].add(v);
+        adjSets[v].add(u);
+      }
     };
-    drawLightArrow(leftX - nodeR * 0.85, coreY + nodeR * 0.65, true);
-    if (!state.lesionRight) {
-      drawLightArrow(rightX + nodeR * 0.85, coreY + nodeR * 0.65, false);
-    }
-  }
 
-  // Draw the 4 Oscillator Populations with real-time phase wave & synchronization ring
-  const nodes = [
-    { id: 0, x: leftX,  y: coreY,  name: '1: Core',  kIntra: state.K11, off: false },
-    { id: 1, x: leftX,  y: shellY, name: '2: Shell', kIntra: state.K22, off: false },
-    { id: 2, x: rightX, y: coreY,  name: '3: Core',  kIntra: state.K11, off: state.lesionRight },
-    { id: 3, x: rightX, y: shellY, name: '4: Shell', kIntra: state.K22, off: state.lesionRight }
-  ];
-
-  nodes.forEach((n) => {
-    const r = state.rho[n.id];
-    const p = state.psi[n.id];
-    const activity = 0.5 + 0.5 * Math.sin(p); // 0..1 instantaneous activity
-
-    ctx.save();
-    // Intra-coupling self-loop arc
-    if (!n.off) {
-      ctx.strokeStyle = 'rgba(56, 217, 169, 0.55)';
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.arc(n.x, n.y - nodeR - 6, 7, 0.3 * Math.PI, 2.1 * Math.PI);
-      ctx.stroke();
-    }
-
-    // Node disk colored by instantaneous circadian activity
-    ctx.beginPath();
-    ctx.arc(n.x, n.y, nodeR, 0, Math.PI * 2);
-    if (n.off) {
-      ctx.fillStyle = '#181424';
-      ctx.strokeStyle = '#ff6b6b';
-      ctx.setLineDash([3, 3]);
-    } else {
-      const glow = Math.round(45 + activity * 175);
-      ctx.fillStyle = (n.id < 2)
-        ? `rgba(255, ${Math.round(140 + activity * 70)}, 60, ${0.28 + activity * 0.55})`
-        : `rgba(60, ${glow}, 255, ${0.28 + activity * 0.55})`;
-      ctx.strokeStyle = (n.id < 2) ? '#ffd166' : '#4dabf7';
-    }
-    ctx.lineWidth = 2;
-    ctx.fill();
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    // Rotating phase hand inside node
-    if (!n.off) {
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(n.x, n.y);
-      ctx.lineTo(n.x + nodeR * r * Math.cos(p), n.y - nodeR * r * Math.sin(p));
-      ctx.stroke();
-    }
-
-    // Labels
-    ctx.fillStyle = '#ffffff';
-    ctx.font = '700 10.5px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(n.name, n.x, n.y - 2);
-    ctx.fillStyle = '#d0ddf7';
-    ctx.font = '600 9.5px sans-serif';
-    ctx.fillText(n.off ? '\u03C1 = 0' : `\u03C1=${r.toFixed(2)}`, n.x, n.y + 10);
-    ctx.restore();
-  });
-}
-
-/**
- * PANEL 2: Unit Phase Circle & Group Vectors psi_1..psi_4 (Fig. 2)
- */
-function drawPhaseCirclePanel() {
-  const { ctx, w, h } = prepareCanvas(document.getElementById('cv-phases'));
-  ctx.clearRect(0, 0, w, h);
-
-  const cx = w * 0.44;
-  const cy = h * 0.52;
-  const R = Math.min(w * 0.36, h * 0.38);
-
-  const coRot = document.getElementById('chk-corot').checked;
-  const refAngle = coRot ? state.psi[0] : 0.0;
-
-  // Outer unit circle & concentric synchronization rings
-  [1.0, 0.75, 0.5, 0.25].forEach((scale, idx) => {
-    ctx.beginPath();
-    ctx.arc(cx, cy, R * scale, 0, Math.PI * 2);
-    ctx.strokeStyle = idx === 0 ? 'rgba(141, 160, 196, 0.45)' : 'rgba(141, 160, 196, 0.14)';
-    ctx.lineWidth = idx === 0 ? 1.5 : 1;
-    ctx.stroke();
-  });
-
-  // Crosshairs
-  ctx.strokeStyle = 'rgba(141, 160, 196, 0.2)';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(cx - R - 10, cy); ctx.lineTo(cx + R + 10, cy);
-  ctx.moveTo(cx, cy - R - 10); ctx.lineTo(cx, cy + R + 10);
-  ctx.stroke();
-
-  // Angle labels
-  ctx.fillStyle = '#8da0c4';
-  ctx.font = '600 10px sans-serif';
-  ctx.textAlign = 'left';
-  ctx.fillText(coRot ? '0 (\u03C81 ref)' : '0', cx + R + 6, cy + 3);
-  ctx.textAlign = 'right';
-  ctx.fillText('\u03C0', cx - R - 6, cy + 3);
-  ctx.textAlign = 'center';
-  ctx.fillText('+\u03C0/2', cx, cy - R - 5);
-  ctx.fillText('\u2212\u03C0/2', cx, cy + R + 12);
-
-  // Draw individual sub-oscillators around the perimeter (Kuramoto visual cue)
-  const popColors = ['#ffb703', '#ffd166', '#339af0', '#74c0fc'];
-  for (let p = 0; p < 4; p++) {
-    if (state.lesionRight && p >= 2) continue;
-    const rho = state.rho[p];
-    const meanPsi = state.psi[p] - refAngle;
-    const spread = (1.0 - rho) * 2.2;
-
-    ctx.fillStyle = popColors[p];
-    state.subOsc[p].forEach((osc) => {
-      const theta = meanPsi + osc.jitterPhase * spread;
-      const rr = R * osc.radialOffset;
-      const px = cx + rr * Math.cos(theta);
-      const py = cy - rr * Math.sin(theta);
-      ctx.beginPath();
-      ctx.arc(px, py, 2.2, 0, Math.PI * 2);
-      ctx.fill();
-    });
-  }
-
-  // Draw Phase Angle Arc alpha = psi_2 - psi_1
-  const a1 = state.psi[0] - refAngle;
-  const a2 = state.psi[1] - refAngle;
-  const alphaDiff = wrapAngle2Pi(a2 - a1);
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(cx, cy, R * 0.34, -a1, -a2, true);
-  ctx.strokeStyle = '#38d9a9';
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  const midA = a1 + alphaDiff * 0.5;
-  ctx.fillStyle = '#38d9a9';
-  ctx.font = '700 10.5px sans-serif';
-  ctx.fillText(`\u03B1=${((alphaDiff * 180) / Math.PI).toFixed(0)}\u00B0`, cx + R * 0.46 * Math.cos(midA), cy - R * 0.46 * Math.sin(midA));
-  ctx.restore();
-
-  // Draw Group Phase Vectors (Fig. 2 style)
-  const vecSpecs = [
-    { idx: 0, label: '\u03C81 (Core L)',  color: '#f59f00', dashed: false },
-    { idx: 1, label: '\u03C82 (Shell L)', color: '#ffd166', dashed: true },
-    { idx: 2, label: '\u03C83 (Core R)',  color: '#228be6', dashed: false },
-    { idx: 3, label: '\u03C84 (Shell R)', color: '#74c0fc', dashed: true }
-  ];
-
-  vecSpecs.forEach((v) => {
-    if (state.lesionRight && v.idx >= 2) return;
-    const rho = state.rho[v.idx];
-    const ang = state.psi[v.idx] - refAngle;
-    const vx = cx + R * rho * Math.cos(ang);
-    const vy = cy - R * rho * Math.sin(ang);
-
-    ctx.save();
-    ctx.strokeStyle = v.color;
-    ctx.fillStyle = v.color;
-    ctx.lineWidth = 2.6;
-    if (v.dashed) ctx.setLineDash([5, 3]);
-    ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.lineTo(vx, vy);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    // Arrowhead
-    const screenAng = Math.atan2(vy - cy, vx - cx);
-    ctx.beginPath();
-    ctx.moveTo(vx, vy);
-    ctx.lineTo(vx - 8 * Math.cos(screenAng - 0.38), vy - 8 * Math.sin(screenAng - 0.38));
-    ctx.lineTo(vx - 8 * Math.cos(screenAng + 0.38), vy - 8 * Math.sin(screenAng + 0.38));
-    ctx.closePath();
-    ctx.fill();
-
-    // Tag near tip
-    const lx = cx + (R * rho + 14) * Math.cos(ang);
-    const ly = cy - (R * rho + 14) * Math.sin(ang);
-    ctx.font = '700 10px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(`\u03C8${v.idx + 1}`, lx, ly + 3);
-    ctx.restore();
-  });
-
-  // Right-side summary readout box inside canvas
-  const boxX = w - 118;
-  const boxY = 10;
-  ctx.fillStyle = 'rgba(19, 30, 54, 0.85)';
-  ctx.strokeStyle = '#2e4370';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.roundRect(boxX, boxY, 110, 82, 5);
-  ctx.fill();
-  ctx.stroke();
-
-  ctx.font = '600 10px sans-serif';
-  ctx.textAlign = 'left';
-  const rows = [
-    { txt: `\u03C11 (Core L): ${state.rho[0].toFixed(2)}`, col: '#f59f00' },
-    { txt: `\u03C12 (Shell L): ${state.rho[1].toFixed(2)}`, col: '#ffd166' },
-    { txt: state.lesionRight ? '\u03C13 (Core R): OFF' : `\u03C13 (Core R): ${state.rho[2].toFixed(2)}`, col: '#4dabf7' },
-    { txt: state.lesionRight ? '\u03C14 (Shell R): OFF' : `\u03C14 (Shell R): ${state.rho[3].toFixed(2)}`, col: '#74c0fc' }
-  ];
-  rows.forEach((rw, i) => {
-    ctx.fillStyle = rw.col;
-    ctx.fillText(rw.txt, boxX + 8, boxY + 17 + i * 17);
-  });
-}
-
-/**
- * PANEL 3: Downstream Behavioral Shell Outputs g2(t) and g4(t) (Fig. 3)
- * Eq. (21): g_{2(4)}(t) = 1 + sin(psi_{2(4)}(t))
- */
-function drawOutputsPanel() {
-  const { ctx, w, h } = prepareCanvas(document.getElementById('cv-output'));
-  ctx.clearRect(0, 0, w, h);
-
-  const padL = 36, padR = 14, padT = 14, padB = 24;
-  const plotW = w - padL - padR;
-  const plotH = h - padT - padB;
-
-  // Axes & grid (0 to 48 hours, y from 0 to 2.2)
-  ctx.strokeStyle = 'rgba(141, 160, 196, 0.25)';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(padL, padT);
-  ctx.lineTo(padL, padT + plotH);
-  ctx.lineTo(padL + plotW, padT + plotH);
-  ctx.stroke();
-
-  // Horizontal dotted lines at y = 0, 1, 2
-  [0, 1, 2].forEach((yv) => {
-    const py = padT + plotH - (yv / 2.2) * plotH;
-    ctx.save();
-    ctx.strokeStyle = 'rgba(141, 160, 196, 0.16)';
-    ctx.setLineDash([3, 3]);
-    ctx.beginPath();
-    ctx.moveTo(padL, py);
-    ctx.lineTo(padL + plotW, py);
-    ctx.stroke();
-    ctx.restore();
-
-    ctx.fillStyle = '#8da0c4';
-    ctx.font = '600 10px sans-serif';
-    ctx.textAlign = 'right';
-    ctx.fillText(yv.toString(), padL - 6, py + 3);
-  });
-
-  // Vertical hour ticks: 0, 12, 24, 36, 48 h
-  [0, 12, 24, 36, 48].forEach((hr) => {
-    const px = padL + (hr / 48) * plotW;
-    ctx.strokeStyle = 'rgba(141, 160, 196, 0.16)';
-    ctx.beginPath();
-    ctx.moveTo(px, padT);
-    ctx.lineTo(px, padT + plotH);
-    ctx.stroke();
-
-    ctx.fillStyle = '#8da0c4';
-    ctx.font = '600 10px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(`${hr}h`, px, padT + plotH + 14);
-  });
-
-  // Project 48h waveform from current instantaneous phases & frequencies (smooth live wave)
-  const omega2 = Math.max(2.0, state.dpsi[1]);
-  const omega4 = state.lesionRight ? omega2 : Math.max(2.0, state.dpsi[3]);
-  const p2_0 = state.psi[1];
-  const p4_0 = state.psi[3];
-
-  const samples = 200;
-
-  // Combined downstream drive (g2 + g4)/2 or g2 if lesioned
-  ctx.save();
-  ctx.beginPath();
-  for (let i = 0; i <= samples; i++) {
-    const hr = (i / samples) * 48.0;
-    const tDim = hr / TIME_TO_HOURS;
-    const g2 = 1.0 + Math.sin(p2_0 + omega2 * tDim);
-    const g4 = state.lesionRight ? 0.0 : (1.0 + Math.sin(p4_0 + omega4 * tDim));
-    const comb = state.lesionRight ? g2 : 0.5 * (g2 + g4);
-    const px = padL + (i / samples) * plotW;
-    const py = padT + plotH - (comb / 2.2) * plotH;
-    if (i === 0) ctx.moveTo(px, py);
-    else ctx.lineTo(px, py);
-  }
-  ctx.strokeStyle = 'rgba(56, 217, 169, 0.55)';
-  ctx.lineWidth = 2.5;
-  ctx.stroke();
-  ctx.restore();
-
-  // g2(t): Left Shell (Solid Amber)
-  ctx.save();
-  ctx.beginPath();
-  for (let i = 0; i <= samples; i++) {
-    const hr = (i / samples) * 48.0;
-    const tDim = hr / TIME_TO_HOURS;
-    const g2 = 1.0 + Math.sin(p2_0 + omega2 * tDim);
-    const px = padL + (i / samples) * plotW;
-    const py = padT + plotH - (g2 / 2.2) * plotH;
-    if (i === 0) ctx.moveTo(px, py);
-    else ctx.lineTo(px, py);
-  }
-  ctx.strokeStyle = '#ffd166';
-  ctx.lineWidth = 2.2;
-  ctx.stroke();
-  ctx.restore();
-
-  // g4(t): Right Shell (Dashed Blue)
-  if (!state.lesionRight) {
-    ctx.save();
-    ctx.setLineDash([6, 4]);
-    ctx.beginPath();
-    for (let i = 0; i <= samples; i++) {
-      const hr = (i / samples) * 48.0;
-      const tDim = hr / TIME_TO_HOURS;
-      const g4 = 1.0 + Math.sin(p4_0 + omega4 * tDim);
-      const px = padL + (i / samples) * plotW;
-      const py = padT + plotH - (g4 / 2.2) * plotH;
-      if (i === 0) ctx.moveTo(px, py);
-      else ctx.lineTo(px, py);
-    }
-    ctx.strokeStyle = '#4dabf7';
-    ctx.lineWidth = 2.2;
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  // Peak-to-peak interval annotation (tau_LL vs tau_LL / 2)
-  const tauH = (2 * Math.PI) / (omega2 * TIME_TO_HOURS);
-  const lrDeg = state.lesionRight ? 0 : (Math.abs(wrapAngle(p4_0 - p2_0)) * 180) / Math.PI;
-  const isSplit = !state.lesionRight && lrDeg > 110;
-
-  ctx.fillStyle = isSplit ? '#ff6b6b' : '#38d9a9';
-  ctx.font = '700 10.5px sans-serif';
-  ctx.textAlign = 'right';
-  const boutLabel = isSplit
-    ? `Intervalo entre picos: ${(tauH / 2).toFixed(2)} h (\u03C4LL/2)`
-    : `Período único: ${tauH.toFixed(2)} h (\u03C4)`;
-  ctx.fillText(boutLabel, padL + plotW - 4, padT + 12);
-}
-
-/**
- * PANEL 4: Cotransporter Ratio Z(t) & Coupling K13(t) (Fig. 4a & 4b)
- */
-function drawCotransporterPanel() {
-  const { ctx, w, h } = prepareCanvas(document.getElementById('cv-cotrans'));
-  ctx.clearRect(0, 0, w, h);
-
-  const padL = 44, padR = 16, padT = 10, padB = 22;
-  const plotW = w - padL - padR;
-  const totalH = h - padT - padB;
-  const gap = 12;
-  const hTop = (totalH - gap) * 0.52;
-  const hBot = (totalH - gap) * 0.48;
-  const yTop0 = padT;
-  const yBot0 = padT + hTop + gap;
-
-  const maxDays = 170.0;
-  const infoNow = getCotransporterData(state.protocolDay, state.tauZB);
-  const { tc1, t1, tc2, t2, tc3 } = infoNow;
-
-  const dayToX = (d) => padL + (d / maxDays) * plotW;
-
-  // Shaded lighting intervals: I (LL: 0..t1), II (DD: t1..t2), III (LL: t2..170)
-  const drawLightingZones = (y0, hh) => {
-    // Interval I: LL
-    ctx.fillStyle = 'rgba(255, 209, 102, 0.06)';
-    ctx.fillRect(dayToX(0), y0, dayToX(t1) - dayToX(0), hh);
-    // Interval II: DD
-    ctx.fillStyle = 'rgba(77, 171, 247, 0.08)';
-    ctx.fillRect(dayToX(t1), y0, dayToX(t2) - dayToX(t1), hh);
-    // Interval III: LL
-    ctx.fillStyle = 'rgba(255, 209, 102, 0.06)';
-    ctx.fillRect(dayToX(t2), y0, dayToX(maxDays) - dayToX(t2), hh);
-
-    // Vertical markers t1 and t2
-    [t1, t2].forEach((tm) => {
-      ctx.save();
-      ctx.strokeStyle = 'rgba(141, 160, 196, 0.35)';
-      ctx.setLineDash([2, 3]);
-      ctx.beginPath();
-      ctx.moveTo(dayToX(tm), y0);
-      ctx.lineTo(dayToX(tm), y0 + hh);
-      ctx.stroke();
-      ctx.restore();
-    });
-  };
-
-  drawLightingZones(yTop0, hTop);
-  drawLightingZones(yBot0, hBot);
-
-  // --- SUBPLOT A: Z(t) = [KCC2]/[NKCC1] ---
-  const zMin = 0.68, zMax = 1.13;
-  const zToY = (z) => yTop0 + hTop - ((z - zMin) / (zMax - zMin)) * hTop;
-
-  // Critical threshold line Zc = 1.0
-  ctx.save();
-  ctx.strokeStyle = 'rgba(255, 107, 107, 0.65)';
-  ctx.setLineDash([4, 3]);
-  ctx.beginPath();
-  ctx.moveTo(padL, zToY(1.0));
-  ctx.lineTo(padL + plotW, zToY(1.0));
-  ctx.stroke();
-  ctx.restore();
-
-  // Y labels for Z(t)
-  [0.7, 1.0, 1.1].forEach((zv) => {
-    ctx.fillStyle = zv === 1.0 ? '#ff6b6b' : '#8da0c4';
-    ctx.font = '600 9.5px sans-serif';
-    ctx.textAlign = 'right';
-    ctx.fillText(zv.toFixed(2), padL - 5, zToY(zv) + 3);
-  });
-
-  // Curve Z(t)
-  ctx.beginPath();
-  for (let i = 0; i <= 220; i++) {
-    const d = (i / 220) * maxDays;
-    const { Z } = getCotransporterData(d, state.tauZB);
-    const px = dayToX(d);
-    const py = zToY(Z);
-    if (i === 0) ctx.moveTo(px, py);
-    else ctx.lineTo(px, py);
-  }
-  ctx.strokeStyle = '#5ce1e6';
-  ctx.lineWidth = 2.2;
-  ctx.stroke();
-
-  // Critical transition dots tc1, tc2, tc3
-  [
-    { t: tc1, lbl: `tc1=${tc1.toFixed(1)}d`, dy: 12 },
-    { t: tc2, lbl: `tc2=${tc2.toFixed(1)}d`, dy: -6 },
-    { t: tc3, lbl: `tc3=${tc3.toFixed(1)}d`, dy: 12 }
-  ].forEach((pt) => {
-    if (pt.t > 0 && pt.t < maxDays) {
-      const px = dayToX(pt.t);
-      const py = zToY(1.0);
-      ctx.fillStyle = '#ffd166';
-      ctx.beginPath();
-      ctx.arc(px, py, 3.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.font = '600 9px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(pt.lbl, px, py + pt.dy);
-    }
-  });
-
-  // --- SUBPLOT B: K13(t) ---
-  const kMin = -0.32, kMax = 0.32;
-  const kToY = (kv) => yBot0 + hBot - ((kv - kMin) / (kMax - kMin)) * hBot;
-
-  // Zero line
-  ctx.save();
-  ctx.strokeStyle = 'rgba(141, 160, 196, 0.3)';
-  ctx.setLineDash([3, 3]);
-  ctx.beginPath();
-  ctx.moveTo(padL, kToY(0));
-  ctx.lineTo(padL + plotW, kToY(0));
-  ctx.stroke();
-  ctx.restore();
-
-  [0.25, 0.0, -0.25].forEach((kv) => {
-    ctx.fillStyle = kv > 0 ? '#38d9a9' : (kv < 0 ? '#ff6b6b' : '#8da0c4');
-    ctx.font = '600 9.5px sans-serif';
-    ctx.textAlign = 'right';
-    ctx.fillText(kv.toFixed(2), padL - 5, kToY(kv) + 3);
-  });
-
-  // Curve K13(t)
-  ctx.beginPath();
-  for (let i = 0; i <= 260; i++) {
-    const d = (i / 260) * maxDays;
-    const { sw } = getCotransporterData(d, state.tauZB);
-    const k13 = 0.25 * sw;
-    const px = dayToX(d);
-    const py = kToY(k13);
-    if (i === 0) ctx.moveTo(px, py);
-    else ctx.lineTo(px, py);
-  }
-  ctx.strokeStyle = '#38d9a9';
-  ctx.lineWidth = 2.1;
-  ctx.stroke();
-
-  // Regime text labels inside K13 subplot
-  ctx.font = '600 9px sans-serif';
-  ctx.textAlign = 'center';
-  ctx.fillStyle = '#38d9a9';
-  ctx.fillText('Excitatório (Unsplit)', dayToX(tc1 * 0.5), kToY(0.14));
-  ctx.fillStyle = '#ff6b6b';
-  ctx.fillText('Inibitório (Split)', dayToX((tc1 + tc2) * 0.5), kToY(-0.16));
-
-  // X-axis day ticks
-  [0, 30, 60, 90, 120, 150].forEach((d) => {
-    const px = dayToX(d);
-    ctx.fillStyle = '#8da0c4';
-    ctx.font = '600 9.5px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(`${d}d`, px, yBot0 + hBot + 13);
-  });
-
-  // Current day cursor line across both subplots
-  const curX = dayToX(state.protocolDay);
-  ctx.save();
-  ctx.strokeStyle = '#ffffff';
-  ctx.lineWidth = 1.4;
-  ctx.beginPath();
-  ctx.moveTo(curX, yTop0);
-  ctx.lineTo(curX, yBot0 + hBot);
-  ctx.stroke();
-
-  ctx.fillStyle = '#ffffff';
-  ctx.beginPath();
-  ctx.arc(curX, zToY(infoNow.Z), 4, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-}
-
-// Main Animation Loop
-let lastFrameTime = performance.now();
-function animate(now) {
-  const elapsedSec = Math.min(0.05, (now - lastFrameTime) / 1000);
-  lastFrameTime = now;
-
-  if (state.running) {
-    // Advance protocol day slowly if in protocol mode
-    if (state.protocolMode && state.autoAdvanceDay) {
-      state.protocolDay += elapsedSec * 4.5; // ~4.5 days per second
-      if (state.protocolDay > 170.0) state.protocolDay = 0.0;
-      syncProtocolCouplings();
-      if (!state.lesionRight && Math.abs(state.psi[2] - state.psi[0]) < 0.02) {
-        state.psi[2] += 0.05;
-        state.psi[3] += 0.05;
+    if (topo === 'all') {
+      for (let i = 0; i < N; i++) {
+        for (let j = i + 1; j < N; j++) addEdge(i, j);
+      }
+    } else if (topo === 'er') {
+      const p = Math.min(1, Math.max(1.5 / N, D));
+      for (let i = 0; i < N; i++) {
+        for (let j = i + 1; j < N; j++) {
+          if (Math.random() < p) addEdge(i, j);
+        }
+      }
+      // Guarantee at least 1 edge for isolated nodes so network is coherent
+      for (let i = 0; i < N; i++) {
+        if (adjSets[i].size === 0) {
+          const target = (i + 1 + Math.floor(Math.random() * (N - 1))) % N;
+          addEdge(i, target);
+        }
+      }
+    } else if (topo === 'ba') {
+      // Barabasi-Albert Scale-Free
+      const m = Math.max(1, Math.min(Math.floor(N / 3), Math.round((D * (N - 1)) / 2)));
+      const m0 = m + 1;
+      const stubs = [];
+      for (let i = 0; i < m0; i++) {
+        for (let j = i + 1; j < m0; j++) {
+          addEdge(i, j);
+          stubs.push(i, j);
+        }
+      }
+      for (let newNode = m0; newNode < N; newNode++) {
+        const targets = new Set();
+        let guard = 0;
+        while (targets.size < m && guard < 500) {
+          guard++;
+          const candidate = stubs[Math.floor(Math.random() * stubs.length)];
+          if (candidate !== newNode) targets.add(candidate);
+        }
+        targets.forEach(t => {
+          addEdge(newNode, t);
+          stubs.push(newNode, t);
+        });
+      }
+    } else if (topo === 'ws') {
+      // Watts-Strogatz Small-World
+      const halfK = Math.max(1, Math.min(Math.floor((N - 1) / 2), Math.round((D * (N - 1)) / 2)));
+      const beta = 0.15;
+      for (let i = 0; i < N; i++) {
+        for (let step = 1; step <= halfK; step++) {
+          const j = (i + step) % N;
+          addEdge(i, j);
+        }
+      }
+      for (let i = 0; i < N; i++) {
+        for (let step = 1; step <= halfK; step++) {
+          if (Math.random() < beta) {
+            const oldJ = (i + step) % N;
+            if (adjSets[i].size > 1 && adjSets[oldJ].size > 1) {
+              adjSets[i].delete(oldJ);
+              adjSets[oldJ].delete(i);
+              let newJ = Math.floor(Math.random() * N);
+              let tries = 0;
+              while ((newJ === i || adjSets[i].has(newJ)) && tries < 50) {
+                newJ = Math.floor(Math.random() * N);
+                tries++;
+              }
+              addEdge(i, newJ);
+            }
+          }
+        }
+      }
+    } else if (topo === 'ring') {
+      const halfK = Math.max(1, Math.min(Math.floor((N - 1) / 2), Math.round((D * (N - 1)) / 2)));
+      for (let i = 0; i < N; i++) {
+        for (let step = 1; step <= halfK; step++) {
+          addEdge(i, (i + step) % N);
+        }
       }
     }
 
-    // Integrate RK4 sub-steps for smooth visual phase rotation (~1 circadian cycle every 4 seconds)
-    const subSteps = 12;
-    const totalDt = elapsedSec * 0.085;
-    const dt = totalDt / subSteps;
-    for (let s = 0; s < subSteps; s++) {
-      stepRK4(dt);
+    state.adj = new Array(N);
+    state.edgeList = [];
+    let totalDeg = 0;
+    for (let i = 0; i < N; i++) {
+      const arr = Array.from(adjSets[i]);
+      state.adj[i] = Int32Array.from(arr);
+      totalDeg += arr.length;
+      for (let k = 0; k < arr.length; k++) {
+        if (arr[k] > i) state.edgeList.push([i, arr[k]]);
+      }
+    }
+
+    state.avgDegree = totalDeg / N;
+    state.actualDensity = Math.max(1 / N, totalDeg / (N * (N - 1)));
+    el.netStatsMeta.textContent = `E = ${state.edgeList.length} | \u27E8k\u27E9 = ${state.avgDegree.toFixed(1)}`;
+
+    initLayout();
+  }
+
+  // Force-Directed Layout Initialization & Relaxation
+  function initLayout() {
+    const N = state.N;
+    state.posX = new Float64Array(N);
+    state.posY = new Float64Array(N);
+    state.velX = new Float64Array(N);
+    state.velY = new Float64Array(N);
+
+    for (let i = 0; i < N; i++) {
+      const ang = (2 * Math.PI * i) / N + (Math.random() - 0.5) * 0.25;
+      const rad = state.topology === 'ring' || state.topology === 'ws'
+        ? 0.78
+        : 0.25 + 0.55 * Math.sqrt(Math.random());
+      state.posX[i] = rad * Math.cos(ang);
+      state.posY[i] = rad * Math.sin(ang);
+    }
+
+    state.layoutStepsLeft = state.topology === 'ring' ? 35 : 140;
+    for (let s = 0; s < 50; s++) stepForceLayout();
+  }
+
+  function stepForceLayout() {
+    const N = state.N;
+    if (state.layoutStepsLeft <= 0 && state.dragNode === -1) return;
+    if (state.layoutStepsLeft > 0) state.layoutStepsLeft--;
+
+    const repulseK = 0.016 / Math.sqrt(N / 50);
+    const springK = state.topology === 'all' ? 0.015 : 0.055;
+    const idealLen = state.topology === 'all' ? 0.75 : Math.min(0.45, 1.55 / Math.sqrt(N));
+    const gravity = 0.025;
+    const damping = 0.80;
+
+    // Pairwise repulsion
+    for (let i = 0; i < N; i++) {
+      let fx = -state.posX[i] * gravity;
+      let fy = -state.posY[i] * gravity;
+
+      for (let j = 0; j < N; j++) {
+        if (i === j) continue;
+        const dx = state.posX[i] - state.posX[j];
+        const dy = state.posY[i] - state.posY[j];
+        const d2 = dx * dx + dy * dy + 0.0025;
+        const f = repulseK / d2;
+        fx += dx * f;
+        fy += dy * f;
+      }
+
+      // Edge attraction
+      const neighbors = state.adj[i];
+      for (let k = 0; k < neighbors.length; k++) {
+        const j = neighbors[k];
+        const dx = state.posX[j] - state.posX[i];
+        const dy = state.posY[j] - state.posY[i];
+        const dist = Math.sqrt(dx * dx + dy * dy) || 0.001;
+        const force = springK * (dist - idealLen);
+        fx += (dx / dist) * force;
+        fy += (dy / dist) * force;
+      }
+
+      if (i !== state.dragNode) {
+        state.velX[i] = (state.velX[i] + fx) * damping;
+        state.velY[i] = (state.velY[i] + fy) * damping;
+      }
+    }
+
+    for (let i = 0; i < N; i++) {
+      if (i === state.dragNode) continue;
+      state.posX[i] = Math.max(-0.92, Math.min(0.92, state.posX[i] + state.velX[i]));
+      state.posY[i] = Math.max(-0.92, Math.min(0.92, state.posY[i] + state.velY[i]));
     }
   }
 
-  updateHeaderMetrics();
-  drawNetworkPanel();
-  drawPhaseCirclePanel();
-  drawOutputsPanel();
-  drawCotransporterPanel();
+  // Kuramoto Derivatives & RK4 Integrator
+  function computeDerivatives(phases, out) {
+    const N = state.N;
+    // Scale coupling by K / (D * N) matching the header equation
+    const normFactor = state.K / Math.max(1e-4, state.actualDensity * N);
 
-  requestAnimationFrame(animate);
-}
+    for (let i = 0; i < N; i++) {
+      const ti = phases[i];
+      const neighbors = state.adj[i];
+      let sumSin = 0;
+      for (let k = 0; k < neighbors.length; k++) {
+        sumSin += Math.sin(phases[neighbors[k]] - ti);
+      }
+      out[i] = state.omega[i] + normFactor * sumSin;
+    }
+  }
 
-// Boot
-initSubOscillators();
-bindControls();
-applyScenario('dd');
-requestAnimationFrame(animate);
+  function stepKuramotoRK4(dt) {
+    const N = state.N;
+    const y = state.theta;
+    const k1 = new Float64Array(N);
+    const k2 = new Float64Array(N);
+    const k3 = new Float64Array(N);
+    const k4 = new Float64Array(N);
+    const tmp = new Float64Array(N);
+
+    computeDerivatives(y, k1);
+
+    for (let i = 0; i < N; i++) tmp[i] = y[i] + 0.5 * dt * k1[i];
+    computeDerivatives(tmp, k2);
+
+    for (let i = 0; i < N; i++) tmp[i] = y[i] + 0.5 * dt * k2[i];
+    computeDerivatives(tmp, k3);
+
+    for (let i = 0; i < N; i++) tmp[i] = y[i] + dt * k3[i];
+    computeDerivatives(tmp, k4);
+
+    for (let i = 0; i < N; i++) {
+      let next = y[i] + (dt / 6.0) * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]);
+      // Wrap into [-pi, pi]
+      next = ((next + Math.PI) % (2 * Math.PI));
+      if (next < 0) next += 2 * Math.PI;
+      y[i] = next - Math.PI;
+    }
+  }
+
+  function computeOrderParameter() {
+    const N = state.N;
+    let sumCos = 0, sumSin = 0;
+    for (let i = 0; i < N; i++) {
+      sumCos += Math.cos(state.theta[i]);
+      sumSin += Math.sin(state.theta[i]);
+    }
+    const cx = sumCos / N;
+    const cy = sumSin / N;
+    state.r = Math.sqrt(cx * cx + cy * cy);
+    state.psi = Math.atan2(cy, cx);
+  }
+
+  // Color Maps matching the reference screenshot
+  // Cyclic rainbow for phase theta in [-pi, pi]
+  function phaseToColor(theta, alpha = 1) {
+    const norm = (theta + Math.PI) / (2 * Math.PI); // [0, 1]
+    const hue = (norm * 360 + 200) % 360;
+    return `hsla(${hue.toFixed(1)}, 88%, 62%, ${alpha})`;
+  }
+
+  // Frequency color map: Blue (low) -> Purple -> Coral/Red (high)
+  function freqToColor(omega, alpha = 0.92) {
+    const span = Math.max(0.2, 2 * state.sigmaOmega);
+    const z = Math.max(-1, Math.min(1, (omega - state.meanOmega) / span)); // [-1, 1]
+    const t = (z + 1) * 0.5; // [0, 1]
+    // Interpolate from #3b82f6 (blue) -> #a855f7 (violet) -> #f43f5e (rose/coral)
+    const hue = 220 + t * 135; // 220 (blue) -> 355 (coral-red)
+    return `hsla(${hue.toFixed(1)}, 86%, 62%, ${alpha})`;
+  }
+
+  // Canvas DPI Resizer
+  function fitCanvas(canvas, container) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const rect = container.getBoundingClientRect();
+    const w = Math.max(10, Math.floor(rect.width));
+    const h = Math.max(10, Math.floor(rect.height));
+    if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx, w, h };
+  }
+
+  // Draw Left Colorbar Legend Helper
+  function drawVerticalColorbar(ctx, x, y, width, height, type, topLabel, midLabel, botLabel, titleText) {
+    const grad = ctx.createLinearGradient(0, y, 0, y + height);
+    if (type === 'phase') {
+      for (let i = 0; i <= 10; i++) {
+        const f = i / 10;
+        const theta = Math.PI * (1 - 2 * f);
+        grad.addColorStop(f, phaseToColor(theta, 1));
+      }
+    } else {
+      grad.addColorStop(0, 'hsl(355, 86%, 62%)');
+      grad.addColorStop(0.5, 'hsl(285, 86%, 62%)');
+      grad.addColorStop(1, 'hsl(220, 86%, 62%)');
+    }
+
+    ctx.fillStyle = grad;
+    ctx.fillRect(x, y, width, height);
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x, y, width, height);
+
+    // Ticks & labels
+    ctx.fillStyle = '#9bb0d4';
+    ctx.font = '10px -apple-system, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+
+    const ticks = [
+      { pos: y, lbl: topLabel },
+      { pos: y + height * 0.5, lbl: midLabel },
+      { pos: y + height, lbl: botLabel }
+    ];
+    ticks.forEach(t => {
+      ctx.beginPath();
+      ctx.moveTo(x + width, t.pos);
+      ctx.lineTo(x + width + 4, t.pos);
+      ctx.strokeStyle = '#7e93b8';
+      ctx.stroke();
+      ctx.fillText(t.lbl, x + width + 6, t.pos);
+    });
+
+    // Vertical rotated title on the left of colorbar
+    ctx.save();
+    ctx.translate(x - 8, y + height * 0.5);
+    ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#9bb0d4';
+    ctx.font = '11px -apple-system, sans-serif';
+    ctx.fillText(titleText, 0, 0);
+    ctx.restore();
+  }
+
+  // Render Panel 1: Network Graph
+  function renderNetwork() {
+    const { ctx, w, h } = fitCanvas(el.netCanvas, el.netWrap);
+    ctx.clearRect(0, 0, w, h);
+
+    // Phase colorbar on the left
+    const cbH = Math.min(130, h * 0.52);
+    const cbY = (h - cbH) * 0.5;
+    drawVerticalColorbar(ctx, 20, cbY, 7, cbH, 'phase', '+\u03C0', '0', '\u2212\u03C0', '\u03B8 - node phases');
+
+    const plotX = 62;
+    const plotW = w - plotX - 12;
+    const cx = plotX + plotW * 0.5;
+    const cy = h * 0.5;
+    const scale = Math.min(plotW, h) * 0.45;
+
+    // Draw edges
+    const edges = state.edgeList;
+    const edgeAlpha = state.topology === 'all' ? 0.05 : Math.max(0.08, Math.min(0.28, 35 / Math.max(1, edges.length)));
+    ctx.strokeStyle = `rgba(145, 172, 218, ${edgeAlpha})`;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let e = 0; e < edges.length; e++) {
+      const u = edges[e][0];
+      const v = edges[e][1];
+      ctx.moveTo(cx + state.posX[u] * scale, cy + state.posY[u] * scale);
+      ctx.lineTo(cx + state.posX[v] * scale, cy + state.posY[v] * scale);
+    }
+    ctx.stroke();
+
+    // Draw nodes as hollow glowing phase rings (matching reference aesthetic)
+    const baseRadius = Math.max(3.2, Math.min(6.2, 46 / Math.sqrt(state.N)));
+    for (let i = 0; i < state.N; i++) {
+      const nx = cx + state.posX[i] * scale;
+      const ny = cy + state.posY[i] * scale;
+      const degScale = state.topology === 'ba'
+        ? Math.min(1.65, 0.85 + (state.adj[i].length / Math.max(1, state.avgDegree)) * 0.25)
+        : 1.0;
+      const rNode = baseRadius * degScale;
+
+      ctx.beginPath();
+      ctx.arc(nx, ny, rNode, 0, Math.PI * 2);
+      ctx.fillStyle = '#0b1324';
+      ctx.fill();
+      ctx.lineWidth = 1.9;
+      ctx.strokeStyle = phaseToColor(state.theta[i], 0.95);
+      ctx.stroke();
+    }
+  }
+
+  // Render Panel 2: Phase Circle
+  function renderPhaseCircle() {
+    const { ctx, w, h } = fitCanvas(el.circleCanvas, el.circleWrap);
+    ctx.clearRect(0, 0, w, h);
+
+    // Frequency colorbar on the left
+    const cbH = Math.min(130, h * 0.52);
+    const cbY = (h - cbH) * 0.5;
+    drawVerticalColorbar(
+      ctx, 20, cbY, 7, cbH, 'freq',
+      '\u27E8\u03C9\u27E9 + 2\u03C3',
+      '\u27E8\u03C9\u27E9',
+      '\u27E8\u03C9\u27E9 \u2212 2\u03C3',
+      '\u03C9 - node frequencies'
+    );
+
+    const plotX = 76;
+    const plotW = w - plotX - 12;
+    const cx = plotX + plotW * 0.5;
+    const cy = h * 0.5;
+    const R = Math.min(plotW, h) * 0.42;
+
+    // Outer dashed unit ring
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, R, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(130, 155, 200, 0.35)';
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([4, 4]);
+    ctx.stroke();
+    ctx.restore();
+
+    // Subtle inner reference ring
+    ctx.beginPath();
+    ctx.arc(cx, cy, R * 0.5, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(130, 155, 200, 0.10)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // Draw oscillator dots colored by natural frequency omega_i
+    for (let i = 0; i < state.N; i++) {
+      // Slight radial jitter proportional to |omega_i - mean| for visual clarity
+      const freqOffset = Math.max(-1, Math.min(1, (state.omega[i] - state.meanOmega) / (2.5 * state.sigmaOmega)));
+      const rad = R * (0.94 + freqOffset * 0.06);
+      const px = cx + rad * Math.cos(state.theta[i]);
+      const py = cy - rad * Math.sin(state.theta[i]);
+
+      ctx.beginPath();
+      ctx.arc(px, py, 3.0, 0, Math.PI * 2);
+      ctx.fillStyle = freqToColor(state.omega[i], 0.92);
+      ctx.fill();
+    }
+
+    // Order parameter vector r * e^(i*psi) from center
+    const ox = cx + R * state.r * Math.cos(state.psi);
+    const oy = cy - R * state.r * Math.sin(state.psi);
+
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.lineTo(ox, oy);
+    ctx.strokeStyle = '#4ee2b5';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    // Center pivot
+    ctx.beginPath();
+    ctx.arc(cx, cy, 2.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#8ea1c4';
+    ctx.fill();
+
+    // Glowing Order Parameter tip
+    ctx.beginPath();
+    ctx.arc(ox, oy, 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = '#4ee2b5';
+    ctx.shadowColor = '#4ee2b5';
+    ctx.shadowBlur = 10;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+
+  // Render Panel 3: Bifurcation Diagram r vs K
+  function renderBifurcation() {
+    const { ctx, w, h } = fitCanvas(el.bifCanvas, el.bifWrap);
+    ctx.clearRect(0, 0, w, h);
+
+    const padL = 48;
+    const padR = 20;
+    const padT = 12;
+    const padB = 30;
+    const plotW = Math.max(20, w - padL - padR);
+    const plotH = Math.max(20, h - padT - padB);
+
+    const kMax = 3.0;
+    const toX = (k) => padL + (k / kMax) * plotW;
+    const toY = (r) => padT + (1.0 - r) * plotH;
+
+    // Horizontal gridlines & Y labels
+    ctx.font = '10px -apple-system, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (let i = 0; i <= 5; i++) {
+      const rVal = i * 0.2;
+      const y = toY(rVal);
+      ctx.beginPath();
+      ctx.moveTo(padL, y);
+      ctx.lineTo(padL + plotW, y);
+      ctx.strokeStyle = i === 0 ? 'rgba(142, 161, 196, 0.35)' : 'rgba(142, 161, 196, 0.10)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.fillStyle = '#8ea1c4';
+      ctx.fillText(rVal.toFixed(1), padL - 7, y);
+    }
+
+    // Vertical Y axis
+    ctx.beginPath();
+    ctx.moveTo(padL, padT);
+    ctx.lineTo(padL, padT + plotH);
+    ctx.strokeStyle = 'rgba(142, 161, 196, 0.35)';
+    ctx.stroke();
+
+    // X ticks & labels
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    for (let i = 0; i <= 6; i++) {
+      const kVal = i * 0.5;
+      const x = toX(kVal);
+      ctx.beginPath();
+      ctx.moveTo(x, padT + plotH);
+      ctx.lineTo(x, padT + plotH + 4);
+      ctx.strokeStyle = 'rgba(142, 161, 196, 0.45)';
+      ctx.stroke();
+
+      ctx.fillStyle = '#8ea1c4';
+      ctx.fillText(kVal.toFixed(1), x, padT + plotH + 6);
+    }
+
+    // Axis Titles
+    ctx.fillStyle = '#9bb0d4';
+    ctx.font = '11px -apple-system, sans-serif';
+    ctx.fillText('K - coupling strength', padL + plotW * 0.5, padT + plotH + 17);
+
+    ctx.save();
+    ctx.translate(14, padT + plotH * 0.5);
+    ctx.rotate(-Math.PI / 2);
+    ctx.textAlign = 'center';
+    ctx.fillText('r - order parameter', 0, 0);
+    ctx.restore();
+
+    // Theoretical All-to-All Gaussian Equilibrium Curve (subtle white curve)
+    const kc = getTheoreticalKc();
+    ctx.beginPath();
+    const steps = 120;
+    for (let s = 0; s <= steps; s++) {
+      const kv = (s / steps) * kMax;
+      let rTheory = 0;
+      if (kv > kc) {
+        // Exact parametric/series approximation for Gaussian Kuramoto r(K)
+        const ratio = kc / kv;
+        rTheory = Math.sqrt(Math.max(0, 1 - Math.pow(ratio, 1.55)));
+      }
+      const px = toX(kv);
+      const py = toY(rTheory);
+      if (s === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.24)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Critical Threshold Dashed Coral Line Kc
+    if (kc <= kMax) {
+      const xKc = toX(kc);
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(xKc, padT);
+      ctx.lineTo(xKc, padT + plotH);
+      ctx.strokeStyle = '#e05a6d';
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([4, 4]);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = '#e05a6d';
+      ctx.font = '600 11px "Cambria Math", Georgia, serif';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'top';
+      ctx.fillText(`Kc \u2248 ${kc.toFixed(2)}`, Math.min(padL + plotW - 55, xKc + 5), padT + 4);
+    }
+
+    // Historical Trace Points (Glowing Teal Scatter/Ribbon)
+    const len = state.trace.length;
+    for (let i = 0; i < len; i++) {
+      const pt = state.trace[i];
+      const freshness = (i + 1) / len; // 0..1
+      const alpha = 0.12 + 0.45 * freshness;
+      ctx.beginPath();
+      ctx.arc(toX(pt.K), toY(pt.r), 2.8, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(78, 226, 181, ${alpha.toFixed(3)})`;
+      ctx.fill();
+    }
+
+    // Current Live Marker
+    const curX = toX(state.K);
+    const curY = toY(state.r);
+    ctx.beginPath();
+    ctx.arc(curX, curY, 4.6, 0, Math.PI * 2);
+    ctx.fillStyle = '#a7ffeb';
+    ctx.shadowColor = '#4ee2b5';
+    ctx.shadowBlur = 10;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  }
+
+  // Sweep Speed Controls
+  function setSweepSpeed(speed) {
+    state.sweepSpeed = speed;
+    el.sweepSpeedVal.textContent = speed;
+    Object.keys(el.sweepBtns).forEach(k => {
+      el.sweepBtns[k].classList.toggle('active', Number(k) === speed);
+    });
+  }
+
+  // Interactive Node Dragging on Network Canvas
+  function bindNetworkDrag() {
+    const getNormCoords = (evt) => {
+      const rect = el.netCanvas.getBoundingClientRect();
+      const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+      const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      const plotX = 62;
+      const plotW = rect.width - plotX - 12;
+      const cx = plotX + plotW * 0.5;
+      const cy = rect.height * 0.5;
+      const scale = Math.min(plotW, rect.height) * 0.45;
+      return {
+        nx: (x - cx) / scale,
+        ny: (y - cy) / scale
+      };
+    };
+
+    const onDown = (evt) => {
+      const { nx, ny } = getNormCoords(evt);
+      let best = -1;
+      let bestD2 = 0.025;
+      for (let i = 0; i < state.N; i++) {
+        const dx = state.posX[i] - nx;
+        const dy = state.posY[i] - ny;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < bestD2) {
+          bestD2 = d2;
+          best = i;
+        }
+      }
+      if (best !== -1) state.dragNode = best;
+    };
+
+    const onMove = (evt) => {
+      if (state.dragNode === -1) return;
+      const { nx, ny } = getNormCoords(evt);
+      state.posX[state.dragNode] = Math.max(-0.92, Math.min(0.92, nx));
+      state.posY[state.dragNode] = Math.max(-0.92, Math.min(0.92, ny));
+      state.layoutStepsLeft = Math.max(state.layoutStepsLeft, 20);
+    };
+
+    const onUp = () => {
+      state.dragNode = -1;
+    };
+
+    el.netCanvas.addEventListener('mousedown', onDown);
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+    el.netCanvas.addEventListener('touchstart', onDown, { passive: true });
+    window.addEventListener('touchmove', onMove, { passive: true });
+    window.addEventListener('touchend', onUp);
+  }
+
+  // Event Listeners
+  function bindEvents() {
+    const topoNames = {
+      er: 'Random (ER)',
+      ba: 'Scale-Free (BA)',
+      ws: 'Small-World (WS)',
+      all: 'All-to-All',
+      ring: '1D Ring'
+    };
+
+    el.topologySelect.addEventListener('change', (e) => {
+      state.topology = e.target.value;
+      el.topoTag.textContent = topoNames[state.topology];
+      state.trace = [];
+      buildNetwork();
+    });
+
+    el.sliderN.addEventListener('input', (e) => {
+      state.N = parseInt(e.target.value, 10);
+      el.valN.textContent = state.N;
+      state.trace = [];
+      generateBaseFrequencies();
+      resetPhases();
+      buildNetwork();
+    });
+
+    el.sliderD.addEventListener('input', (e) => {
+      state.D = parseFloat(e.target.value);
+      el.valD.textContent = state.D.toFixed(2);
+      state.trace = [];
+      buildNetwork();
+    });
+
+    el.sliderOmega.addEventListener('input', (e) => {
+      state.meanOmega = parseFloat(e.target.value);
+      el.valOmega.textContent = state.meanOmega.toFixed(2);
+      updateFrequencies();
+    });
+
+    el.sliderSigma.addEventListener('input', (e) => {
+      state.sigmaOmega = parseFloat(e.target.value);
+      el.valSigma.textContent = state.sigmaOmega.toFixed(2);
+      state.trace = [];
+      updateFrequencies();
+    });
+
+    el.sliderK.addEventListener('input', (e) => {
+      state.K = parseFloat(e.target.value);
+      el.valK.textContent = state.K.toFixed(2);
+    });
+
+    Object.keys(el.sweepBtns).forEach(k => {
+      el.sweepBtns[k].addEventListener('click', () => setSweepSpeed(Number(k)));
+    });
+
+    el.simSpeedSelect.addEventListener('change', (e) => {
+      state.simSpeed = parseFloat(e.target.value);
+    });
+
+    el.distSelect.addEventListener('change', (e) => {
+      state.distType = e.target.value;
+      state.trace = [];
+      generateBaseFrequencies();
+    });
+
+    el.btnRegenerate.addEventListener('click', () => {
+      state.trace = [];
+      generateBaseFrequencies();
+      resetPhases();
+      buildNetwork();
+    });
+
+    el.btnResetPhases.addEventListener('click', () => {
+      resetPhases();
+    });
+
+    el.btnClearTrace.addEventListener('click', () => {
+      state.trace = [];
+    });
+
+    bindNetworkDrag();
+  }
+
+  // Main Animation Loop
+  let frameCounter = 0;
+  function loop() {
+    // Handle K parameter sweep
+    if (state.sweepSpeed !== 0) {
+      const deltaK = state.sweepSpeed * 0.0028 * state.simSpeed;
+      state.K = Math.max(0.0, Math.min(3.0, state.K + deltaK));
+      el.sliderK.value = state.K.toFixed(2);
+      el.valK.textContent = state.K.toFixed(2);
+      if (state.K <= 0.0 || state.K >= 3.0) {
+        setSweepSpeed(0);
+      }
+    }
+
+    // Advance ODE integration
+    const subSteps = Math.max(1, Math.round(2 * state.simSpeed));
+    for (let s = 0; s < subSteps; s++) {
+      stepKuramotoRK4(state.dt);
+    }
+
+    stepForceLayout();
+    computeOrderParameter();
+
+    // Record bifurcation trace point
+    frameCounter++;
+    if (frameCounter % 2 === 0) {
+      state.trace.push({ K: state.K, r: state.r });
+      if (state.trace.length > 900) state.trace.shift();
+    }
+
+    // Update top status badge
+    el.liveReadout.innerHTML = `r = ${state.r.toFixed(3)} &nbsp;|&nbsp; &langle;k&rangle; = ${state.avgDegree.toFixed(1)}`;
+
+    // Render all 3 panels
+    renderNetwork();
+    renderPhaseCircle();
+    renderBifurcation();
+
+    requestAnimationFrame(loop);
+  }
+
+  // Initialize
+  generateBaseFrequencies();
+  resetPhases();
+  buildNetwork();
+  bindEvents();
+  requestAnimationFrame(loop);
+})();
 </script>
 </body>
 </html>
