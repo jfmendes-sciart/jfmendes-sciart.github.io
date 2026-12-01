@@ -639,7 +639,7 @@
         <div class="presets">
           <button class="preset-btn" onclick="applyPreset(0)">Cenário 1: Rides Jazz &amp; Versatilidade</button>
           <button class="preset-btn" onclick="applyPreset(1)">Cenário 2: Hi-Hats 14" Artesanais</button>
-          <button class="preset-btn" onclick="applyPreset(2)">Cenário 3: Crashes 18" Turco vs Sabian</button>
+          <button class="preset-btn" onclick="applyPreset(2)">Cenário 3: V-Cymbals vs Leon vs Agop</button>
         </div>
       </div>
 
@@ -708,19 +708,19 @@
 
     <!-- CATALOG SECTION -->
     <div class="catalog-header">
-      <h2>🥁 Catálogo Completo de Fundições Turcas &amp; Referências Sabian</h2>
+      <h2>🥁 Catálogo Completo de Fundições Turcas (17 Marcas) &amp; Referências Sabian</h2>
       <span id="catalogCounter" style="font-size:0.85rem; color:var(--text-muted);"></span>
     </div>
 
     <div class="filters-bar">
       <div class="filter-item">
         <label>Pesquisar Modelo ou Característica</label>
-        <input type="text" id="filterSearch" placeholder="Ex: Agop, Bosphorus, escuro, 22..." oninput="renderCatalog()" />
+        <input type="text" id="filterSearch" placeholder="Ex: V-Cymbals, Leon, Agop, 22..." oninput="renderCatalog()" />
       </div>
       <div class="filter-item">
         <label>Marca</label>
         <select id="filterBrand" onchange="renderCatalog()">
-          <option value="ALL">Todas as Marcas (15 Turcas + Sabian)</option>
+          <option value="ALL">Todas as Marcas (17 Turcas + Sabian)</option>
         </select>
       </div>
       <div class="filter-item">
@@ -778,8 +778,8 @@
       <div class="guide-card">
         <h3>📍 Onde Comprar em Istambul (Zona de Galata)</h3>
         <ul>
-          <li><strong>Galip Dede Caddesi (Beyoğlu / Tünel):</strong> A rua histórica da música em Istambul. Num raio de 300 metros encontras lojas oficiais e revendedores de Istanbul Agop, Mehmet, Bosphorus, Anatolian, Masterwork e Turkish.</li>
-          <li><strong>Visitas às Fábricas:</strong> A maioria das fundições (Agop, Mehmet, Bosphorus) situa-se na zona industrial periférica (İkitelli / Sultangazi). Podes agendar visita por e-mail/Instagram com 1 a 2 semanas de antecedência para escolher pratos diretamente do cofre da fábrica.</li>
+          <li><strong>Galip Dede Caddesi (Beyoğlu / Tünel):</strong> A rua histórica da música em Istambul. Num raio de 300 metros encontras lojas oficiais e revendedores de Istanbul Agop, Mehmet, Bosphorus, Anatolian, Masterwork, V-Cymbals, Leon e Turkish.</li>
+          <li><strong>Visitas às Fábricas:</strong> A maioria das fundições (Agop, Mehmet, Bosphorus, Leon) situa-se na zona industrial periférica (İkitelli / Sultangazi). Podes agendar visita por e-mail/Instagram com 1 a 2 semanas de antecedência para escolher pratos diretamente do cofre da fábrica.</li>
           <li><strong>Negociação:</strong> Pagar em numerário (Euros ou Liras Turcas) permite frequentemente descontos adicionais de 10% a 15% face ao preço de tabela.</li>
         </ul>
       </div>
@@ -805,7 +805,7 @@
 </div>
 
 <script>
-  // Series definitions so EVERY Brand & Series has full Cymbal Types (Hi-Hat, Crash, Ride, Splash/China)
+  // Series definitions: 17 Turkish Brands (including V-Cymbals & Leon) + Sabian Benchmarks
   const seriesCatalog = [
     {
       brand: "Istanbul Agop",
@@ -897,6 +897,58 @@
       score: 9.4,
       baseTR: { hh14: 240, cr16: 150, cr18: 180, rd20: 245, rd22: 285, sp10: 85 },
       baseEU: { hh14: 420, cr16: 265, cr18: 320, rd20: 430, rd22: 500, sp10: 150 }
+    },
+    {
+      brand: "V-Cymbals",
+      imported: false,
+      series: "Vintage Dark",
+      bronze: "B20 Fundido (80% Cu / 20% Sn)",
+      hammering: "100% Martelado à mão com acabamento cru oxidado e torneamento seletivo",
+      sound: "Escuro, seco, resposta rápida e articulação terrosa",
+      genres: ["Jazz", "Fusion"],
+      genreLabel: "Jazz, Neo-Soul, Indie, Estúdio",
+      score: 9.0,
+      baseTR: { hh14: 190, cr16: 120, cr18: 145, rd20: 195, rd22: 230, sp10: 68 },
+      baseEU: { hh14: 340, cr16: 215, cr18: 260, rd20: 350, rd22: 410, sp10: 120 }
+    },
+    {
+      brand: "V-Cymbals",
+      imported: false,
+      series: "Classic Traditional",
+      bronze: "B20 Fundido artesanal de Istambul",
+      hammering: "Martelado à mão tradicional com torneamento médio",
+      sound: "Equilibrado, musical, projeção controlada e timbre orgânico",
+      genres: ["Rock", "Jazz", "Fusion"],
+      genreLabel: "Pop, Rock Clássico, Blues, Funk",
+      score: 8.9,
+      baseTR: { hh14: 180, cr16: 115, cr18: 140, rd20: 185, rd22: 215, sp10: 65 },
+      baseEU: { hh14: 320, cr16: 205, cr18: 250, rd20: 330, rd22: 385, sp10: 115 }
+    },
+    {
+      brand: "Leon",
+      imported: false,
+      series: "Sultan / Custom",
+      bronze: "B20 Fundido (80% Cu / 20% Sn)",
+      hammering: "Martelado à mão profundo com cúpula crua e anel não torneado",
+      sound: "Ping definido, sobretons quentes e excelente controlo dinâmico",
+      genres: ["Jazz", "Fusion", "Rock"],
+      genreLabel: "Fusion, Jazz Moderno, Pop, Worship",
+      score: 9.1,
+      baseTR: { hh14: 195, cr16: 125, cr18: 150, rd20: 205, rd22: 240, sp10: 70 },
+      baseEU: { hh14: 350, cr16: 225, cr18: 270, rd20: 365, rd22: 425, sp10: 125 }
+    },
+    {
+      brand: "Leon",
+      imported: false,
+      series: "Traditional",
+      bronze: "B20 Fundido artesanal de Istambul",
+      hammering: "100% Martelado à mão e torneado clássico",
+      sound: "Quente, versátil, abertura suave e ótimo custo-benefício",
+      genres: ["Rock", "Jazz", "Fusion"],
+      genreLabel: "Rock, Pop, Blues, Jazz",
+      score: 8.9,
+      baseTR: { hh14: 185, cr16: 118, cr18: 142, rd20: 190, rd22: 225, sp10: 65 },
+      baseEU: { hh14: 330, cr16: 210, cr18: 255, rd20: 340, rd22: 395, sp10: 118 }
     },
     {
       brand: "Anatolian",
@@ -1118,13 +1170,13 @@
   });
 
   // State
-  let selectedCols = ["s0-rd22", "s3-rd22", "s19-rd20"];
+  let selectedCols = ["s0-rd22", "s3-rd22", "s23-rd20"];
   let flightBag = [];
 
   const presets = [
-    ["s0-rd22", "s3-rd22", "s19-rd20"],   // Rides Jazz & Versatilidade
-    ["s1-hh14", "s8-hh14", "s11-hh14"],  // Hi-Hats 14" Artesanais
-    ["s5-cr18", "s7-cr18", "s20-cr18"]   // Crashes 18" Turco vs Sabian
+    ["s0-rd22", "s3-rd22", "s23-rd20"],   // Rides Jazz & Versatilidade
+    ["s1-hh14", "s12-hh14", "s15-hh14"], // Hi-Hats 14" Artesanais
+    ["s7-rd20", "s9-rd20", "s0-rd20"]    // V-Cymbals vs Leon vs Agop
   ];
 
   function getRate() {
@@ -1208,7 +1260,6 @@
   }
 
   function onBrandChange(col) {
-    // Keep the currently selected Cymbal Type (e.g., Ride 22" or Hi-Hat 14") when switching Brand!
     const currentItem = cymbalsDB.find(c => c.id === selectedCols[col]);
     const currentTypeKey = currentItem ? currentItem.typeKey : "rd20";
 
@@ -1220,7 +1271,6 @@
   }
 
   function onSeriesChange(col) {
-    // Keep the currently selected Cymbal Type when switching Series!
     const currentItem = cymbalsDB.find(c => c.id === selectedCols[col]);
     const currentTypeKey = currentItem ? currentItem.typeKey : "rd20";
 
