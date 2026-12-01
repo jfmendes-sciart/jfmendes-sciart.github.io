@@ -461,10 +461,11 @@
       border-radius: 50%;
     }
 
-    /* ---------------- COLUNA 3: HISTOGRAMAS & ATORES ATIVOS ---------------- */
+    /* ---------------- COLUNA 3: LISTA DE INTERVENIENTES ATIVOS ---------------- */
     .right-header {
       padding: 10px 12px;
       border-bottom: 1px solid var(--border);
+      background: var(--bg-subtle);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -482,67 +483,29 @@
       gap: 4px;
     }
 
-    .charts-container {
-      padding: 8px 12px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      flex-shrink: 0;
-      background: var(--bg-subtle);
-    }
-
-    .chart-block {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 6px 8px;
-    }
-
-    .chart-caption {
-      font-size: 10.5px;
-      color: var(--text-secondary);
-      margin-bottom: 4px;
-      display: flex;
-      justify-content: space-between;
-    }
-
-    .chart-canvas {
-      width: 100%;
-      height: 46px;
-      display: block;
-    }
-
-    .chart-axis {
-      display: flex;
-      justify-content: space-between;
-      font-size: 9.5px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
     .actors-subheader {
-      padding: 7px 12px 4px;
+      padding: 9px 12px 6px;
       font-size: 11px;
       font-weight: 600;
       color: var(--text-secondary);
+      border-bottom: 1px solid var(--border);
       flex-shrink: 0;
     }
 
     .actors-scroll {
       flex: 1;
       overflow-y: auto;
-      padding: 2px 8px 8px;
+      padding: 6px 8px 8px;
       display: flex;
       flex-direction: column;
-      gap: 3px;
+      gap: 4px;
     }
 
     .actor-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 6px 8px;
+      padding: 8px 10px;
       border-radius: 7px;
       cursor: pointer;
       border: 1px solid transparent;
@@ -562,7 +525,7 @@
     .actor-row-left {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
       min-width: 0;
     }
 
@@ -844,41 +807,13 @@
         </div>
       </section>
 
-      <!-- COLUNA 3: HISTOGRAMAS & LISTA DE ATORES ATIVOS -->
+      <!-- COLUNA 3: APENAS A LISTA DE INTERVENIENTES ATIVOS -->
       <section class="panel">
         <div class="right-header">
-          <h2>Active Characters</h2>
+          <h2>Intervenientes Ativos</h2>
           <div class="nav-btns">
             <button class="icon-btn" id="prevWindowBtn" title="Recuar janela temporal">←</button>
             <button class="icon-btn" id="fullWindowBtn" title="Mostrar livro completo">⌂</button>
-          </div>
-        </div>
-
-        <div class="charts-container">
-          <div class="chart-block">
-            <div class="chart-caption">
-              <span>Factos de personagens <span style="color:#94a3b8">(escuro: introdução)</span></span>
-              <strong id="charFactsTotal" style="color:#2563eb">0</strong>
-            </div>
-            <canvas id="charChart" class="chart-canvas"></canvas>
-            <div class="chart-axis">
-              <span id="axisStart1">0%</span>
-              <span>Progresso do livro</span>
-              <span id="axisEnd1">100%</span>
-            </div>
-          </div>
-
-          <div class="chart-block">
-            <div class="chart-caption">
-              <span>Factos de interação <span style="color:#94a3b8">(escuro: introdução)</span></span>
-              <strong id="interFactsTotal" style="color:#7c3aed">0</strong>
-            </div>
-            <canvas id="interChart" class="chart-canvas"></canvas>
-            <div class="chart-axis">
-              <span id="axisStart2">0%</span>
-              <span>Progresso do livro</span>
-              <span id="axisEnd2">100%</span>
-            </div>
           </div>
         </div>
 
@@ -1403,8 +1338,6 @@
     const bookSelector = document.getElementById("bookSelector");
     const networkCanvas = document.getElementById("networkCanvas");
     const ctx = networkCanvas.getContext("2d");
-    const charChart = document.getElementById("charChart");
-    const interChart = document.getElementById("interChart");
     const actorsListEl = document.getElementById("actorsList");
     const inspectorBody = document.getElementById("inspectorBody");
 
@@ -1488,10 +1421,6 @@
       const pctEnd = Math.round((endChunk / total) * 100);
       document.getElementById("timelineLabel").innerHTML =
         `Ativo: ${pctStart}%–${pctEnd}% <span>• Trechos ${startChunk}–${endChunk}/${total}</span>`;
-      document.getElementById("axisStart1").textContent = pctStart + "%";
-      document.getElementById("axisEnd1").textContent = pctEnd + "%";
-      document.getElementById("axisStart2").textContent = pctStart + "%";
-      document.getElementById("axisEnd2").textContent = pctEnd + "%";
 
       updateSliderVisuals();
 
@@ -1565,7 +1494,6 @@
         actorsListEl.appendChild(row);
       });
 
-      renderHistograms();
       renderActorInspector();
     }
 
@@ -1674,91 +1602,6 @@
           selectActor(chip.getAttribute("data-target-actor"));
         };
       });
-    }
-
-    // =========================================================================
-    // HISTOGRAMAS (BARRAS DE FACTOS E INTERAÇÕES)
-    // =========================================================================
-    function renderHistograms() {
-      const book = BOOKS_DB[currentBookKey];
-      const windowLen = endChunk - startChunk + 1;
-
-      const charIntro = new Array(windowLen).fill(0);
-      const charRest = new Array(windowLen).fill(0);
-      let totalCharFacts = 0;
-
-      Object.values(book.characters).forEach(ch => {
-        for (let c = startChunk; c <= endChunk; c++) {
-          const w = ch.factWeights[c] || 0;
-          if (w > 0) {
-            totalCharFacts += w;
-            if (c === ch.introChunk) charIntro[c - startChunk] += w;
-            else charRest[c - startChunk] += w;
-          }
-        }
-      });
-
-      const interIntro = new Array(windowLen).fill(0);
-      const interRest = new Array(windowLen).fill(0);
-      let totalInterFacts = 0;
-      const seenPairs = new Set();
-
-      book.interactions.forEach(inter => {
-        const pair = [inter.source, inter.target].sort().join("_");
-        const isFirst = !seenPairs.has(pair);
-        seenPairs.add(pair);
-
-        if (inter.chunk >= startChunk && inter.chunk <= endChunk) {
-          totalInterFacts += inter.weight;
-          if (isFirst) interIntro[inter.chunk - startChunk] += inter.weight;
-          else interRest[inter.chunk - startChunk] += inter.weight;
-        }
-      });
-
-      document.getElementById("charFactsTotal").textContent = totalCharFacts;
-      document.getElementById("interFactsTotal").textContent = totalInterFacts;
-
-      drawStackedBars(charChart, charIntro, charRest, "#2563eb", "#60a5fa");
-      drawStackedBars(interChart, interIntro, interRest, "#6d28d9", "#a78bfa");
-    }
-
-    function drawStackedBars(canvas, darkArr, lightArr, darkColor, lightColor) {
-      const dpr = window.devicePixelRatio || 1;
-      const rect = canvas.getBoundingClientRect();
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
-      const c = canvas.getContext("2d");
-      c.scale(dpr, dpr);
-
-      const w = rect.width;
-      const h = rect.height;
-      c.clearRect(0, 0, w, h);
-
-      const n = darkArr.length;
-      if (n === 0) return;
-
-      let maxVal = 1;
-      for (let i = 0; i < n; i++) {
-        maxVal = Math.max(maxVal, darkArr[i] + lightArr[i]);
-      }
-
-      const gap = 2;
-      const barW = Math.max(3, (w - gap * (n - 1)) / n);
-
-      for (let i = 0; i < n; i++) {
-        const x = i * (barW + gap);
-        const darkH = (darkArr[i] / maxVal) * (h - 4);
-        const lightH = (lightArr[i] / maxVal) * (h - 4);
-
-        if (darkH > 0) {
-          c.fillStyle = darkColor;
-          c.fillRect(x, h - darkH, barW, darkH);
-        }
-        if (lightH > 0) {
-          c.fillStyle = lightColor;
-          c.fillRect(x, h - darkH - lightH, barW, lightH);
-        }
-      }
     }
 
     // =========================================================================
@@ -2070,7 +1913,6 @@
     function downloadCurrentBookAsPDF() {
       const book = BOOKS_DB[currentBookKey];
 
-      // Se o utilizador carregou um PDF original, descarrega diretamente o ficheiro PDF
       if (book.pdfUrl) {
         const a = document.createElement("a");
         a.href = book.pdfUrl;
@@ -2081,7 +1923,6 @@
         return;
       }
 
-      // Caso contrário, gera um PDF limpo com a análise de personagens, diálogos e texto da obra
       if (!window.jspdf) {
         alert("Biblioteca de exportação PDF indisponível no momento.");
         return;
@@ -2181,10 +2022,8 @@
         updateAllViews();
       };
 
-      // Botão Descarregar PDF
       document.getElementById("downloadPdfBtn").onclick = downloadCurrentBookAsPDF;
 
-      // Modal Upload (PDF / TXT)
       const modal = document.getElementById("uploadModal");
       const statusText = document.getElementById("pdfStatusText");
       const processBtn = document.getElementById("processBookBtn");
@@ -2370,12 +2209,12 @@
       const rect = networkCanvas.getBoundingClientRect();
       networkCanvas.width = rect.width * dpr;
       networkCanvas.height = rect.height * dpr;
-      renderHistograms();
     }
 
     init();
   </script>
 </body>
 </html>
+
 
 
