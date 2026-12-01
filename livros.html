@@ -54,7 +54,7 @@
 
     .columns-grid {
       display: grid;
-      grid-template-columns: 44% 31% 25%;
+      grid-template-columns: 43% 33% 24%;
       gap: 8px;
       height: 100%;
       min-height: 0;
@@ -292,7 +292,7 @@
       border-color: var(--border-strong);
     }
 
-    /* ---------------- COLUNA 2: PERFIL NARRATIVO & CONVERSAS ---------------- */
+    /* ---------------- COLUNA 2: PERFIL NARRATIVO & CRONOLOGIA DA HISTÓRIA ---------------- */
     .inspector-header {
       padding: 10px 12px;
       border-bottom: 1px solid var(--border);
@@ -347,7 +347,7 @@
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 11px;
+      gap: 12px;
       flex: 1;
       user-select: text;
     }
@@ -403,6 +403,56 @@
       font-weight: 600;
     }
 
+    /* Estilo Cronologia Numerada [1] [2] [3] igual à referência */
+    .story-timeline-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .story-fact-item {
+      font-size: 12.6px;
+      line-height: 1.48;
+      color: #1e293b;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed #e2e8f0;
+      transition: opacity 0.15s;
+    }
+
+    .story-fact-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .story-fact-item.out-of-window {
+      opacity: 0.48;
+    }
+
+    .story-fact-num {
+      font-weight: 700;
+      color: #0f172a;
+      margin-right: 4px;
+    }
+
+    .story-fact-intro {
+      color: #1d4ed8;
+      font-weight: 600;
+    }
+
+    .story-fact-quote {
+      display: block;
+      margin-top: 4px;
+      padding-left: 8px;
+      border-left: 2.5px solid #93c5fd;
+      font-size: 11.5px;
+      color: #475569;
+      font-style: italic;
+    }
+
     .filter-pills {
       display: flex;
       gap: 4px;
@@ -425,59 +475,6 @@
       background: var(--primary);
       color: #ffffff;
       border-color: var(--primary);
-    }
-
-    .dialogues-list {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-
-    .dialogue-card {
-      border: 1px solid var(--border);
-      border-left: 3px solid var(--primary);
-      border-radius: 7px;
-      padding: 8px 10px;
-      background: #ffffff;
-      transition: transform 0.1s;
-    }
-
-    .dialogue-card.affection { border-left-color: var(--edge-affection); }
-    .dialogue-card.tension { border-left-color: var(--edge-tension); }
-    .dialogue-card.neutral { border-left-color: var(--edge-neutral); }
-
-    .dialogue-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 10.5px;
-      font-weight: 700;
-      color: var(--text-secondary);
-      margin-bottom: 4px;
-    }
-
-    .dialogue-chunk-badge {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      padding: 1px 5px;
-      border-radius: 4px;
-      font-size: 10px;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-
-    .dialogue-quote {
-      font-size: 11.8px;
-      line-height: 1.45;
-      color: var(--text-main);
-      font-style: italic;
-    }
-
-    .dialogue-context {
-      font-size: 10.8px;
-      color: var(--text-secondary);
-      margin-top: 4px;
-      line-height: 1.35;
     }
 
     .connections-grid {
@@ -844,7 +841,7 @@
         </div>
       </section>
 
-      <!-- COLUNA 2: PERFIL NARRATIVO, CARACTERÍSTICAS & CONVERSAS DO ATOR SELECIONADO -->
+      <!-- COLUNA 2: PERFIL NARRATIVO & CRONOLOGIA DA HISTÓRIA POR TRECHO [1]..[N] -->
       <section class="panel" id="inspectorPanel">
         <div class="inspector-header">
           <div class="inspector-title-wrap">
@@ -900,8 +897,8 @@
   <!-- MODAL PARA IMPORTAR LIVRO EM PDF OU TXT E ADICIONAR À LISTA -->
   <div class="modal-backdrop" id="uploadModal">
     <div class="modal-card">
-      <h3>Importar Livro (PDF ou TXT) para a Biblioteca</h3>
-      <input type="text" id="newBookTitle" class="modal-input" placeholder="Título e Autor do Livro (ex: Machado de Assis - Dom Casmurro)" />
+      <h3>Importar Livro (PDF ou TXT) para Análise Narrativa</h3>
+      <input type="text" id="newBookTitle" class="modal-input" placeholder="Título e Autor do Livro (ex: Lewis Carroll - Alice no País das Maravilhas)" />
       
       <div class="file-dropzone">
         <label for="bookFileInput">Selecione um ficheiro .pdf ou .txt do seu computador:</label>
@@ -913,7 +910,7 @@
       
       <div class="modal-actions">
         <button class="btn-secondary" id="closeModalBtn">Cancelar</button>
-        <button class="btn-primary" id="processBookBtn">Adicionar à Lista e Analisar</button>
+        <button class="btn-primary" id="processBookBtn">Extrair Personagens e História</button>
       </div>
     </div>
   </div>
@@ -925,7 +922,7 @@
         "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
 
-    const STORAGE_KEY = "booknet_imported_books_v2";
+    const STORAGE_KEY = "booknet_imported_books_v3";
 
     // =========================================================================
     // BASE DE DADOS LITERÁRIA INICIAL: "NOITES BRANCAS" (FIÓDOR DOSTOIÉVSKI)
@@ -952,76 +949,63 @@
             short: "S",
             role: "Narrador protagonista • 26 anos",
             bio: [
-              "Jovem funcionário solitário de 26 anos que vive há oito anos em São Petersburgo sem nunca ter feito um único amigo ou trocado palavras íntimas com uma mulher. Descreve-se como um 'tipo' excêntrico, um ser apartado do mundo real que habita um quarto escuro de paredes verdes denegridas pelo fumo, onde constrói romances imaginários, cenas históricas e amores ideais.",
-              "A sua existência transforma-se radicalmente durante quatro noites brancas da primavera petersburguesa, quando salva Nástienhka de um importuno junto ao canal Fontanka. Apesar de se apaixonar profundamente por ela, assume com nobreza o papel de confidente e mensageiro do homem que a jovem ama.",
-              "No desfecho, ao ver Nástienhka regressar para os braços do antigo inquilino, aceita a perda sem rancor, abençoando o único instante de felicidade verdadeira que iluminou a sua solidão."
+              "Jovem funcionário solitário de 26 anos que vive há oito anos em São Petersburgo sem nunca ter feito um único amigo ou trocado palavras íntimas com uma mulher. Descreve-se como um 'tipo' excêntrico que habita um quarto escuro de paredes verdes denegridas pelo fumo.",
+              "Durante quatro noites brancas da primavera petersburguesa, salva Nástienhka junto ao canal Fontanka, torna-se o seu confidente e mensageiro amoroso e aceita com nobreza a perda quando o antigo noivo dela regressa."
             ],
-            traits: [
-              "Tímido e solitário",
-              "Imaginação exaltada",
-              "Altruísta e devotado",
-              "Melancólico",
-              "Idealista romântico",
-              "Abnegado no amor"
-            ],
+            traits: ["Tímido e solitário", "Imaginação exaltada", "Altruísta e devotado", "Melancólico", "Abnegado no amor"],
             introChunk: 1,
             factWeights: {1:4,2:3,3:4,4:4,5:3,6:5,7:5,8:4,9:2,10:1,11:1,12:2,13:3,14:4,15:4,16:4,17:5,18:5,19:4,20:4},
-            dialogues: [
+            storyChronology: [
               {
                 chunk: 1,
-                withId: "velho_bengala",
-                withName: "Velho da Bengala",
-                sentiment: "affection",
-                quote: "«Já há oito anos que vivo em Petersburgo e nunca me pareceu que tivesse arranjado um só amigo. Eu sou amigo de toda a cidade de Petersburgo, dos edifícios e das caras que cruzo à mesma hora.»",
-                context: "1ª Noite (Narrativa inicial) — Apresenta a sua solidão urbana antes do encontro no cais."
+                isIntro: true,
+                summary: "personagem introduzida — Vive há oito anos em São Petersburgo sem amigos; passeia solitário pela cidade personificando edifícios (como a casinha cor-de-rosa) e trocando olhares mudos com o Velho da Bengala no Fontanka.",
+                quote: "«Já há oito anos que vivo em Petersburgo e nunca me pareceu que tivesse arranjado um só amigo. Eu sou amigo de toda a cidade.»"
+              },
+              {
+                chunk: 2,
+                summary: "Sente uma inquietação estranha ao ver todos os habitantes partirem para veranear no campo; censura em vão a criada Matriona pelas teias de aranha no teto e sai a caminhar para fora dos limites da cidade.",
+                quote: "«Olhava com um olhar perscrutador as paredes verdes denegridas pelo fumo e fixava a vista no teto onde prosperavam as teias de aranhas protegidas de Matriona.»"
+              },
+              {
+                chunk: 3,
+                summary: "Regressa ao canal às dez da noite e avista uma jovem de chapéu amarelo chorando encostada ao parapeito; quando um cavalheiro ébrio a persegue, atravessa a rua com a sua bengala e afugenta o importuno.",
+                quote: "«Ampare-se ao meu braço — disse eu para a desconhecida. — Assim já ele não se atreverá a aborrecê-la.»"
               },
               {
                 chunk: 4,
-                withId: "nastienhka",
-                withName: "Nástienhka",
-                sentiment: "affection",
-                quote: "«Sou um sonhador, mal conheço a vida real, e um momento como este é tão difícil de conseguir para mim, que me seria absolutamente impossível não estar continuamente a evocá-lo nos meus sonhos.»",
-                context: "1ª Noite — Confessa a sua natureza solitária após defendê-la no cais."
+                summary: "Acompanha Nástienhka até perto de casa, confessa a sua timidez extrema e revela que nunca conheceu nenhuma mulher na vida real, apaixonando-se apenas em devaneios.",
+                quote: "«Sou um sonhador, mal conheço a vida real, e um momento como este é tão difícil de conseguir para mim...»"
+              },
+              {
+                chunk: 5,
+                summary: "Insiste em voltar ao mesmo banco no dia seguinte; aceita a condição imposta por Nástienhka de nunca lhe fazer a corte e passa a noite inteira a deambular feliz pelas ruas.",
+                quote: "«Serei obediente e respeitador... Não sei é como hei de passar as vinte e quatro horas que faltam até amanhã.»"
               },
               {
                 chunk: 7,
-                withId: "nastienhka",
-                withName: "Nástienhka",
-                sentiment: "affection",
-                quote: "«Um sonhador não é um homem, fique sabendo, mas uma criatura de sexo neutro. Geralmente costuma viver fora do mundo, num canto retirado, como o caracol na sua concha.»",
-                context: "2ª Noite — Longa confissão sobre os recantos misteriosos de Petersburgo e a sua vida interior."
+                summary: "Na Segunda Noite, faz um longo e apaixonado monólogo explicando o que é um 'sonhador': um ser que vive fora do mundo real como o caracol na concha, criando aventuras históricas e amores imaginários.",
+                quote: "«Um sonhador não é um homem, fique sabendo, mas uma criatura de sexo neutro... o próprio artista da sua vida.»"
               },
               {
                 chunk: 13,
-                withId: "nastienhka",
-                withName: "Nástienhka",
-                sentiment: "affection",
-                quote: "«Por que não lhe escreve uma carta? A questão está na carta que lhe iria escrever! Eu mesmo me encarrego de levá-la às pessoas que a farão chegar às mãos dele.»",
-                context: "Fim da 2ª Noite — Redige e oferece-se para entregar a carta destinada ao seu rival amoroso."
+                summary: "Depois de ouvir a história de Nástienhka sobre o Inquilino que partiu para Moscou e regressou há três dias sem aparecer, redige-lhe uma carta afetuosa e oferece-se para entregá-la pessoalmente aos conhecidos dele.",
+                quote: "«Por que não lhe escreve uma carta? A questão está na carta que lhe iria escrever! Eu mesmo me encarrego de levá-la.»"
               },
               {
                 chunk: 15,
-                withId: "nastienhka",
-                withName: "Nástienhka",
-                sentiment: "tension",
-                quote: "«Oh Nástienhka, Nástienhka! Com um carinho desses até o coração pode gelar... A tua mão está fria, enquanto a minha arde como lume. Como és cega, Nástienhka!»",
-                context: "3ª Noite — Oculta o próprio sofrimento enquanto consola a ansiedade da jovem."
+                summary: "Na Terceira Noite, oculta o próprio amor crescente e inventa justificações generosas para explicar por que razão o Inquilino ainda não respondeu à carta nem apareceu no cais.",
+                quote: "«Com um carinho desses, Nástienhka, até o coração pode gelar... A tua mão está fria, enquanto a minha arde como lume.»"
               },
               {
                 chunk: 18,
-                withId: "nastienhka",
-                withName: "Nástienhka",
-                sentiment: "tension",
-                quote: "«Eu a amo, Nástienhka! Mas não se inquiete: não exijo nada de si; serei apenas seu amigo, seu irmão, se quiser, mas não posso deixar de amá-la.»",
-                context: "4ª Noite — Declaração de amor abnegada quando o Inquilino parece não regressar."
+                summary: "Na Quarta Noite, perante o desespero de Nástienhka ao acreditar que foi abandonada, confessa finalmente o seu amor sem nada exigir; quando ela lhe promete o seu coração, vê surgir o verdadeiro noivo e entrega-lha sem rancor.",
+                quote: "«Eu a amo, Nástienhka! Mas não se inquiete: não exijo nada de si; serei apenas seu amigo, seu irmão.»"
               },
               {
                 chunk: 20,
-                withId: "matriona",
-                withName: "Matriona",
-                sentiment: "neutral",
-                quote: "«Meu Deus! Um minuto inteiro de felicidade! Será pouco para preencher toda a vida de um homem?»",
-                context: "Manhã seguinte — Reflexão final no quarto vazio após ler a carta de despedida de Nástienhka."
+                summary: "Na manhã chuvosa seguinte, recebe de Matriona a carta de despedida e convite de casamento de Nástienhka; chora em silêncio no quarto envelhecido, mas abençoa aquele instante único de felicidade.",
+                quote: "«Meu Deus! Um minuto inteiro de felicidade! Será pouco para preencher toda a vida de um homem?»"
               }
             ]
           },
@@ -1031,68 +1015,58 @@
             short: "N",
             role: "Jovem órfã • 17 anos",
             bio: [
-              "Jovem morena de dezessete anos, órfã de pai e mãe, de temperamento ardente, vivo, ingénuo e profundamente sensível. Vive sob a tutela rigorosa da avó cega numa modesta casa de madeira, onde passa os dias presa literalmente por um alfinete à saia da avó para evitar travessuras.",
-              "Um ano antes do início da novela, apaixonou-se pelo jovem inquilino que alugou o quarto do sótão. Quando este partiu para Moscou em busca de estabilidade financeira, prometeram reencontrar-se no cais do canal exatamente um ano depois.",
-              "Durante as quatro noites de espera angustiante, encontra no Sonhador um apoio fraterno indispensável. Num momento de desespero por julgar-se esquecida, chega a prometer-lhe o coração, mas no instante em que o antigo amado reaparece, entrega-se ao seu verdadeiro amor, deixando ao Sonhador uma carta comovente de gratidão."
+              "Jovem morena de dezessete anos, órfã de pai e mãe, viva, ardente e ingénua. Vive presa literalmente por um alfinete à saia da avó cega numa modesta casa de madeira em São Petersburgo.",
+              "Aguarda no cais o regresso do antigo inquilino do sótão, por quem se apaixonou há um ano. Encontra no Sonhador um apoio fraterno decisivo até o momento em que o seu noivo reaparece na Quarta Noite."
             ],
-            traits: [
-              "Apaixonada e impulsiva",
-              "Ingénua e franca",
-              "Sensível e empática",
-              "Ansiando por liberdade",
-              "Fiel ao primeiro amor",
-              "Grata e terna"
-            ],
+            traits: ["Apaixonada e impulsiva", "Ingénua e franca", "Sensível e empática", "Fiel ao primeiro amor"],
             introChunk: 3,
             factWeights: {3:3,4:4,5:4,6:4,7:3,8:4,9:5,10:5,11:5,12:5,13:4,14:4,15:4,16:4,17:5,18:5,19:5,20:2},
-            dialogues: [
+            storyChronology: [
+              {
+                chunk: 3,
+                isIntro: true,
+                summary: "personagem introduzida — Chora amparada ao parapeito do canal Fontanka de chapéu amarelo e capa preta; assusta-se com um cavalheiro ébrio e aceita o braço protetor do Sonhador.",
+                quote: "«Em silêncio pôs a sua mãozinha que tremia ainda de susto e comoção sobre o meu braço.»"
+              },
               {
                 chunk: 5,
-                withId: "sonhador",
-                withName: "O Sonhador",
-                sentiment: "affection",
-                quote: "«Venha amanhã, mas com uma condição: não me faça a corte... Isso não seria possível, de maneira nenhuma. Em troca estou pronta a ser sua amiga a partir deste momento.»",
-                context: "1ª Noite — Impõe o pacto de amizade fraterna antes de se despedirem junto à travessa."
+                summary: "Concorda em voltar a encontrar-se no banco às dez da noite seguinte, impondo a condição estrita de serem apenas amigos e prometendo contar-lhe um segredo.",
+                quote: "«Venha amanhã, mas com uma condição: não me faça a corte... Em troca estou pronta a ser sua amiga.»"
               },
               {
                 chunk: 9,
-                withId: "avo",
-                withName: "A Avó Cega",
-                sentiment: "tension",
-                quote: "«Pegou na aba da minha saia e pregou-a com um alfinete à da sua... e assim passamos agora as duas todo o santo dia, agarradas uma à outra, a fazer meia ou a ler.»",
-                context: "2ª Noite — Relata a sua infância órfã e a vigilância rigorosa da avó."
+                summary: "Narra a sua vida: órfã educada pela avó cega, que lhe prendeu a saia com um alfinete à sua própria saia após uma travessura; relata a tentativa falhada de pôr a criada surda Fiokla no seu lugar.",
+                quote: "«Pegou na aba da minha saia e pregou-a com um alfinete à da sua... e assim passamos agora as duas todo o santo dia.»"
               },
               {
                 chunk: 11,
-                withId: "inquilino",
-                withName: "O Inquilino",
-                sentiment: "affection",
-                quote: "«Não, não quero enganar a vovó! Quando ele nos convidou às duas para a ópera O Barbeiro de Sevilha, percebi que antes só me tinha posto à prova.»",
-                context: "História de Nástienhka — O nascimento do sentimento pelo hóspede do sótão."
+                summary: "Conta como o novo Inquilino do sótão lhes emprestou romances de Walter Scott e Púchkin e as convidou para um camarote na ópera 'O Barbeiro de Sevilha', conquistando o seu coração.",
+                quote: "«Não quero enganar a vovó! Percebi que aquilo que ele me tinha dito na escada tinha sido apenas para me experimentar.»"
               },
               {
                 chunk: 12,
-                withId: "inquilino",
-                withName: "O Inquilino",
-                sentiment: "tension",
-                quote: "«Não podia continuar a viver com a vovó; fiz um embrulho com os meus vestidos, subi ao quarto dele e disse que estava disposta a acompanhá-lo a Moscou, pois já não podia viver sem ele!»",
-                context: "História de Nástienhka — Subida desesperada ao sótão na véspera da partida dele."
+                summary: "Relata que, ao saber da partida do Inquilino para Moscou por um ano, subiu ao quarto dele com uma trouxa de roupa disposta a fugir; ele recusou por honra devido à pobreza e jurou casar se melhorasse de vida.",
+                quote: "«Disse que não podia continuar a viver com a vovó e que estava disposta a acompanhá-lo a Moscou.»"
+              },
+              {
+                chunk: 13,
+                summary: "Revela que o Inquilino já regressou a Petersburgo há três dias sem dar notícias e entrega ao Sonhador uma carta já escrita para que ele a leve aos conhecidos do amado.",
+                quote: "«Afastou de mim o seu rostinho que brilhava como uma rosa vermelha, e de súbito senti na minha mão um envelope.»"
               },
               {
                 chunk: 15,
-                withId: "sonhador",
-                withName: "O Sonhador",
-                sentiment: "tension",
-                quote: "«Pus-me a compará-los, aos dois. Por que é que ele não há de ser... você? Ele vale muito menos e no entanto eu gosto mais dele do que de você.»",
-                context: "3ª Noite — Confissão sincera e dolorosa sobre o dilema entre a ternura e a paixão."
+                summary: "Na Terceira Noite, espera em vão até às onze horas; comovida com a bondade do Sonhador, pergunta em lágrimas por que razão o outro homem não é como ele.",
+                quote: "«Pus-me a compará-los, aos dois. Por que é que ele não há de ser... você? Ele vale muito menos e no entanto eu gosto mais dele.»"
               },
               {
                 chunk: 19,
-                withId: "inquilino",
-                withName: "O Inquilino",
-                sentiment: "affection",
-                quote: "«É ele! Meu Deus, é ele!» — lança-se nos braços do recém-chegado, mas volta atrás para beijar o Sonhador em despedida.",
-                context: "4ª Noite — O reencontro súbito no cais que encerra a espera."
+                summary: "Na Quarta Noite, convencida de que foi esquecida, aceita casar com o Sonhador; segundos depois, ouve a voz do Inquilino na sombra, corre para os braços dele e volta apenas para dar um beijo de despedida ao amigo.",
+                quote: "«É ele! Meu Deus, é ele! — lança-se nos braços do recém-chegado, mas volta atrás para beijar o Sonhador.»"
+              },
+              {
+                chunk: 20,
+                summary: "Envia uma carta na manhã seguinte pedindo perdão por ter ferido o coração do Sonhador, jurando amor fraterno eterno e convidando-o a visitar o casal após o casamento.",
+                quote: "«Oh, perdoe-me, perdoe-me! De joelhos lhe imploro que me perdoe... Serei sempre sua, serei sempre fiel.»"
               }
             ]
           },
@@ -1102,51 +1076,32 @@
             short: "I",
             role: "Antigo hóspede do sótão • Noivo",
             bio: [
-              "Jovem de porte distinto, sério, reservado e sem recursos financeiros que alugou o quarto no andar superior da casa da avó de Nástienhka. Apesar da sua pobreza inicial, conquista a estima da família através da delicadeza: empresta romances de Walter Scott e poemas de Púchkin e convida avó e neta para um camarote na ópera.",
-              "Quando Nástienhka sobe ao seu quarto com uma trouxa de roupas disposta a fugir com ele para Moscou, age com honra e prudência: recusa aproveitar-se da sua fragilidade e jura desposá-la se conseguir uma colocação digna no prazo de um ano.",
-              "Após três dias de silêncio angustiante no seu regresso a Petersburgo, surge finalmente na Quarta Noite no cais do Fontanka para cumprir a promessa e casar com Nástienhka."
+              "Jovem reservado, pobre e de porte distinto que alugou o sótão da casa da avó de Nástienhka. Partiu para Moscou por um ano prometendo casar com ela se obtivesse colocação financeira, regressando na Quarta Noite para cumprir a palavra."
             ],
-            traits: [
-              "Reservado e sério",
-              "Honrado mas orgulhoso",
-              "Pobre e ambicioso",
-              "Culto (leituras e ópera)",
-              "Objeto da espera de Nástienhka"
-            ],
+            traits: ["Reservado e sério", "Honrado mas orgulhoso", "Pobre e ambicioso", "Culto"],
             introChunk: 10,
             factWeights: {10:4,11:5,12:5,13:2,14:2,15:2,16:2,17:2,18:2,19:5,20:2},
-            dialogues: [
+            storyChronology: [
               {
                 chunk: 10,
-                withId: "nastienhka",
-                withName: "Nástienhka",
-                sentiment: "neutral",
-                quote: "«Mandou dizer por Fiokla que tinha muitos e bons livros, romances de Walter Scott e obras de Púchkin, e se a vovó queria que eu lhe lesse alguns para distraí-la.»",
-                context: "História de Nástienhka — Primeira aproximação discreta através da literatura."
+                isIntro: true,
+                summary: "personagem introduzida — Aluga o quarto do sótão da casa da avó sem discutir o preço e envia por Fiokla livros de Walter Scott e Púchkin para distrair avó e neta.",
+                quote: "«Mandou dizer por Fiokla que tinha muitos e bons livros, romances de Walter Scott e obras de Púchkin.»"
               },
               {
                 chunk: 11,
-                withId: "avo",
-                withName: "A Avó Cega",
-                sentiment: "affection",
-                quote: "«Comprei um camarote para a ópera, para esta noite: cantam O Barbeiro de Sevilha; mas os amigos já não podem ir. Não gostava de ouvi-lo?»",
-                context: "História de Nástienhka — Convite diplomático que inclui a avó para conquistar a confiança."
+                summary: "Testa a honestidade de Nástienhka na escada e, respeitando a recusa dela em enganar a avó, oferece um camarote para a ópera 'O Barbeiro de Sevilha' a ambas.",
+                quote: "«Comprei um camarote para a ópera, para esta noite: cantam O Barbeiro de Sevilha; mas os amigos já não podem ir.»"
               },
               {
                 chunk: 12,
-                withId: "nastienhka",
-                withName: "Nástienhka",
-                sentiment: "tension",
-                quote: "«Ouve, minha querida Nástienhka: juro-te que se algum dia me encontrar em situação que possa casar-me, serás tu a minha eleita. Mas agora estou na maior pobreza e não tenho o direito de prometer-te nada.»",
-                context: "Véspera da partida para Moscou — Promessa condicional de um ano."
+                summary: "Na véspera da viagem para Moscou, acolhe Nástienhka com respeito quando ela sobe ao sótão com a trouxa de roupa, explica a sua pobreza e jura casar com ela dentro de um ano se arranjar emprego.",
+                quote: "«Juro-te que se algum dia me encontrar em situação que possa casar-me, serás tu a minha eleita.»"
               },
               {
                 chunk: 19,
-                withId: "nastienhka",
-                withName: "Nástienhka",
-                sentiment: "affection",
-                quote: "«Nástienhka!» — chama suavemente da sombra do cais, encerrando a angústia dos três dias de silêncio.",
-                context: "4ª Noite — Regresso definitivo para cumprir a palavra e casar."
+                summary: "Após tratar dos preparativos do casamento durante três dias em Petersburgo, surge finalmente no cais do Fontanka às dez da noite e reencontra Nástienhka.",
+                quote: "«Nástienhka! — chama suavemente da sombra do cais, encerrando a angústia da espera.»"
               }
             ]
           },
@@ -1156,43 +1111,27 @@
             short: "A",
             role: "Tutora de Nástienhka • Proprietária",
             bio: [
-              "Senhora idosa e cega que vive de uma modesta pensão e do aluguer do quarto superior da sua pequena casa de madeira de três janelas. Nostálgica de uma juventude abastada em que chegara a cantar o papel de Rosina na ópera, repete constantemente que no seu tempo o sol aquecia mais e tudo era melhor.",
-              "Para proteger a neta órfã dos perigos do mundo e dos 'jovens libertinos' descritos nos romances antigos, adota o método radical de prender a aba da saia de Nástienhka à sua própria saia com um alfinete.",
-              "Apesar do rigor, revela ternura ao aceitar ir à ópera para proporcionar alegria à neta e acaba por abençoar a união com o Inquilino."
+              "Senhora idosa e cega, nostálgica dos tempos em que era rica e cantava ópera. Prende a neta órfã à sua saia com um alfinete para a proteger de sedutores."
             ],
-            traits: [
-              "Protetora e severa",
-              "Cega e vigilante",
-              "Nostálgica do passado",
-              "Amante de ópera (Rosina)",
-              "Desconfiada dos jovens"
-            ],
+            traits: ["Protetora e severa", "Cega e vigilante", "Amante de ópera (Rosina)"],
             introChunk: 6,
             factWeights: {6:2,9:4,10:4,11:4,12:2,13:1,17:1},
-            dialogues: [
+            storyChronology: [
               {
-                chunk: 9,
-                withId: "inquilino",
-                withName: "O Inquilino",
-                sentiment: "neutral",
-                quote: "«Ah, minha filha! Isto é uma prova a que Deus nos vai sujeitar. Um inquilino pobre e entretanto com um aspecto distinto! Dantes era tudo muito diferente.»",
-                context: "História de Nástienhka — Reação desconfiada ao alugar o quarto do sótão."
+                chunk: 6,
+                isIntro: true,
+                summary: "personagem introduzida — Mencionada por Nástienhka como a avó cega que não a deixa afastar-se um instante e lhe prendeu a saia com um alfinete.",
+                quote: "«A minha é cega e não consente por nada deste mundo que eu me afaste um momento do seu lado.»"
               },
               {
                 chunk: 10,
-                withId: "nastienhka",
-                withName: "Nástienhka",
-                sentiment: "tension",
-                quote: "«Vê bem por todos os lados, até na capa; às vezes escondem aí as cartas de amor! Toda a cautela é pouca com livros desses.»",
-                context: "História de Nástienhka — Inspecionando os romances emprestados pelo Inquilino."
+                summary: "Inspeciona cuidadosamente a capa e as páginas dos romances de Walter Scott emprestados pelo Inquilino para garantir que não escondem cartas de amor.",
+                quote: "«Vê bem por todos os lados, até na capa; às vezes escondem aí as cartas de amor!»"
               },
               {
                 chunk: 11,
-                withId: "inquilino",
-                withName: "O Inquilino",
-                sentiment: "affection",
-                quote: "«O Barbeiro de Sevilha! Como é que não havia de conhecê-lo? Se cantei a parte de Rosina, sobre os palcos, quando era nova!»",
-                context: "História de Nástienhka — Entusiasmo ao aceitar o convite para o teatro."
+                summary: "Aceita com entusiasmo o convite do Inquilino para assistir a 'O Barbeiro de Sevilha', recordando a juventude em que cantou o papel de Rosina nos palcos.",
+                quote: "«O Barbeiro de Sevilha! Se cantei a parte de Rosina, sobre os palcos, quando era nova!»"
               }
             ]
           },
@@ -1202,33 +1141,27 @@
             short: "M",
             role: "Criada velha do Sonhador",
             bio: [
-              "Velha empregada doméstica taciturna, mal-humorada e pragmática que cuida do apartamento do Sonhador. Representa a realidade cotidiana, prosaica e imutável em contraste com os voos da fantasia do protagonista.",
-              "Ignora solenemente as censuras paternais do patrão sobre as teias de aranha no teto e traz-lhe o cachimbo e o café em silêncio. Na manhã seguinte à Quarta Noite, é ela quem entrega ao Sonhador a carta de despedida de Nástienhka."
+              "Velha criada taciturna e pragmática do Sonhador, símbolo da rotina doméstica e portadora da carta final de Nástienhka."
             ],
-            traits: [
-              "Taciturna e prática",
-              "Desleixada com teias de aranha",
-              "Contraste com o devaneio",
-              "Mensageira do desfecho"
-            ],
+            traits: ["Taciturna e prática", "Mensageira do desfecho"],
             introChunk: 2,
             factWeights: {2:3,7:2,8:1,20:3},
-            dialogues: [
+            storyChronology: [
               {
                 chunk: 2,
-                withId: "sonhador",
-                withName: "O Sonhador",
-                sentiment: "neutral",
-                quote: "«Olhou para mim muito espantada e saiu sem dizer uma palavra; de maneira que as teias de aranha continuam incólumes, dependuradas do teto.»",
-                context: "1ª Noite — Reação silenciosa às censuras do patrão inquieto."
+                isIntro: true,
+                summary: "personagem introduzida — Ouve em silêncio e espanto as censuras do Sonhador sobre as teias de aranha no teto e retira-se sem dizer palavra.",
+                quote: "«Limitou-se a olhar para mim muito espantada e saiu sem dizer uma palavra.»"
+              },
+              {
+                chunk: 7,
+                summary: "Serve o jantar e traz o cachimbo e o café ao Sonhador enquanto este permanece mergulhado nos seus devaneios vespertinos.",
+                quote: "«Até que a infalível Matriona, mal-humorada e taciturna, lhe vem trazer o cachimbo.»"
               },
               {
                 chunk: 20,
-                withId: "sonhador",
-                withName: "O Sonhador",
-                sentiment: "tension",
-                quote: "«Aqui está uma carta para o senhor, trouxe-a agora mesmo um rapazinho.»",
-                context: "Manhã seguinte — Entrega da carta em que Nástienhka pede perdão e convida-o para o casamento."
+                summary: "Na manhã chuvosa após a Quarta Noite, entrega ao patrão a carta trazida por um rapazinho com a despedida de Nástienhka.",
+                quote: "«Aqui está uma carta para o senhor, trouxe-a agora mesmo um rapazinho.»"
               }
             ]
           },
@@ -1237,25 +1170,21 @@
             name: "Fiokla",
             short: "F",
             role: "Criada surda da Avó",
-            bio: [
-              "Criada fiel e completamente surda da casa da avó de Nástienhka. Protagoniza um episódio cómico quando Nástienhka tenta colocá-la presa pelo alfinete no seu lugar enquanto foge para visitar uma amiga, mas a avó acorda e Fiokla não ouve as suas perguntas.",
-              "Mais tarde, serve de mensageira inocente ao trazer os livros emprestados pelo jovem inquilino."
-            ],
-            traits: [
-              "Surda e leal",
-              "Intermediária dos livros",
-              "Cúmplice involuntária"
-            ],
+            bio: ["Criada fiel e surda da casa da avó de Nástienhka, intermediária na entrega dos livros do Inquilino."],
+            traits: ["Surda e leal", "Intermediária dos livros"],
             introChunk: 9,
             factWeights: {9:3,10:2},
-            dialogues: [
+            storyChronology: [
               {
                 chunk: 9,
-                withId: "nastienhka",
-                withName: "Nástienhka",
-                sentiment: "neutral",
-                quote: "«Fiokla, que a viu falar, não pôde perceber o que ela dizia por causa da surdez; tirou o alfinete e, correndo, veio buscar-me.»",
-                context: "História de Nástienhka — O plano frustrado de substituição junto à poltrona da avó."
+                isIntro: true,
+                summary: "personagem introduzida — Substitui Nástienhka presa pelo alfinete à saia da avó adormecida, mas por ser surda não ouve a avó acordar e corre a chamar a menina.",
+                quote: "«Fiokla, que a viu falar, não pôde perceber o que ela dizia por causa da surdez; tirou o alfinete e veio buscar-me.»"
+              },
+              {
+                chunk: 10,
+                summary: "Transmite o recado do Inquilino oferecendo livros para Nástienhka ler em voz alta à avó.",
+                quote: "«Um dia nos mandou dizer por Fiokla que tinha muitos e bons livros.»"
               }
             ]
           },
@@ -1264,25 +1193,16 @@
             name: "Velho da Bengala",
             short: "V",
             role: "Transeunte habitual do Fontanka",
-            bio: [
-              "Senhor idoso de fisionomia séria e pensativa, que caminha diariamente à mesma hora junto ao canal Fontanka usando uma grande bengala de nós com castão de ouro.",
-              "Simboliza as 'amizades mudas' do Sonhador: dois desconhecidos que se observam com mútua simpatia todos os dias sem jamais trocarem uma palavra."
-            ],
-            traits: [
-              "Sério e pensativo",
-              "Bengala com castão de ouro",
-              "Amizade muda de rua"
-            ],
+            bio: ["Senhor idoso com bengala de castão de ouro com quem o Sonhador mantém uma amizade silenciosa de rua."],
+            traits: ["Sério e pensativo", "Amizade muda de rua"],
             introChunk: 1,
             factWeights: {1:3,2:1},
-            dialogues: [
+            storyChronology: [
               {
                 chunk: 1,
-                withId: "sonhador",
-                withName: "O Sonhador",
-                sentiment: "affection",
-                quote: "«Ficamos quase a ponto de levar a mão ao chapéu, mas felizmente refletimos a tempo e passamos um em frente do outro com visíveis sinais de mútua satisfação.»",
-                context: "1ª Noite — Relato da 'quase amizade' cotidiana em São Petersburgo."
+                isIntro: true,
+                summary: "personagem introduzida — Cruza-se diariamente com o Sonhador no Fontanka à mesma hora; quase se cumprimentam após dois dias sem se verem, mas contêm-se com mútua satisfação.",
+                quote: "«Ficamos quase a ponto de levar a mão ao chapéu, mas felizmente refletimos a tempo.»"
               }
             ]
           },
@@ -1291,24 +1211,16 @@
             name: "Cavalheiro Ébrio",
             short: "C",
             role: "Importuno noturno no cais",
-            bio: [
-              "Homem de idade madura e andar cambaleante que persegue Nástienhka na Primeira Noite ao longo do passeio do canal.",
-              "O susto e o grito da jovem dão ao tímido Sonhador o pretexto heróico de que precisava para atravessar a rua com a sua bengala e iniciar a conversa que mudará a sua vida."
-            ],
-            traits: [
-              "Cambaleante e atrevido",
-              "Catalisador do encontro"
-            ],
+            bio: ["Homem cambaleante que persegue Nástienhka na Primeira Noite, provocando a intervenção do Sonhador."],
+            traits: ["Cambaleante", "Catalisador do encontro"],
             introChunk: 3,
             factWeights: {3:3},
-            dialogues: [
+            storyChronology: [
               {
                 chunk: 3,
-                withId: "nastienhka",
-                withName: "Nástienhka",
-                sentiment: "tension",
-                quote: "«O sujeito compreendeu logo as minhas intenções, retrocedeu e começou a protestar energicamente à distância.»",
-                context: "1ª Noite — O incidente noturno que une os dois protagonistas."
+                isIntro: true,
+                summary: "personagem introduzida — Segue Nástienhka em silêncio no passeio do canal e alcança-a, fazendo-a gritar até o Sonhador intervir com a bengala.",
+                quote: "«O sujeito compreendeu logo as minhas intenções, retrocedeu e começou a protestar energicamente.»"
               }
             ]
           },
@@ -1317,25 +1229,16 @@
             name: "Casinha Cor-de-Rosa",
             short: "P",
             role: "Edifício personificado de Petersburgo",
-            bio: [
-              "Pequena casa de fachada cor-de-rosa claro que o Sonhador trata como uma amiga querida e orgulhosa da sua beleza entre as vizinhas vulgares.",
-              "Quando os operários a pintam de amarelo-canário durante o verão, o Sonhador sofre um verdadeiro desgosto, ilustrando como projeta sentimentos humanos na arquitetura de São Petersburgo."
-            ],
-            traits: [
-              "Personificada pelo Sonhador",
-              "Pintada de amarelo-canário",
-              "Símbolo da alma da cidade"
-            ],
+            bio: ["Pequena casa personificada pelo Sonhador cuja pintura amarela lhe causa desgosto."],
+            traits: ["Personificada", "Pintada de amarelo"],
             introChunk: 1,
             factWeights: {1:3},
-            dialogues: [
+            storyChronology: [
               {
                 chunk: 1,
-                withId: "sonhador",
-                withName: "O Sonhador",
-                sentiment: "affection",
-                quote: "«Ouço um clamor lastimoso: 'Olha o que me fizeram! Pintaram-me de amarelo! Que bárbaros! Nem as colunas nem as cornijas respeitaram!'»",
-                context: "1ª Noite — Diálogo imaginário do protagonista com os edifícios da cidade."
+                isIntro: true,
+                summary: "personagem introduzida — Edifício favorito do Sonhador em Petersburgo; ao ser pintada de amarelo-canário, parece lamentar-se a ele pela barbaridade.",
+                quote: "«Ouço um clamor lastimoso: 'Olha o que me fizeram! Pintaram-me de amarelo! Que bárbaros!'»"
               }
             ]
           },
@@ -1344,21 +1247,16 @@
             name: "Antigo Inquilino",
             short: "X",
             role: "Predecessor no sótão",
-            bio: [
-              "Velhinho surdo, cego, encarquilhado e paralítico que ocupava o quarto do andar de cima antes da sua morte.",
-              "O seu falecimento deixa o sótão vago e obriga a avó a procurar um novo hóspede para complementar a pensão, trazendo assim o jovem Inquilino para a vida de Nástienhka."
-            ],
+            bio: ["Velhinho surdo, cego e paralítico cuja morte deixou o sótão livre para o novo Inquilino."],
             traits: ["Idoso e silencioso", "Predecessor no sótão"],
             introChunk: 9,
             factWeights: {9:2},
-            dialogues: [
+            storyChronology: [
               {
                 chunk: 9,
-                withId: "avo",
-                withName: "A Avó Cega",
-                sentiment: "neutral",
-                quote: "«Era um velhinho miúdo, surdo, encarquilhado e paralítico; depois o quarto ficou livre e tivemos de procurar novo inquilino.»",
-                context: "História de Nástienhka — Contexto da chegada do jovem inquilino."
+                isIntro: true,
+                summary: "personagem introduzida — Referido como o antigo hóspede idoso e paralítico que faleceu, obrigando a avó a procurar novo inquilino.",
+                quote: "«Era um velhinho miúdo, surdo, encarquilhado e paralítico; depois o quarto ficou livre.»"
               }
             ]
           },
@@ -1367,20 +1265,21 @@
             name: "Máchenhka",
             short: "M",
             role: "Amiga de infância de Nástienhka",
-            bio: [
-              "Única amiga da vizinhança de Nástienhka na adolescência. A sua partida para Pskov deixou Nástienhka sem qualquer companhia da sua idade, acentuando o isolamento que a levou a apaixonar-se pelo Inquilino."
-            ],
+            bio: ["Única amiga da vizinhança de Nástienhka, que partiu para Pskov."],
             traits: ["Amiga da vizinhança", "Partiu para Pskov"],
             introChunk: 9,
             factWeights: {9:1,11:2},
-            dialogues: [
+            storyChronology: [
+              {
+                chunk: 9,
+                isIntro: true,
+                summary: "personagem introduzida — Amiga da vizinhança que Nástienhka tenta visitar escapando à vigilância da avó.",
+                quote: "«Saí correndo em busca de uma amiga que tinha na vizinhança.»"
+              },
               {
                 chunk: 11,
-                withId: "nastienhka",
-                withName: "Nástienhka",
-                sentiment: "neutral",
-                quote: "«Respondi-lhe que não tinha amigas com quem me desse, pois Máchenhka, a minha única amiga, tinha ido para Pskov.»",
-                context: "História de Nástienhka — Explicando a sua solidão ao Inquilino."
+                summary: "Mencionada por Nástienhka ao explicar ao Inquilino que ficou sem amigas depois de Máchenhka partir para Pskov.",
+                quote: "«Respondi-lhe que não tinha amigas com quem me desse, pois Máchenhka tinha ido para Pskov.»"
               }
             ]
           }
@@ -1483,12 +1382,12 @@
     let startChunk = 1;
     let endChunk = 20;
     let selectedActorId = "sonhador";
-    let isolateSelectedActor = true; // Quando true, mostra apenas o ator selecionado e suas ligações
-    let dialoguePartnerFilter = "ALL";
+    let isolateSelectedActor = false;
+    let storyFilterMode = "ALL"; // ALL | IN_WINDOW
     let hoveredNodeId = null;
     let uploadedPdfBlobUrl = null;
 
-    // Câmara e Física do Grafo (Mais expansível)
+    // Câmara e Física do Grafo (Expansível)
     let nodes = [];
     let edges = [];
     let camera = { x: 0, y: 0, scale: 0.9 };
@@ -1566,12 +1465,11 @@
       endChunk = book.totalChunks;
       const charKeys = Object.keys(book.characters);
       selectedActorId = charKeys[0] || null;
-      isolateSelectedActor = false; // Ao abrir o livro, mostra a rede completa inicial; ao clicar num ator, isola-o
-      dialoguePartnerFilter = "ALL";
+      isolateSelectedActor = false;
+      storyFilterMode = "ALL";
       graphSpreadMultiplier = 1.35;
       camera = { x: 0, y: 0, scale: 0.9 };
 
-      // Construir atalhos de capítulos
       const shortcutsEl = document.getElementById("chapterShortcuts");
       shortcutsEl.innerHTML = "";
       (book.shortcuts || []).forEach(sc => {
@@ -1586,7 +1484,6 @@
         shortcutsEl.appendChild(btn);
       });
 
-      // Inicializar posições circulares mais amplas dos nós
       nodes = charKeys.map((cid, idx) => {
         const angle = (idx / charKeys.length) * Math.PI * 2;
         const radius = idx < 3 ? 110 : 230;
@@ -1619,7 +1516,6 @@
 
       updateSliderVisuals();
 
-      // Mostrar ou ocultar botão de "Ver Toda a Rede" conforme o modo de isolamento
       showAllNetBtn.style.display = (isolateSelectedActor && selectedActorId) ? "inline-block" : "none";
 
       const shortcutBtns = document.querySelectorAll("#chapterShortcuts .chip-btn");
@@ -1639,7 +1535,6 @@
         node.factsCount = sum;
         node.active = sum > 0;
         if (node.active) activeCount++;
-        // Nodos mais pequenos e elegantes (entre 3.5px e 10px)
         node.radius = node.active ? Math.min(10, 3.5 + Math.sqrt(sum) * 0.85) : 2.5;
       });
 
@@ -1700,12 +1595,11 @@
     function selectActor(actorId, enableIsolation = true) {
       selectedActorId = actorId;
       isolateSelectedActor = enableIsolation;
-      dialoguePartnerFilter = "ALL";
       updateAllViews();
     }
 
     // =========================================================================
-    // PAINEL CENTRAL: PERFIL NARRATIVO, CARACTERÍSTICAS & PRINCIPAIS CONVERSAS
+    // PAINEL CENTRAL: PERFIL NARRATIVO & CRONOLOGIA NUMERADA [1]..[N] DA HISTÓRIA
     // =========================================================================
     function renderActorInspector() {
       const book = BOOKS_DB[currentBookKey];
@@ -1720,15 +1614,14 @@
         e => e.source === selectedActorId || e.target === selectedActorId
       );
 
-      const allDialogues = char.dialogues || [];
-      const partners = [...new Set(allDialogues.map(d => d.withName))];
-
-      const filteredDialogues = allDialogues.filter(d => {
-        if (dialoguePartnerFilter !== "ALL" && d.withName !== dialoguePartnerFilter) return false;
+      const chronology = char.storyChronology || [];
+      const visibleStoryItems = chronology.filter(item => {
+        if (storyFilterMode === "IN_WINDOW") {
+          return item.chunk >= startChunk && item.chunk <= endChunk;
+        }
         return true;
       });
 
-      // Suportar biografia em array de parágrafos ou string única
       const bioParagraphs = Array.isArray(char.bio)
         ? char.bio.map(p => `<p>${p}</p>`).join("")
         : `<p>${char.bio}</p>`;
@@ -1748,35 +1641,28 @@
 
         <div>
           <div class="section-label">
-            <span>Intervenções & Passagens Principais (${filteredDialogues.length})</span>
+            <span>Cronologia da História & Ações (${visibleStoryItems.length})</span>
           </div>
-          ${partners.length > 1 ? `
-            <div class="filter-pills">
-              <button class="filter-pill ${dialoguePartnerFilter === 'ALL' ? 'active' : ''}" data-partner="ALL">Todas</button>
-              ${partners.map(p => `
-                <button class="filter-pill ${dialoguePartnerFilter === p ? 'active' : ''}" data-partner="${p}">${p}</button>
-              `).join("")}
-            </div>
-          ` : ""}
-          <div class="dialogues-list">
-            ${filteredDialogues.length ? filteredDialogues.map(d => {
-              const inWindow = d.chunk >= startChunk && d.chunk <= endChunk;
+          <div class="filter-pills">
+            <button class="filter-pill ${storyFilterMode === 'ALL' ? 'active' : ''}" data-sfilter="ALL">Toda a história (${chronology.length})</button>
+            <button class="filter-pill ${storyFilterMode === 'IN_WINDOW' ? 'active' : ''}" data-sfilter="IN_WINDOW">Só trechos ${startChunk}–${endChunk}</button>
+          </div>
+          <div class="story-timeline-list">
+            ${visibleStoryItems.length ? visibleStoryItems.map(item => {
+              const inWindow = item.chunk >= startChunk && item.chunk <= endChunk;
               return `
-                <div class="dialogue-card ${d.sentiment}" style="opacity:${inWindow ? 1 : 0.72}">
-                  <div class="dialogue-meta">
-                    <span>Com ${d.withName}</span>
-                    <span class="dialogue-chunk-badge">Trecho ${d.chunk}/${book.totalChunks}</span>
-                  </div>
-                  <div class="dialogue-quote">${d.quote}</div>
-                  <div class="dialogue-context">${d.context}</div>
+                <div class="story-fact-item ${inWindow ? '' : 'out-of-window'}">
+                  <span class="story-fact-num">[${item.chunk}]</span>
+                  <span class="${item.isIntro ? 'story-fact-intro' : ''}">${item.summary}</span>
+                  ${item.quote ? `<span class="story-fact-quote">${item.quote}</span>` : ""}
                 </div>
               `;
-            }).join("") : `<div class="bio-box" style="color:#64748b">Sem passagens registadas para este filtro.</div>`}
+            }).join("") : `<div style="color:#64748b;font-size:12px;">Sem eventos registados para este personagem nos trechos ${startChunk}–${endChunk}.</div>`}
           </div>
         </div>
 
         <div>
-          <div class="section-label">Ligações Diretas Visíveis na Rede (${connectedEdges.length})</div>
+          <div class="section-label">Ligações Diretas na Rede (${connectedEdges.length})</div>
           <div class="connections-grid">
             ${connectedEdges.length ? connectedEdges.map(e => {
               const otherId = e.source === selectedActorId ? e.target : e.source;
@@ -1798,7 +1684,7 @@
 
       inspectorBody.querySelectorAll(".filter-pill").forEach(btn => {
         btn.onclick = () => {
-          dialoguePartnerFilter = btn.getAttribute("data-partner");
+          storyFilterMode = btn.getAttribute("data-sfilter");
           renderActorInspector();
         };
       });
@@ -1819,7 +1705,6 @@
         return { visibleNodes: activeNodes, visibleEdges: edges };
       }
 
-      // Mostrar APENAS o ator selecionado e os atores diretamente ligados a ele
       const connectedIds = new Set([selectedActorId]);
       const visibleEdges = edges.filter(e => {
         if (e.source === selectedActorId || e.target === selectedActorId) {
@@ -1910,7 +1795,6 @@
 
       const { visibleNodes, visibleEdges } = getVisibleSubgraph();
 
-      // Desenhar apenas as arestas visíveis
       visibleEdges.forEach(e => {
         const a = visibleNodes.find(n => n.id === e.source);
         const b = visibleNodes.find(n => n.id === e.target);
@@ -1927,7 +1811,6 @@
 
       ctx.globalAlpha = 1;
 
-      // Desenhar apenas os nós visíveis (pequenos e nítidos)
       visibleNodes.forEach(n => {
         const char = book.characters[n.id];
         const isSelected = n.id === selectedActorId;
@@ -1970,7 +1853,6 @@
         const n = visibleNodes[i];
         const dx = worldPos.x - n.x;
         const dy = worldPos.y - n.y;
-        // Área de clique generosa mesmo com o círculo visual pequeno
         if (dx * dx + dy * dy <= (n.radius + 10) * (n.radius + 10)) {
           return n;
         }
@@ -2114,7 +1996,7 @@
     }
 
     // =========================================================================
-    // EXTRAÇÃO DE PDF & EXPORTAÇÃO DE PDF + ANALISADOR NARRATIVO DETALHADO
+    // EXTRAÇÃO DE PDF & EXPORTAÇÃO DE PDF
     // =========================================================================
     async function extractTextFromPDF(arrayBuffer, statusEl) {
       const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
@@ -2160,7 +2042,7 @@
       doc.setFont("helvetica", "normal");
       doc.setFontSize(10);
       doc.setTextColor(100);
-      doc.text("Relatório Literário e Rede de Personagens — BookNet", 15, y);
+      doc.text("Relatório Narrativo e Cronologia por Personagem — BookNet", 15, y);
       doc.setTextColor(20);
       y += 10;
 
@@ -2176,40 +2058,18 @@
         const fullBio = Array.isArray(ch.bio) ? ch.bio.join(" ") : ch.bio;
         const bioLines = doc.splitTextToSize(fullBio, 180);
         doc.text(bioLines, 15, y);
-        y += bioLines.length * 4.5 + 2;
+        y += bioLines.length * 4.5 + 3;
 
-        if (ch.traits && ch.traits.length) {
-          doc.setFont("helvetica", "italic");
-          doc.text("Características: " + ch.traits.join(" • "), 15, y);
-          y += 5;
-        }
-
-        (ch.dialogues || []).forEach(d => {
+        (ch.storyChronology || []).forEach(item => {
           if (y > 270) { doc.addPage(); y = 18; }
           doc.setFont("helvetica", "normal");
-          const qLines = doc.splitTextToSize(`• [Com ${d.withName}] ${d.quote}`, 175);
-          doc.text(qLines, 18, y);
-          y += qLines.length * 4.3 + 2;
+          const sLines = doc.splitTextToSize(`[${item.chunk}] ${item.summary}`, 175);
+          doc.text(sLines, 18, y);
+          y += sLines.length * 4.3 + 2;
         });
 
         y += 4;
       });
-
-      if (book.rawText) {
-        doc.addPage();
-        doc.setFont("helvetica", "bold");
-        doc.setFontSize(13);
-        doc.text("Texto Integral Extraído", 15, 18);
-        doc.setFont("helvetica", "normal");
-        doc.setFontSize(9.5);
-        const textLines = doc.splitTextToSize(book.rawText.slice(0, 45000), 180);
-        let ty = 26;
-        textLines.forEach(line => {
-          if (ty > 280) { doc.addPage(); ty = 18; }
-          doc.text(line, 15, ty);
-          ty += 4.3;
-        });
-      }
 
       doc.save(book.title.replace(/[^a-zA-Z0-9À-ÿ\- ]/g, "") + ".pdf");
     }
@@ -2231,7 +2091,6 @@
         }
       };
 
-      // Botão para expandir fisicamente a rede
       document.getElementById("expandNetBtn").onclick = () => {
         graphSpreadMultiplier = Math.min(3.5, graphSpreadMultiplier + 0.45);
         nodes.forEach(n => {
@@ -2251,7 +2110,6 @@
         camera = { x: 0, y: 0, scale: 0.9 };
       };
 
-      // Sair do modo isolado e mostrar toda a rede
       showAllNetBtn.onclick = () => {
         isolateSelectedActor = false;
         updateAllViews();
@@ -2345,14 +2203,15 @@
     }
 
     // =========================================================================
-    // EXTRATOR NARRATIVO AVANÇADO PARA LIVROS IMPORTADOS (PDF / TXT)
+    // EXTRATOR NARRATIVO CRONOLÓGICO ([1]..[20]) PARA LIVROS EM PDF / TXT
     // =========================================================================
     function parseCustomBookText(title, text, pdfUrl = null) {
+      const cleanFullText = text.replace(/\s+/g, " ").trim();
       const totalChunks = 20;
-      const chunkSize = Math.ceil(text.length / totalChunks);
+      const chunkSize = Math.ceil(cleanFullText.length / totalChunks);
       const chunks = [];
       for (let i = 0; i < totalChunks; i++) {
-        chunks.push(text.slice(i * chunkSize, (i + 1) * chunkSize));
+        chunks.push(cleanFullText.slice(i * chunkSize, (i + 1) * chunkSize));
       }
 
       const stopWords = new Set([
@@ -2364,12 +2223,13 @@
         "Todo","Toda","Todos","Todas","Outro","Outra","Outros","Outras","Mesmo","Mesma","Mesmos","Mesmas",
         "Bem","Mal","Já","Ainda","Também","Só","Apenas","Até","Depois","Antes","Agora","Hoje","Ontem","Amanhã",
         "Aqui","Ali","Lá","Cá","Capítulo","Parte","Livro","Nota","Preliminar","Primeira","Segunda","Terceira",
-        "Quarta","Noite","Noites","Brancas","Editora","Petersburgo","São","Moscou","Deus","Senhor","Senhora",
-        "The","And","But","For","With","From","That","This","They","She","Him","Her","Was","Were","Had","Have"
+        "Quarta","Editora","São","Deus","Senhor","Senhora","Dona","Dom","Capitulo","Page","Página",
+        "The","And","But","For","With","From","That","This","They","She","Him","Her","Was","Were","Had","Have",
+        "Are","Not","You","All","Can","One","Out","Into","There","When","What","Said","Who","Very","Just"
       ]);
 
       const freq = {};
-      const matches = text.match(/\b[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]{2,}\b/g) || [];
+      const matches = cleanFullText.match(/\b[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]{2,}\b/g) || [];
       matches.forEach(w => {
         if (!stopWords.has(w)) freq[w] = (freq[w] || 0) + 1;
       });
@@ -2383,8 +2243,8 @@
       const characters = {};
       const interactions = [];
 
-      // Dividir todo o texto em frases para extração rica de narrativa e diálogos
-      const allSentences = text.replace(/\s+/g, " ").split(/(?<=[.!?])\s+/);
+      // Verbos e marcadores narrativos para pontuar as frases mais reveladoras da história
+      const actionMarkers = /(disse|perguntou|respondeu|gritou|chorou|entrou|saiu|olhou|pensou|encontrou|decidiu|abriu|caiu|fugiu|voltou|prometeu|amava|sentiu|descobriu|said|asked|replied|cried|went|found|looked|thought|fell|ran|opened|drank|turned)/i;
 
       topNames.forEach((name, idx) => {
         const id = "char_" + idx;
@@ -2394,65 +2254,88 @@
         let peakChunk = 1;
         let peakCount = 0;
         let foundIntro = false;
-        const dialogues = [];
+        const storyChronology = [];
         const coMentionCounts = {};
 
         chunks.forEach((chunkText, cIdx) => {
           const cNum = cIdx + 1;
           const regex = new RegExp("\\b" + name + "\\b", "g");
           const count = (chunkText.match(regex) || []).length;
+
           if (count > 0) {
-            if (!foundIntro) { introChunk = cNum; foundIntro = true; }
             lastChunk = cNum;
             if (count > peakCount) { peakCount = count; peakChunk = cNum; }
             factWeights[cNum] = Math.min(6, count);
-          }
-        });
 
-        // Recolher até 10 intervenções e passagens narrativas distribuídas ao longo do livro
-        const step = Math.max(1, Math.floor(allSentences.length / 250));
-        for (let sIdx = 0; sIdx < allSentences.length; sIdx += step) {
-          const s = allSentences[sIdx];
-          if (!new RegExp("\\b" + name + "\\b").test(s)) continue;
+            // Extrair frases deste trecho que mencionam a personagem
+            const sentences = chunkText.split(/(?<=[.!?])\s+/);
+            const matchingIndices = [];
+            sentences.forEach((s, sIdx) => {
+              if (new RegExp("\\b" + name + "\\b").test(s) && s.trim().length > 25) {
+                matchingIndices.push(sIdx);
+              }
+            });
 
-          // Identificar outros personagens mencionados na mesma cena/frase
-          const nearbyText = [
-            allSentences[sIdx - 1] || "",
-            s,
-            allSentences[sIdx + 1] || ""
-          ].join(" ");
+            if (!foundIntro) {
+              introChunk = cNum;
+              foundIntro = true;
+              const firstIdx = matchingIndices[0] ?? 0;
+              const introExcerpt = [
+                sentences[firstIdx] || "",
+                sentences[firstIdx + 1] || ""
+              ].join(" ").trim();
 
-          const partnersInScene = topNames.filter(
-            other => other !== name && new RegExp("\\b" + other + "\\b").test(nearbyText)
-          );
-          partnersInScene.forEach(p => {
-            coMentionCounts[p] = (coMentionCounts[p] || 0) + 1;
-          });
+              storyChronology.push({
+                chunk: cNum,
+                isIntro: true,
+                summary: `personagem introduzida — ${introExcerpt.slice(0, 260)}${introExcerpt.length > 260 ? "..." : ""}`,
+                quote: null
+              });
+            } else if (matchingIndices.length > 0) {
+              // Escolher a frase com maior riqueza narrativa/ação neste trecho
+              let bestIdx = matchingIndices[0];
+              let bestScore = -1;
 
-          if (dialogues.length < 10 && s.length > 35) {
-            const approxChunk = Math.min(
-              totalChunks,
-              Math.max(1, Math.ceil(((sIdx + 1) / allSentences.length) * totalChunks))
-            );
-            // Evitar repetições no mesmo trecho se já houver muitas
-            const alreadyInChunk = dialogues.filter(d => d.chunk === approxChunk).length;
-            if (alreadyInChunk < 2) {
-              const isDialogue = s.includes("—") || s.includes("«") || s.includes("\"") || s.trim().startsWith("-");
-              const partnerLabel = partnersInScene[0] || (isDialogue ? "Diálogo na cena" : "Passagem narrativa");
-              const excerpt = nearbyText.trim().slice(0, 310) + (nearbyText.length > 310 ? "..." : "");
+              matchingIndices.forEach(sIdx => {
+                const s = sentences[sIdx];
+                let score = Math.min(120, s.length);
+                if (actionMarkers.test(s)) score += 60;
+                if (s.includes("—") || s.includes("«") || s.includes("\"")) score += 45;
+                topNames.forEach(other => {
+                  if (other !== name && new RegExp("\\b" + other + "\\b").test(s)) {
+                    score += 35;
+                    coMentionCounts[other] = (coMentionCounts[other] || 0) + 1;
+                  }
+                });
+                if (score > bestScore) {
+                  bestScore = score;
+                  bestIdx = sIdx;
+                }
+              });
 
-              dialogues.push({
-                chunk: approxChunk,
-                withName: partnerLabel,
-                sentiment: (s.includes("!") || s.includes("?") || /chor|medo|raiva|trist|dor|morte/i.test(s)) ? "tension" : (isDialogue ? "affection" : "neutral"),
-                quote: "«" + excerpt + "»",
-                context: isDialogue
-                  ? `Intervenção dialogada (Trecho ${approxChunk}/${totalChunks})`
-                  : `Contexto narrativo da história (Trecho ${approxChunk}/${totalChunks})`
+              // Combinar a frase principal com a frase seguinte para formar um resumo fluido da ação
+              const sMain = (sentences[bestIdx] || "").trim();
+              const sNext = (sentences[bestIdx + 1] || "").trim();
+              const combined = (sMain + (sNext && sMain.length < 180 ? " " + sNext : "")).trim();
+              const summaryText = combined.slice(0, 320) + (combined.length > 320 ? "..." : "");
+
+              // Procurar uma fala direta neste trecho para destacar como citação
+              const quoteIdx = matchingIndices.find(i =>
+                sentences[i].includes("—") || sentences[i].includes("«") || sentences[i].includes("\"")
+              );
+              const quoteText = (quoteIdx !== undefined && quoteIdx !== bestIdx)
+                ? "«" + sentences[quoteIdx].trim().slice(0, 190) + (sentences[quoteIdx].length > 190 ? "..." : "") + "»"
+                : null;
+
+              storyChronology.push({
+                chunk: cNum,
+                isIntro: false,
+                summary: summaryText,
+                quote: quoteText
               });
             }
           }
-        }
+        });
 
         const topAllies = Object.entries(coMentionCounts)
           .sort((a, b) => b[1] - a[1])
@@ -2466,11 +2349,11 @@
             : `Interveniente da Narrativa (${freq[name]} menções)`;
 
         const bioParagraphs = [
-          `${name} é ${idx === 0 ? "a figura central" : idx < 4 ? "uma das personagens principais" : "um dos intervenientes"} da obra "${title}", totalizando ${freq[name]} referências diretas ao longo do texto.`,
-          `A sua entrada na narrativa ocorre no trecho ${introChunk} de ${totalChunks}, atingindo o ponto de maior intensidade dramática no trecho ${peakChunk} e mantendo presença até ao trecho ${lastChunk}.`,
+          `${name} é ${idx === 0 ? "a figura central" : idx < 4 ? "uma das personagens principais" : "um dos intervenientes"} de "${title}", somando ${freq[name]} ocorrências ao longo da obra.`,
+          `Entra na história no trecho ${introChunk} de ${totalChunks}, atinge o seu ponto de maior protagonismo no trecho ${peakChunk} e acompanha o desenrolar da trama até ao trecho ${lastChunk}.`,
           topAllies.length
-            ? `Ao longo da história, o seu percurso cruza-se sobretudo com ${topAllies.join(", ")}, protagonizando momentos decisivos e diálogos que estruturam a trama.`
-            : `As suas intervenções ajudam a contextualizar o ambiente, os acontecimentos e o desenrolar da narrativa.`
+            ? `Interage diretamente sobretudo com ${topAllies.join(", ")}, participando nos episódios e diálogos listados cronologicamente abaixo.`
+            : `As suas aparições pontuam a progressão narrativa e os acontecimentos principais do livro.`
         ];
 
         characters[id] = {
@@ -2487,7 +2370,7 @@
           ],
           introChunk,
           factWeights,
-          dialogues
+          storyChronology
         };
       });
 
@@ -2537,6 +2420,7 @@
   </script>
 </body>
 </html>
+
 
 
 
