@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BookNet — Análise de Redes de Personagens</title>
+  <!-- Bibliotecas para leitura e geração de PDF no navegador -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <style>
     :root {
       --bg-app: #f1f5f9;
@@ -82,6 +85,8 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
       z-index: 10;
       pointer-events: none;
     }
@@ -93,7 +98,8 @@
     .book-pill-group {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      flex-wrap: wrap;
     }
 
     .book-select {
@@ -101,12 +107,13 @@
       color: #ffffff;
       border: none;
       border-radius: 7px;
-      padding: 6px 10px;
-      font-size: 12px;
+      padding: 6px 9px;
+      font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
       outline: none;
+      max-width: 210px;
     }
 
     .btn-upload {
@@ -114,12 +121,13 @@
       color: var(--text-main);
       border: 1px solid var(--border-strong);
       border-radius: 7px;
-      padding: 5px 9px;
-      font-size: 11.5px;
+      padding: 5px 8px;
+      font-size: 11px;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.15s;
       box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      white-space: nowrap;
     }
 
     .btn-upload:hover {
@@ -128,10 +136,22 @@
       color: var(--primary);
     }
 
+    .btn-download-pdf {
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid #bfdbfe;
+    }
+
+    .btn-download-pdf:hover {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
     .legend-bar {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(4px);
       border: 1px solid var(--border);
@@ -149,7 +169,7 @@
     }
 
     .legend-line {
-      width: 12px;
+      width: 11px;
       height: 3px;
       border-radius: 2px;
     }
@@ -674,7 +694,7 @@
       border-radius: 1px;
     }
 
-    /* ---------------- MODAL DE IMPORTAÇÃO ---------------- */
+    /* ---------------- MODAL DE IMPORTAÇÃO PDF / TXT ---------------- */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -692,7 +712,7 @@
     .modal-card {
       background: #ffffff;
       border-radius: 12px;
-      width: 520px;
+      width: 540px;
       max-width: 92vw;
       padding: 18px;
       box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
@@ -706,6 +726,28 @@
       font-weight: 700;
     }
 
+    .file-dropzone {
+      border: 1.5px dashed #93c5fd;
+      background: #eff6ff;
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .file-dropzone label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #1d4ed8;
+    }
+
+    .pdf-status {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
     .modal-input, .modal-textarea {
       width: 100%;
       border: 1px solid var(--border-strong);
@@ -716,7 +758,7 @@
     }
 
     .modal-textarea {
-      height: 160px;
+      height: 145px;
       resize: none;
     }
 
@@ -734,6 +776,11 @@
       padding: 7px 14px;
       font-weight: 600;
       cursor: pointer;
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
     }
 
     .btn-secondary {
@@ -757,7 +804,8 @@
         <div class="graph-topbar">
           <div class="book-pill-group">
             <select id="bookSelector" class="book-select" title="Selecionar obra analisada"></select>
-            <button id="openUploadBtn" class="btn-upload">+ Novo Livro</button>
+            <button id="openUploadBtn" class="btn-upload">+ Carregar PDF / Livro</button>
+            <button id="downloadPdfBtn" class="btn-upload btn-download-pdf" title="Descarregar livro e análise em PDF">⬇ Descarregar PDF</button>
           </div>
           <div class="legend-bar" title="Sentimento predominante nas interações">
             <span class="legend-item"><span class="legend-line" style="background:#529c81"></span>Afeto</span>
@@ -859,23 +907,34 @@
     </footer>
   </div>
 
-  <!-- MODAL PARA ANALISAR OUTRO LIVRO -->
+  <!-- MODAL PARA CARREGAR LIVRO EM PDF OU TXT E ANALISAR -->
   <div class="modal-backdrop" id="uploadModal">
     <div class="modal-card">
-      <h3>Analisar Novo Livro ou Texto</h3>
-      <input type="text" id="newBookTitle" class="modal-input" placeholder="Título e Autor (ex: Machado de Assis - Dom Casmurro)" />
-      <div style="display:flex; gap:8px; align-items:center;">
-        <input type="file" id="txtFileInput" accept=".txt" style="font-size:12px;" />
+      <h3>Carregar Livro em PDF (ou TXT) e Analisar</h3>
+      <input type="text" id="newBookTitle" class="modal-input" placeholder="Título e Autor (ex: Fiódor Dostoiévski - Noites Brancas)" />
+      
+      <div class="file-dropzone">
+        <label for="bookFileInput">Selecione um ficheiro .pdf ou .txt do seu computador:</label>
+        <input type="file" id="bookFileInput" accept=".pdf,.txt,application/pdf,text/plain" style="font-size:12px;" />
+        <div class="pdf-status" id="pdfStatusText">Nenhum ficheiro selecionado. Pode carregar um PDF ou colar o texto abaixo.</div>
       </div>
-      <textarea id="newBookText" class="modal-textarea" placeholder="Cole aqui o texto integral ou capítulos do livro para extração automática de personagens, características e diálogos..."></textarea>
+
+      <textarea id="newBookText" class="modal-textarea" placeholder="O texto extraído do PDF aparecerá aqui automaticamente (ou cole diretamente o texto do livro)..."></textarea>
+      
       <div class="modal-actions">
         <button class="btn-secondary" id="closeModalBtn">Cancelar</button>
-        <button class="btn-primary" id="processBookBtn">Gerar Rede de Personagens</button>
+        <button class="btn-primary" id="processBookBtn">Analisar Livro na Plataforma</button>
       </div>
     </div>
   </div>
 
   <script>
+    // Configurar Worker do PDF.js
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
     // =========================================================================
     // BASE DE DADOS LITERÁRIA COMPLETA: "NOITES BRANCAS" (FIÓDOR DOSTOIÉVSKI)
     // =========================================================================
@@ -883,6 +942,8 @@
       noites_brancas: {
         title: "Fiódor Dostoiévski - Noites Brancas",
         totalChunks: 20,
+        pdfUrl: null,
+        rawText: null,
         shortcuts: [
           { label: "Tudo", start: 1, end: 20 },
           { label: "1ª Noite", start: 1, end: 5 },
@@ -907,7 +968,6 @@
               "Abnegado no amor"
             ],
             introChunk: 1,
-            chunks: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20],
             factWeights: {1:4,2:3,3:4,4:4,5:3,6:5,7:5,8:4,9:2,10:1,11:1,12:2,13:3,14:4,15:4,16:4,17:5,18:5,19:4,20:4},
             dialogues: [
               {
@@ -967,7 +1027,6 @@
               "Grata e terna"
             ],
             introChunk: 3,
-            chunks: [3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20],
             factWeights: {3:3,4:4,5:4,6:4,7:3,8:4,9:5,10:5,11:5,12:5,13:4,14:4,15:4,16:4,17:5,18:5,19:5,20:2},
             dialogues: [
               {
@@ -1026,7 +1085,6 @@
               "Objeto da espera de Nástienhka"
             ],
             introChunk: 10,
-            chunks: [10,11,12,13,14,15,16,17,18,19,20],
             factWeights: {10:4,11:5,12:5,13:2,14:2,15:2,16:2,17:2,18:2,19:5,20:2},
             dialogues: [
               {
@@ -1069,7 +1127,6 @@
               "Desconfiada dos jovens"
             ],
             introChunk: 6,
-            chunks: [6,9,10,11,12,13,17],
             factWeights: {6:2,9:4,10:4,11:4,12:2,13:1,17:1},
             dialogues: [
               {
@@ -1103,7 +1160,6 @@
               "Mensageira do desfecho"
             ],
             introChunk: 2,
-            chunks: [2,7,8,20],
             factWeights: {2:3,7:2,8:1,20:3},
             dialogues: [
               {
@@ -1136,7 +1192,6 @@
               "Cúmplice involuntária"
             ],
             introChunk: 9,
-            chunks: [9,10],
             factWeights: {9:3,10:2},
             dialogues: [
               {
@@ -1161,7 +1216,6 @@
               "Amizade muda de rua"
             ],
             introChunk: 1,
-            chunks: [1,2],
             factWeights: {1:3,2:1},
             dialogues: [
               {
@@ -1185,7 +1239,6 @@
               "Catalisador do encontro"
             ],
             introChunk: 3,
-            chunks: [3],
             factWeights: {3:3},
             dialogues: [
               {
@@ -1210,7 +1263,6 @@
               "Símbolo da alma da cidade"
             ],
             introChunk: 1,
-            chunks: [1],
             factWeights: {1:3},
             dialogues: [
               {
@@ -1231,7 +1283,6 @@
             bio: "Velhinho surdo, cego e paralítico que ocupava o quarto antes da chegada do jovem inquilino.",
             traits: ["Idoso e silencioso", "Predecessor no sótão"],
             introChunk: 9,
-            chunks: [9],
             factWeights: {9:2},
             dialogues: [
               {
@@ -1252,7 +1303,6 @@
             bio: "Única amiga da vizinhança de Nástienhka, que partiu para Pskov deixando-a completamente isolada.",
             traits: ["Amiga da vizinhança", "Partiu para Pskov"],
             introChunk: 9,
-            chunks: [9,11],
             factWeights: {9:1,11:2},
             dialogues: [
               {
@@ -1331,6 +1381,7 @@
     let selectedActorId = "sonhador";
     let dialoguePartnerFilter = "ALL";
     let hoveredNodeId = null;
+    let uploadedPdfBlobUrl = null;
 
     // Câmara e Física do Grafo
     let nodes = [];
@@ -1433,7 +1484,6 @@
       const book = BOOKS_DB[currentBookKey];
       const total = book.totalChunks;
 
-      // 1. Atualizar textos do rodapé e eixos
       const pctStart = Math.round(((startChunk - 1) / total) * 100);
       const pctEnd = Math.round((endChunk / total) * 100);
       document.getElementById("timelineLabel").innerHTML =
@@ -1445,7 +1495,6 @@
 
       updateSliderVisuals();
 
-      // Destacar atalho ativo
       const shortcutBtns = document.querySelectorAll("#chapterShortcuts .chip-btn");
       (book.shortcuts || []).forEach((sc, i) => {
         if (shortcutBtns[i]) {
@@ -1453,7 +1502,6 @@
         }
       });
 
-      // 2. Calcular factos ativos por personagem no intervalo [startChunk, endChunk]
       let activeCount = 0;
       nodes.forEach(node => {
         const charData = book.characters[node.id];
@@ -1467,7 +1515,6 @@
         node.radius = node.active ? Math.min(18, 6 + Math.sqrt(sum) * 1.4) : 4;
       });
 
-      // 3. Agregar arestas ativas no intervalo
       const edgeMap = {};
       book.interactions.forEach(inter => {
         if (inter.chunk >= startChunk && inter.chunk <= endChunk) {
@@ -1495,7 +1542,6 @@
         return { ...e, sentiment: dominant };
       });
 
-      // 4. Atualizar lista direita de Atores Ativos
       document.getElementById("activeSummaryLabel").textContent =
         `Ativos nos trechos ${startChunk}–${endChunk}: ${activeCount} personagens`;
 
@@ -1519,7 +1565,6 @@
         actorsListEl.appendChild(row);
       });
 
-      // 5. Renderizar histogramas e painel central de características/conversas
       renderHistograms();
       renderActorInspector();
     }
@@ -1542,12 +1587,10 @@
       document.getElementById("actorTitle").textContent = char.name;
       document.getElementById("actorSubtitle").textContent = char.role;
 
-      // Conexões diretas no intervalo atual
       const connectedEdges = edges.filter(
         e => e.source === selectedActorId || e.target === selectedActorId
       );
 
-      // Filtrar conversas do personagem
       const allDialogues = char.dialogues || [];
       const partners = [...new Set(allDialogues.map(d => d.withName))];
 
@@ -1619,7 +1662,6 @@
 
       inspectorBody.innerHTML = html;
 
-      // Eventos dos filtros de diálogo e chips de relação
       inspectorBody.querySelectorAll(".filter-pill").forEach(btn => {
         btn.onclick = () => {
           dialoguePartnerFilter = btn.getAttribute("data-partner");
@@ -1735,12 +1777,10 @@
       const kCenter = 0.012;
       const damping = 0.84;
 
-      // Repulsão entre nós ativos
       for (let i = 0; i < activeNodes.length; i++) {
         const a = activeNodes[i];
         if (a === isDraggingNode) continue;
 
-        // Atração suave ao centro
         a.vx -= a.x * kCenter;
         a.vy -= a.y * kCenter;
 
@@ -1759,7 +1799,6 @@
         }
       }
 
-      // Molas nas arestas
       edges.forEach(e => {
         const a = nodes.find(n => n.id === e.source);
         const b = nodes.find(n => n.id === e.target);
@@ -1777,7 +1816,6 @@
         if (b !== isDraggingNode) { b.vx -= fx; b.vy -= fy; }
       });
 
-      // Integrar velocidades
       activeNodes.forEach(n => {
         if (n === isDraggingNode) return;
         n.vx *= damping;
@@ -1807,7 +1845,6 @@
         if (e.target === focusId) connectedSet.add(e.source);
       });
 
-      // Desenhar Arestas
       edges.forEach(e => {
         const a = nodes.find(n => n.id === e.source);
         const b = nodes.find(n => n.id === e.target);
@@ -1825,7 +1862,6 @@
 
       ctx.globalAlpha = 1;
 
-      // Desenhar Nós e Etiquetas
       nodes.forEach(n => {
         if (!n.active) return;
         const char = book.characters[n.id];
@@ -1835,7 +1871,6 @@
 
         ctx.globalAlpha = isDimmed ? 0.3 : 1;
 
-        // Halo de seleção
         if (isSelected || isHovered) {
           ctx.beginPath();
           ctx.arc(n.x, n.y, n.radius + 5, 0, Math.PI * 2);
@@ -1843,7 +1878,6 @@
           ctx.fill();
         }
 
-        // Círculo do nó
         ctx.beginPath();
         ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2);
         ctx.fillStyle = isSelected ? "#1d4ed8" : "#3b82f6";
@@ -1852,7 +1886,6 @@
         ctx.strokeStyle = "#ffffff";
         ctx.stroke();
 
-        // Nome do personagem ao lado do nó
         ctx.font = (isSelected ? "700 " : "500 ") + "12.5px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
         ctx.fillStyle = isSelected ? "#0f172a" : "#1e293b";
         ctx.textBaseline = "middle";
@@ -2018,8 +2051,107 @@
     }
 
     // =========================================================================
-    // EVENTOS DE BOTÕES & ANALISADOR AUTOMÁTICO DE NOVOS TEXTOS
+    // EXTRAÇÃO DE PDF & EXPORTAÇÃO DE PDF + ANALISADOR DE TEXTO
     // =========================================================================
+    async function extractTextFromPDF(arrayBuffer, statusEl) {
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      let fullText = "";
+      for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+        statusEl.textContent = `A extrair texto do PDF: página ${pageNum} de ${pdf.numPages}...`;
+        const page = await pdf.getPage(pageNum);
+        const textContent = await page.getTextContent();
+        const pageText = textContent.items.map(item => item.str).join(" ");
+        fullText += pageText + "\n\n";
+      }
+      statusEl.textContent = `PDF processado com sucesso (${pdf.numPages} páginas lidas).`;
+      return fullText;
+    }
+
+    function downloadCurrentBookAsPDF() {
+      const book = BOOKS_DB[currentBookKey];
+
+      // Se o utilizador carregou um PDF original, descarrega diretamente o ficheiro PDF
+      if (book.pdfUrl) {
+        const a = document.createElement("a");
+        a.href = book.pdfUrl;
+        a.download = book.title.replace(/[^a-zA-Z0-9À-ÿ\- ]/g, "") + ".pdf";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        return;
+      }
+
+      // Caso contrário, gera um PDF limpo com a análise de personagens, diálogos e texto da obra
+      if (!window.jspdf) {
+        alert("Biblioteca de exportação PDF indisponível no momento.");
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: "mm", format: "a4" });
+      let y = 18;
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(16);
+      doc.text(book.title, 15, y);
+      y += 8;
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(10);
+      doc.setTextColor(100);
+      doc.text("Relatório Literário e Rede de Personagens — BookNet", 15, y);
+      doc.setTextColor(20);
+      y += 10;
+
+      Object.values(book.characters).forEach(ch => {
+        if (y > 265) { doc.addPage(); y = 18; }
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(12);
+        doc.text(`${ch.name} (${ch.role})`, 15, y);
+        y += 5;
+
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(9.5);
+        const bioLines = doc.splitTextToSize(ch.bio, 180);
+        doc.text(bioLines, 15, y);
+        y += bioLines.length * 4.5 + 2;
+
+        if (ch.traits && ch.traits.length) {
+          doc.setFont("helvetica", "italic");
+          doc.text("Características: " + ch.traits.join(" • "), 15, y);
+          y += 5;
+        }
+
+        (ch.dialogues || []).forEach(d => {
+          if (y > 270) { doc.addPage(); y = 18; }
+          doc.setFont("helvetica", "normal");
+          const qLines = doc.splitTextToSize(`• [Com ${d.withName}] ${d.quote}`, 175);
+          doc.text(qLines, 18, y);
+          y += qLines.length * 4.3 + 2;
+        });
+
+        y += 4;
+      });
+
+      if (book.rawText) {
+        doc.addPage();
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(13);
+        doc.text("Texto Integral Extraído", 15, 18);
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(9.5);
+        const textLines = doc.splitTextToSize(book.rawText.slice(0, 45000), 180);
+        let ty = 26;
+        textLines.forEach(line => {
+          if (ty > 280) { doc.addPage(); ty = 18; }
+          doc.text(line, 15, ty);
+          ty += 4.3;
+        });
+      }
+
+      doc.save(book.title.replace(/[^a-zA-Z0-9À-ÿ\- ]/g, "") + ".pdf");
+    }
+
     function setupUIEvents() {
       bookSelector.onchange = () => loadBook(bookSelector.value);
 
@@ -2049,32 +2181,61 @@
         updateAllViews();
       };
 
-      // Modal Upload
+      // Botão Descarregar PDF
+      document.getElementById("downloadPdfBtn").onclick = downloadCurrentBookAsPDF;
+
+      // Modal Upload (PDF / TXT)
       const modal = document.getElementById("uploadModal");
-      document.getElementById("openUploadBtn").onclick = () => modal.classList.add("open");
+      const statusText = document.getElementById("pdfStatusText");
+      const processBtn = document.getElementById("processBookBtn");
+
+      document.getElementById("openUploadBtn").onclick = () => {
+        uploadedPdfBlobUrl = null;
+        statusText.textContent = "Nenhum ficheiro selecionado. Pode carregar um PDF ou colar o texto abaixo.";
+        modal.classList.add("open");
+      };
       document.getElementById("closeModalBtn").onclick = () => modal.classList.remove("open");
 
-      document.getElementById("txtFileInput").onchange = e => {
+      document.getElementById("bookFileInput").onchange = async e => {
         const file = e.target.files[0];
         if (!file) return;
+
         if (!document.getElementById("newBookTitle").value) {
-          document.getElementById("newBookTitle").value = file.name.replace(/\.txt$/i, "");
+          document.getElementById("newBookTitle").value = file.name.replace(/\.(pdf|txt)$/i, "");
         }
-        const reader = new FileReader();
-        reader.onload = ev => {
-          document.getElementById("newBookText").value = ev.target.result;
-        };
-        reader.readAsText(file);
+
+        if (file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf")) {
+          processBtn.disabled = true;
+          uploadedPdfBlobUrl = URL.createObjectURL(file);
+          try {
+            const buffer = await file.arrayBuffer();
+            const extracted = await extractTextFromPDF(buffer, statusText);
+            document.getElementById("newBookText").value = extracted;
+          } catch (err) {
+            statusText.textContent = "Erro ao ler o PDF: " + err.message;
+          } finally {
+            processBtn.disabled = false;
+          }
+        } else {
+          uploadedPdfBlobUrl = null;
+          statusText.textContent = "A ler ficheiro de texto...";
+          const reader = new FileReader();
+          reader.onload = ev => {
+            document.getElementById("newBookText").value = ev.target.result;
+            statusText.textContent = "Ficheiro de texto carregado com sucesso.";
+          };
+          reader.readAsText(file);
+        }
       };
 
-      document.getElementById("processBookBtn").onclick = () => {
-        const title = document.getElementById("newBookTitle").value.trim() || "Obra Personalizada";
+      processBtn.onclick = () => {
+        const title = document.getElementById("newBookTitle").value.trim() || "Livro em PDF";
         const rawText = document.getElementById("newBookText").value.trim();
         if (rawText.length < 40) {
-          alert("Insira um texto mais longo para extrair personagens e diálogos.");
+          alert("Carregue um ficheiro PDF/TXT válido ou cole um texto mais longo para análise.");
           return;
         }
-        const parsedBook = parseCustomBookText(title, rawText);
+        const parsedBook = parseCustomBookText(title, rawText, uploadedPdfBlobUrl);
         const newKey = "custom_" + Date.now();
         BOOKS_DB[newKey] = parsedBook;
         populateBookSelector();
@@ -2083,16 +2244,26 @@
       };
     }
 
-    function parseCustomBookText(title, text) {
-      const totalChunks = 16;
+    function parseCustomBookText(title, text, pdfUrl = null) {
+      const totalChunks = 20;
       const chunkSize = Math.ceil(text.length / totalChunks);
       const chunks = [];
       for (let i = 0; i < totalChunks; i++) {
         chunks.push(text.slice(i * chunkSize, (i + 1) * chunkSize));
       }
 
-      // Detetar nomes próprios frequentes
-      const stopWords = new Set(["O","A","Os","As","Um","Uma","De","Do","Da","Em","No","Na","Por","Para","Com","Que","Se","Mas","Como","Não","Sim","Eu","Ele","Ela","Nós","Eles","Elas","Quando","Onde","Porque","Meu","Minha","Seu","Sua","Capítulo","Parte"]);
+      const stopWords = new Set([
+        "O","A","Os","As","Um","Uma","Uns","Umas","De","Do","Da","Dos","Das","Em","No","Na","Nos","Nas",
+        "Por","Para","Com","Sem","Sob","Sobre","Que","Se","Mas","Porém","Contudo","Todavia","Como","Não","Sim",
+        "Eu","Tu","Ele","Ela","Nós","Vós","Eles","Elas","Me","Te","Lhe","Nos","Vos","Lhes","Meu","Minha",
+        "Teu","Tua","Seu","Sua","Nosso","Nossa","Este","Esta","Esse","Essa","Aquele","Aquela","Isto","Isso",
+        "Aquilo","Quando","Onde","Porque","Qual","Quais","Quem","Cujo","Cuja","Mais","Menos","Muito","Pouco",
+        "Todo","Toda","Todos","Todas","Outro","Outra","Outros","Outras","Mesmo","Mesma","Mesmos","Mesmas",
+        "Bem","Mal","Já","Ainda","Também","Só","Apenas","Até","Depois","Antes","Agora","Hoje","Ontem","Amanhã",
+        "Aqui","Ali","Lá","Cá","Capítulo","Parte","Livro","Nota","Preliminar","Primeira","Segunda","Terceira",
+        "Quarta","Noite","Noites","Brancas","Editora","Petersburgo","São","Moscou","Deus","Senhor","Senhora"
+      ]);
+
       const freq = {};
       const matches = text.match(/\b[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]{2,}\b/g) || [];
       matches.forEach(w => {
@@ -2100,8 +2271,9 @@
       });
 
       const topNames = Object.entries(freq)
+        .filter(([, count]) => count >= 2)
         .sort((a, b) => b[1] - a[1])
-        .slice(0, 10)
+        .slice(0, 12)
         .map(entry => entry[0]);
 
       const characters = {};
@@ -2116,21 +2288,25 @@
 
         chunks.forEach((chunkText, cIdx) => {
           const cNum = cIdx + 1;
-          const count = (chunkText.match(new RegExp("\\b" + name + "\\b", "g")) || []).length;
+          const regex = new RegExp("\\b" + name + "\\b", "g");
+          const count = (chunkText.match(regex) || []).length;
           if (count > 0) {
             if (!foundIntro) { introChunk = cNum; foundIntro = true; }
             factWeights[cNum] = Math.min(6, count);
 
-            // Extrair frases com travessão ou aspas perto do nome
             const sentences = chunkText.split(/(?<=[.!?])\s+/);
             for (const s of sentences) {
-              if (s.includes(name) && (s.includes("—") || s.includes("«") || s.includes("\"") || s.length > 45) && dialogues.length < 4) {
+              if (
+                s.includes(name) &&
+                (s.includes("—") || s.includes("-") || s.includes("«") || s.includes("\"") || s.length > 50) &&
+                dialogues.length < 6
+              ) {
                 const partner = topNames.find(other => other !== name && s.includes(other)) || "Narrativa";
                 dialogues.push({
                   chunk: cNum,
                   withName: partner,
                   sentiment: s.includes("!") || s.includes("?") ? "tension" : "affection",
-                  quote: "«" + s.trim().slice(0, 190) + (s.length > 190 ? "..." : "") + "»",
+                  quote: "«" + s.trim().slice(0, 220) + (s.length > 220 ? "..." : "") + "»",
                   context: `Excerto extraído do trecho ${cNum}/${totalChunks}`
                 });
               }
@@ -2142,16 +2318,19 @@
           id,
           name,
           short: name[0],
-          role: `Personagem identificada (${freq[name]} menções)`,
-          bio: `Personagem extraída automaticamente da análise textual de "${title}", com presença ativa a partir do trecho ${introChunk}.`,
-          traits: [`${freq[name]} ocorrências`, `Introdução: Trecho ${introChunk}`, idx < 3 ? "Núcleo Central" : "Secundário"],
+          role: `Personagem extraída (${freq[name]} menções)`,
+          bio: `Personagem identificada automaticamente na leitura de "${title}", surgindo pela primeira vez no trecho ${introChunk} de ${totalChunks}.`,
+          traits: [
+            `${freq[name]} ocorrências no texto`,
+            `Entrada: Trecho ${introChunk}`,
+            idx < 3 ? "Núcleo Principal" : "Personagem Secundária"
+          ],
           introChunk,
           factWeights,
           dialogues
         };
       });
 
-      // Co-ocorrência por trecho para gerar arestas
       const charIds = Object.keys(characters);
       for (let c = 1; c <= totalChunks; c++) {
         for (let i = 0; i < charIds.length; i++) {
@@ -2174,10 +2353,12 @@
       return {
         title,
         totalChunks,
+        pdfUrl,
+        rawText: text,
         shortcuts: [
           { label: "Tudo", start: 1, end: totalChunks },
-          { label: "1ª Metade", start: 1, end: Math.floor(totalChunks / 2) },
-          { label: "2ª Metade", start: Math.floor(totalChunks / 2) + 1, end: totalChunks }
+          { label: "1ª Parte", start: 1, end: Math.floor(totalChunks / 2) },
+          { label: "2ª Parte", start: Math.floor(totalChunks / 2) + 1, end: totalChunks }
         ],
         characters,
         interactions
@@ -2196,4 +2377,5 @@
   </script>
 </body>
 </html>
+
 
