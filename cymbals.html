@@ -1,1 +1,1552 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Istanbul Cymbal Hunter — Guia & Comparador de Pratos Turcos</title>
+  <style>
+    :root {
+      --bg-primary: #0f1115;
+      --bg-secondary: #171a21;
+      --bg-card: #1e222b;
+      --bg-hover: #262b36;
+      --border: #2e3442;
+      --gold: #d4af37;
+      --gold-light: #f1d475;
+      --gold-dim: rgba(212, 175, 55, 0.14);
+      --emerald: #10b981;
+      --emerald-dim: rgba(16, 185, 129, 0.14);
+      --crimson: #ef4444;
+      --crimson-dim: rgba(239, 68, 68, 0.14);
+      --blue: #3b82f6;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --text-dim: #6b7280;
+    }
 
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding-bottom: 60px;
+    }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, #151820 0%, #1d1a14 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 24px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+
+    .header-inner {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #f7e08b, #b88a1e 65%, #694c0a);
+      border: 2px solid #fff3c4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: #141108;
+      font-size: 18px;
+      box-shadow: 0 0 15px rgba(212, 175, 55, 0.35);
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--gold-light);
+    }
+
+    .brand p {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .rate-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--gold);
+      padding: 8px 14px;
+      border-radius: 10px;
+    }
+
+    .rate-box label {
+      font-size: 0.8rem;
+      color: var(--gold-light);
+      font-weight: 600;
+    }
+
+    .rate-box input {
+      width: 82px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      color: #fff;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      text-align: right;
+      font-size: 0.9rem;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+    }
+
+    .nav-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 9px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-btn:hover {
+      border-color: var(--gold);
+      color: var(--text-main);
+    }
+
+    .nav-btn.active {
+      background: var(--gold-dim);
+      border-color: var(--gold);
+      color: var(--gold-light);
+    }
+
+    .badge-count {
+      background: var(--gold);
+      color: #111;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 99px;
+    }
+
+    /* Container */
+    .container {
+      max-width: 1360px;
+      margin: 26px auto 0;
+      padding: 0 20px;
+    }
+
+    .section-view {
+      display: none;
+    }
+    .section-view.active {
+      display: block;
+    }
+
+    /* 3-Column Comparison Matrix */
+    .matrix-wrapper {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 32px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+    }
+
+    .matrix-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .matrix-header h2 {
+      font-size: 1.2rem;
+      color: var(--gold-light);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .preset-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold-light);
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+    }
+
+    table.compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 920px;
+    }
+
+    table.compare-table th,
+    table.compare-table td {
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+      vertical-align: top;
+      text-align: left;
+    }
+
+    table.compare-table th.criteria-col {
+      width: 19%;
+      background: #14171d;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    table.compare-table th.option-col {
+      width: 27%;
+      background: #191d26;
+    }
+
+    .col-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--gold);
+      letter-spacing: 0.06em;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .cascade-group {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .cascade-group select {
+      width: 100%;
+      background: var(--bg-primary);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 7px 10px;
+      border-radius: 6px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cascade-group select:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    td.row-label {
+      background: #14171d;
+      font-weight: 700;
+      font-size: 0.84rem;
+      color: #d1d5db;
+    }
+
+    td.cell-val {
+      background: var(--bg-card);
+      font-size: 0.88rem;
+    }
+
+    .price-tr {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .price-try {
+      font-size: 0.8rem;
+      color: var(--gold-light);
+      font-weight: 600;
+      display: block;
+      margin-top: 2px;
+    }
+
+    .win-badge {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      background: var(--emerald-dim);
+      color: var(--emerald);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .warn-badge {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      background: var(--crimson-dim);
+      color: var(--crimson);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .score-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--gold-dim);
+      color: var(--gold-light);
+      border: 1px solid var(--gold);
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    /* Filters & Catalog */
+    .catalog-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .catalog-header h2 {
+      font-size: 1.2rem;
+      color: var(--text-main);
+    }
+
+    .filters-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      background: var(--bg-secondary);
+      padding: 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 22px;
+    }
+
+    .filter-item label {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .filter-item input,
+    .filter-item select {
+      width: 100%;
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 8px 10px;
+      border-radius: 7px;
+      font-size: 0.85rem;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 18px;
+    }
+
+    .cymbal-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.18s, border-color 0.18s;
+    }
+
+    .cymbal-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--gold);
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .brand-tag {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--gold);
+      letter-spacing: 0.05em;
+    }
+
+    .brand-tag.imported {
+      color: #f87171;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #fff;
+      margin-top: 2px;
+    }
+
+    .card-specs {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .card-specs p {
+      margin-bottom: 5px;
+    }
+
+    .price-box {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .col-assign-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .btn-col {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 6px 4px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+
+    .btn-col:hover {
+      border-color: var(--gold);
+      color: var(--gold-light);
+      background: var(--gold-dim);
+    }
+
+    .btn-bag {
+      width: 100%;
+      background: linear-gradient(135deg, #d4af37, #b58e1c);
+      color: #111;
+      border: none;
+      padding: 9px;
+      border-radius: 7px;
+      font-weight: 800;
+      font-size: 0.83rem;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    .btn-bag:hover {
+      opacity: 0.9;
+    }
+
+    /* Flight Case Simulator */
+    .bag-panel {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+    }
+
+    .bag-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin: 18px 0;
+    }
+
+    .stat-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 16px;
+      border-radius: 10px;
+    }
+
+    .stat-box span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .stat-box strong {
+      font-size: 1.35rem;
+      color: #fff;
+      display: block;
+      margin-top: 4px;
+    }
+
+    .alert-box {
+      padding: 14px 16px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      margin-bottom: 18px;
+      font-weight: 600;
+    }
+
+    .alert-ok {
+      background: var(--emerald-dim);
+      border: 1px solid var(--emerald);
+      color: #a7f3d0;
+    }
+
+    .alert-warn {
+      background: var(--crimson-dim);
+      border: 1px solid var(--crimson);
+      color: #fecaca;
+    }
+
+    /* Practical Guide */
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+    }
+
+    .guide-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .guide-card h3 {
+      color: var(--gold-light);
+      margin-bottom: 10px;
+      font-size: 1.05rem;
+    }
+
+    .guide-card ul {
+      padding-left: 18px;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    .guide-card li {
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-icon">B20</div>
+      <div>
+        <h1>Istanbul Cymbal Hunter</h1>
+        <p>Guia de Compra de Pratos Turcos • Comparador &amp; Simulador de Viagem</p>
+      </div>
+    </div>
+
+    <div class="rate-box">
+      <label for="exchangeRate">1 EUR =</label>
+      <input type="number" id="exchangeRate" value="55.26" step="0.01" min="1" />
+      <span style="font-weight:700; color:var(--gold-light); font-size:0.85rem;">TRY (₺)</span>
+    </div>
+
+    <div class="nav-tabs">
+      <button class="nav-btn active" onclick="switchTab('main', this)">Comparador &amp; Catálogo</button>
+      <button class="nav-btn" onclick="switchTab('bag', this)">Mala de Viagem <span class="badge-count" id="bagBadge">0</span></button>
+      <button class="nav-btn" onclick="switchTab('guide', this)">Guia Istambul &amp; Alfândega</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- MAIN VIEW: 3-COLUMN MATRIX + CATALOG -->
+  <div id="view-main" class="section-view active">
+
+    <!-- 3-COLUMN SIDE-BY-SIDE COMPARISON MATRIX -->
+    <div class="matrix-wrapper">
+      <div class="matrix-header">
+        <h2>⚖️ Matriz Comparativa Lado a Lado (3 Colunas)</h2>
+        <div class="presets">
+          <button class="preset-btn" onclick="applyPreset(0)">Cenário 1: Rides Jazz &amp; Versatilidade</button>
+          <button class="preset-btn" onclick="applyPreset(1)">Cenário 2: Crashes &amp; Hi-Hats Turcos</button>
+          <button class="preset-btn" onclick="applyPreset(2)">Cenário 3: Turco vs Sabian</button>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th class="criteria-col">Critério Técnico</th>
+              <th class="option-col">
+                <div class="col-title"><span>Coluna A</span></div>
+                <div class="cascade-group">
+                  <select id="sel-brand-0" onchange="onBrandChange(0)"></select>
+                  <select id="sel-series-0" onchange="onSeriesChange(0)"></select>
+                  <select id="sel-type-0" onchange="renderMatrix()"></select>
+                </div>
+              </th>
+              <th class="option-col">
+                <div class="col-title"><span>Coluna B</span></div>
+                <div class="cascade-group">
+                  <select id="sel-brand-1" onchange="onBrandChange(1)"></select>
+                  <select id="sel-series-1" onchange="onSeriesChange(1)"></select>
+                  <select id="sel-type-1" onchange="renderMatrix()"></select>
+                </div>
+              </th>
+              <th class="option-col">
+                <div class="col-title"><span>Coluna C</span></div>
+                <div class="cascade-group">
+                  <select id="sel-brand-2" onchange="onBrandChange(2)"></select>
+                  <select id="sel-series-2" onchange="onSeriesChange(2)"></select>
+                  <select id="sel-type-2" onchange="renderMatrix()"></select>
+                </div>
+              </th>
+            </tr>
+          </thead>
+          <tbody id="matrixBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CATALOG SECTION -->
+    <div class="catalog-header">
+      <h2>🥁 Catálogo Completo de Fundições Turcas &amp; Referências Sabian</h2>
+      <span id="catalogCounter" style="font-size:0.85rem; color:var(--text-muted);"></span>
+    </div>
+
+    <div class="filters-bar">
+      <div class="filter-item">
+        <label>Pesquisar Modelo ou Característica</label>
+        <input type="text" id="filterSearch" placeholder="Ex: Agop, Bosphorus, escuro, 22..." oninput="renderCatalog()" />
+      </div>
+      <div class="filter-item">
+        <label>Marca</label>
+        <select id="filterBrand" onchange="renderCatalog()">
+          <option value="ALL">Todas as Marcas (15 Turcas + Sabian)</option>
+        </select>
+      </div>
+      <div class="filter-item">
+        <label>Tipo de Prato</label>
+        <select id="filterType" onchange="renderCatalog()">
+          <option value="ALL">Todos os Tipos</option>
+          <option value="Ride">Ride</option>
+          <option value="Crash">Crash</option>
+          <option value="Hi-Hat">Hi-Hat</option>
+          <option value="Splash / FX">Splash / FX</option>
+        </select>
+      </div>
+      <div class="filter-item">
+        <label>Género Musical</label>
+        <select id="filterGenre" onchange="renderCatalog()">
+          <option value="ALL">Todos os Géneros</option>
+          <option value="Jazz">Jazz / Bebop</option>
+          <option value="Rock">Rock / Pop</option>
+          <option value="Fusion">Fusion / Funk / Soul</option>
+          <option value="Metal">Metal / Hard Rock</option>
+        </select>
+      </div>
+      <div class="filter-item">
+        <label>Orçamento Máx. Turquia (€)</label>
+        <input type="number" id="filterBudget" placeholder="Ex: 350" oninput="renderCatalog()" />
+      </div>
+    </div>
+
+    <div class="cards-grid" id="catalogGrid"></div>
+  </div>
+
+  <!-- FLIGHT CASE SIMULATOR VIEW -->
+  <div id="view-bag" class="section-view">
+    <div class="bag-panel">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+        <div>
+          <h2 style="color:var(--gold-light); font-size:1.25rem;">🧳 Simulador da Mala de Viagem (Cymbal Bag)</h2>
+          <p style="font-size:0.85rem; color:var(--text-muted);">Calcula o investimento em Istambul, poupança vs Europa, reembolso Tax-Free (~8%) e peso para cabina de avião.</p>
+        </div>
+        <label style="display:flex; align-items:center; gap:8px; background:var(--bg-card); padding:10px 14px; border-radius:8px; border:1px solid var(--border); cursor:pointer;">
+          <input type="checkbox" id="taxFreeToggle" checked onchange="renderBag()" />
+          <span style="font-size:0.85rem; font-weight:700;">Aplicar Reembolso Tax-Free (-8%) no Aeroporto IST</span>
+        </label>
+      </div>
+
+      <div class="bag-summary-grid" id="bagStats"></div>
+      <div id="customsAlert"></div>
+
+      <div id="bagList"></div>
+    </div>
+  </div>
+
+  <!-- PRACTICAL GUIDE VIEW -->
+  <div id="view-guide" class="section-view">
+    <div class="guide-grid">
+      <div class="guide-card">
+        <h3>📍 Onde Comprar em Istambul (Zona de Galata)</h3>
+        <ul>
+          <li><strong>Galip Dede Caddesi (Beyoğlu / Tünel):</strong> A rua histórica da música em Istambul. Num raio de 300 metros encontras lojas oficiais e revendedores de Istanbul Agop, Mehmet, Bosphorus, Anatolian, Masterwork e Turkish.</li>
+          <li><strong>Visitas às Fábricas:</strong> A maioria das fundições (Agop, Mehmet, Bosphorus) situa-se na zona industrial periférica (İkitelli / Sultangazi). Podes agendar visita por e-mail/Instagram com 1 a 2 semanas de antecedência para escolher pratos diretamente do cofre da fábrica.</li>
+          <li><strong>Negociação:</strong> Pagar em numerário (Euros ou Liras Turcas) permite frequentemente descontos adicionais de 10% a 15% face ao preço de tabela.</li>
+        </ul>
+      </div>
+
+      <div class="guide-card">
+        <h3>🧾 Tax-Free &amp; Alfândega na Chegada a Portugal</h3>
+        <ul>
+          <li><strong>Reembolso IVA (KDV):</strong> Pede o formulário <em>Global Blue</em> ou <em>Planet Tax Free</em> nas lojas aderentes em Galata (compras acima do mínimo legal). Valida o carimbo na alfândega do Aeroporto de Istambul (IST) antes do despacho/embarque; o retorno líquido ronda os 8% a 10%.</li>
+          <li><strong>Franquia Alfandegária UE (430 €):</strong> Viajantes que chegam de fora da União Europeia por via aérea têm isenção de direitos e IVA até <strong>430 €</strong> no valor total das compras. Guarda sempre as faturas.</li>
+        </ul>
+      </div>
+
+      <div class="guide-card">
+        <h3>✈️ Transporte Aéreo &amp; Peso de Cabine</h3>
+        <ul>
+          <li><strong>Nunca despaches pratos no porão sem Flight Case rígido:</strong> Um saco almofadado normal (soft bag) de 22" passa habitualmente como bagagem de mão especial ou instrumento musical na cabina (Turkish Airlines / TAP), desde que respeite o peso máximo de <strong>8 kg</strong>.</li>
+          <li><strong>Peso Médio por Prato:</strong> Um set completo (Hi-Hat 14" + Crash 16" + Crash 18" + Ride 20") pesa entre <strong>6,2 kg e 7,2 kg</strong>, cabendo dentro do limite de cabina.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // Database of Turkish Cymbals + Sabian Reference Benchmarks
+  const cymbalsDB = [
+    // ISTANBUL AGOP
+    {
+      id: "agop-30th-ride22",
+      brand: "Istanbul Agop",
+      imported: false,
+      series: "30th Anniversary",
+      type: "Ride 22\"",
+      category: "Ride",
+      priceTR: 340,
+      priceEU: 640,
+      bronze: "B20 Fundido (80% Cu / 20% Sn)",
+      hammering: "100% Martelado à mão, perfil fino e torneamento vintage sem verniz",
+      sound: "Muito escuro, complexo, wash aveludado e crashability imediata",
+      genres: ["Jazz", "Fusion"],
+      genreLabel: "Jazz Tradicional, Bebop, Acoustic, Indie",
+      weight: "Paper Thin / Thin (~2.150 g)",
+      weightKg: 2.15,
+      score: 9.8
+    },
+    {
+      id: "agop-trad-hh14",
+      brand: "Istanbul Agop",
+      imported: false,
+      series: "Traditional Dark",
+      type: "Hi-Hat 14\"",
+      category: "Hi-Hat",
+      priceTR: 235,
+      priceEU: 425,
+      bronze: "B20 Fundido (80% Cu / 20% Sn)",
+      hammering: "Martelado à mão tradicional com torneamento fino",
+      sound: "Quente, articulado, chick suave e resposta orgânica",
+      genres: ["Jazz", "Rock", "Fusion"],
+      genreLabel: "Jazz, Soul, Rock Clássico, Estúdio",
+      weight: "Medium-Thin (~920g / 1.150g)",
+      weightKg: 2.07,
+      score: 9.5
+    },
+    {
+      id: "agop-xist-crash18",
+      brand: "Istanbul Agop",
+      imported: false,
+      series: "Xist Dry Dark",
+      type: "Crash 18\"",
+      category: "Crash",
+      priceTR: 155,
+      priceEU: 275,
+      bronze: "B20 Fundido (80% Cu / 20% Sn)",
+      hammering: "Martelamento profundo não torneado (unlathed)",
+      sound: "Explosivo, muito seco, ataque curto e moderno",
+      genres: ["Fusion", "Rock"],
+      genreLabel: "Neo-Soul, Hip-Hop, Funk, Fusion",
+      weight: "Paper Thin (~1.180 g)",
+      weightKg: 1.18,
+      score: 9.2
+    },
+
+    // BOSPHORUS
+    {
+      id: "bosp-mv-ride22",
+      brand: "Bosphorus",
+      imported: false,
+      series: "Master Vintage",
+      type: "Ride 22\"",
+      category: "Ride",
+      priceTR: 350,
+      priceEU: 610,
+      bronze: "B20 Fundido (80% Cu / 20% Sn)",
+      hammering: "100% Martelado à mão profundo, superfície crua oxidada",
+      sound: "Seco, amadeirado, definição de baqueta nítida e wash controlado",
+      genres: ["Jazz", "Fusion"],
+      genreLabel: "Jazz Moderno, Neo-Soul, Funk, Hip-Hop",
+      weight: "Thin (~2.250 g)",
+      weightKg: 2.25,
+      score: 9.6
+    },
+    {
+      id: "bosp-trad-crash18",
+      brand: "Bosphorus",
+      imported: false,
+      series: "Traditional",
+      type: "Crash 18\"",
+      category: "Crash",
+      priceTR: 175,
+      priceEU: 315,
+      bronze: "B20 Fundido (80% Cu / 20% Sn)",
+      hammering: "Martelado à mão tradicional totalmente torneado",
+      sound: "Equilibrado, musical, abertura rápida e calor clássico",
+      genres: ["Jazz", "Rock", "Fusion"],
+      genreLabel: "Jazz, Pop, Blues, Rock Clássico",
+      weight: "Thin (~1.340 g)",
+      weightKg: 1.34,
+      score: 9.4
+    },
+
+    // ISTANBUL MEHMET
+    {
+      id: "mehmet-trad-crash18",
+      brand: "Istanbul Mehmet",
+      imported: false,
+      series: "Traditional Dark",
+      type: "Crash 18\"",
+      category: "Crash",
+      priceTR: 165,
+      priceEU: 295,
+      bronze: "B20 Fundido (80% Cu / 20% Sn)",
+      hammering: "Martelado à mão tradicional, torneado fino natural",
+      sound: "Quente, encorpado, decaimento médio-curto e musical",
+      genres: ["Rock", "Jazz", "Fusion"],
+      genreLabel: "Rock Clássico, Blues, Jazz, Soul",
+      weight: "Thin (~1.320 g)",
+      weightKg: 1.32,
+      score: 9.3
+    },
+    {
+      id: "mehmet-nost-ride20",
+      brand: "Istanbul Mehmet",
+      imported: false,
+      series: "Nostalgia 50s",
+      type: "Ride 20\"",
+      category: "Ride",
+      priceTR: 245,
+      priceEU: 430,
+      bronze: "B20 Fundido (80% Cu / 20% Sn)",
+      hammering: "Martelamento artesanal estilo anos 50 com patina natural",
+      sound: "Vintage, seco, ping definido com halo escuro",
+      genres: ["Jazz"],
+      genreLabel: "Bebop, Swing, Acoustic Jazz",
+      weight: "Thin (~1.890 g)",
+      weightKg: 1.89,
+      score: 9.4
+    },
+
+    // ANATOLIAN
+    {
+      id: "anat-ult-crash18",
+      brand: "Anatolian",
+      imported: false,
+      series: "Ultimate",
+      type: "Crash 18\"",
+      category: "Crash",
+      priceTR: 175,
+      priceEU: 290,
+      bronze: "B20 Plus (Liga B20 proprietária)",
+      hammering: "Martelado à mão denso com acabamento brilhante polido",
+      sound: "Explosivo, projeção alta, brilho cortante e resposta rápida",
+      genres: ["Rock", "Metal", "Fusion"],
+      genreLabel: "Pop, Rock, Funk, Worship",
+      weight: "Medium-Thin (~1.420 g)",
+      weightKg: 1.42,
+      score: 9.1
+    },
+
+    // MURAT DIRIL
+    {
+      id: "mdir-ren-hh14",
+      brand: "Murat Diril",
+      imported: false,
+      series: "Renaissance",
+      type: "Hi-Hat 14\"",
+      category: "Hi-Hat",
+      priceTR: 220,
+      priceEU: 395,
+      bronze: "B20 Fundido (80% Cu / 20% Sn)",
+      hammering: "Martelado à mão híbrido (centro cru + borda torneada)",
+      sound: "Articulado, chick definido, quente e muito versátil",
+      genres: ["Fusion", "Rock", "Jazz"],
+      genreLabel: "Fusion, Groove, Pop, R&B",
+      weight: "Medium Top / Heavy Bottom (~2.200 g)",
+      weightKg: 2.20,
+      score: 9.4
+    },
+
+    // AGEAN
+    {
+      id: "agean-r-ride20",
+      brand: "Agean",
+      imported: false,
+      series: "R Series Low Volume",
+      type: "Ride 20\"",
+      category: "Ride",
+      priceTR: 260,
+      priceEU: 465,
+      bronze: "B25 Fundido (Liga especial flexível)",
+      hammering: "Martelado à mão com micro-perfurações acústicas",
+      sound: "Timbre autêntico B20/B25 com redução real de 70% no volume",
+      genres: ["Jazz", "Rock", "Fusion"],
+      genreLabel: "Estúdio, Apartamento, Clubes Pequenos",
+      weight: "Thin (~1.750 g)",
+      weightKg: 1.75,
+      score: 9.3
+    },
+
+    // MASTERWORK
+    {
+      id: "mast-iris-crash18",
+      brand: "Masterwork",
+      imported: false,
+      series: "Iris",
+      type: "Crash 18\"",
+      category: "Crash",
+      priceTR: 160,
+      priceEU: 285,
+      bronze: "B20 Fundido (80% Cu / 20% Sn)",
+      hammering: "Martelado à mão com acabamento híbrido (natural + brillante)",
+      sound: "Equilíbrio excelente entre ataque brilhante e corpo quente",
+      genres: ["Rock", "Fusion"],
+      genreLabel: "Pop, Rock, Fusion, Gospel",
+      weight: "Thin (~1.350 g)",
+      weightKg: 1.35,
+      score: 9.1
+    },
+
+    // TURKISH CYMBALS
+    {
+      id: "turk-clas-hh14",
+      brand: "Turkish Cymbals",
+      imported: false,
+      series: "Classic",
+      type: "Hi-Hat 14\"",
+      category: "Hi-Hat",
+      priceTR: 195,
+      priceEU: 345,
+      bronze: "B20 Fundido tradicional de Istambul",
+      hammering: "100% Martelado à mão e torneado clássico",
+      sound: "Clássico, crocante, versátil e excelente relação qualidade/preço",
+      genres: ["Rock", "Jazz", "Fusion"],
+      genreLabel: "Rock, Pop, Funk, Blues",
+      weight: "Medium (~2.100 g)",
+      weightKg: 2.10,
+      score: 9.0
+    },
+
+    // AMEDIA
+    {
+      id: "amed-gal-ride20",
+      brand: "Amedia",
+      imported: false,
+      series: "Galata",
+      type: "Ride 20\"",
+      category: "Ride",
+      priceTR: 215,
+      priceEU: 385,
+      bronze: "B20 Fundido artesanal",
+      hammering: "Martelamento profundo com cúpula crua não torneada",
+      sound: "Terroso, seco, ping claro e decay controlado",
+      genres: ["Jazz", "Fusion"],
+      genreLabel: "Indie, Jazz, Acoustic, World",
+      weight: "Medium-Thin (~1.980 g)",
+      weightKg: 1.98,
+      score: 9.0
+    },
+
+    // IBRAHIM DIRIL
+    {
+      id: "idir-shiny-crash16",
+      brand: "Ibrahim Diril",
+      imported: false,
+      series: "Shiny",
+      type: "Crash 16\"",
+      category: "Crash",
+      priceTR: 140,
+      priceEU: 245,
+      bronze: "B20 Fundido (80% Cu / 20% Sn)",
+      hammering: "Martelado à mão de alta densidade e polimento espelhado",
+      sound: "Rápido, brilhante, corte imediato na mistura",
+      genres: ["Rock", "Metal"],
+      genreLabel: "Pop, Rock Moderno, Hard Rock",
+      weight: "Medium-Thin (~1.120 g)",
+      weightKg: 1.12,
+      score: 8.9
+    },
+
+    // SAMSUN
+    {
+      id: "sam-21-ride21",
+      brand: "Samsun",
+      imported: false,
+      series: "21st Century",
+      type: "Ride 21\"",
+      category: "Ride",
+      priceTR: 230,
+      priceEU: 410,
+      bronze: "B20 Fundido artesanal",
+      hammering: "Martelamento artesanal misto de grande amplitude",
+      sound: "Complexo, cúpula potente e grande gama dinâmica",
+      genres: ["Fusion", "Rock"],
+      genreLabel: "Fusion, Progressive, Rock",
+      weight: "Medium (~2.450 g)",
+      weightKg: 2.45,
+      score: 8.9
+    },
+
+    // PERGAMON
+    {
+      id: "perg-nat-splash10",
+      brand: "Pergamon",
+      imported: false,
+      series: "Natural",
+      type: "Splash 10\"",
+      category: "Splash / FX",
+      priceTR: 75,
+      priceEU: 135,
+      bronze: "B20 Fundido (80% Cu / 20% Sn)",
+      hammering: "Martelado à mão com superfície crua texturizada",
+      sound: "Curto, trashy, rápido e sem sobras metálicas",
+      genres: ["Fusion", "Rock", "Jazz"],
+      genreLabel: "Funk, Fusion, Pop, Percussão",
+      weight: "Paper Thin (~310 g)",
+      weightKg: 0.31,
+      score: 8.8
+    },
+
+    // CONSTANTINE
+    {
+      id: "const-vel-crash18",
+      brand: "Constantine",
+      imported: false,
+      series: "Velvet",
+      type: "Crash 18\"",
+      category: "Crash",
+      priceTR: 165,
+      priceEU: 290,
+      bronze: "B20 Fundido (80% Cu / 20% Sn)",
+      hammering: "Micro-martelamento manual com acabamento acetinado",
+      sound: "Suave, escuro, abertura aveludada ao toque leve",
+      genres: ["Jazz", "Fusion"],
+      genreLabel: "Jazz, Soul, R&B, Estúdio",
+      weight: "Thin (~1.290 g)",
+      weightKg: 1.29,
+      score: 9.0
+    },
+
+    // SMYRNA
+    {
+      id: "smyr-aegean-ride20",
+      brand: "Smyrna",
+      imported: false,
+      series: "Aegean",
+      type: "Ride 20\"",
+      category: "Ride",
+      priceTR: 205,
+      priceEU: 365,
+      bronze: "B20 Fundido artesanal de Esmirna",
+      hammering: "Martelado à mão tradicional com torneamento médio",
+      sound: "Equilibrado, musical e ótimo preço direto em Istambul",
+      genres: ["Rock", "Jazz"],
+      genreLabel: "Rock Clássico, Blues, Jazz",
+      weight: "Medium-Thin (~2.020 g)",
+      weightKg: 2.02,
+      score: 8.7
+    },
+
+    // SOULTONE (Fabricado na Turquia)
+    {
+      id: "soul-ext-crash18",
+      brand: "Soultone",
+      imported: false,
+      series: "Extreme",
+      type: "Crash 18\"",
+      category: "Crash",
+      priceTR: 180,
+      priceEU: 320,
+      bronze: "B20 Fundido (Produção Istambul)",
+      hammering: "Martelado à mão com acabamento brilhante e cúpula crua",
+      sound: "Potente, brilhante e excelente projeção ao vivo",
+      genres: ["Rock", "Metal"],
+      genreLabel: "Rock, Metal, Gospel",
+      weight: "Medium (~1.480 g)",
+      weightKg: 1.48,
+      score: 8.8
+    },
+
+    // SABIAN (BENCHMARKS IMPORTADOS NA TURQUIA)
+    {
+      id: "sab-hhx-ride20",
+      brand: "Sabian (Referência)",
+      imported: true,
+      series: "HHX Evolution",
+      type: "Ride 20\"",
+      category: "Ride",
+      priceTR: 495,
+      priceEU: 460,
+      bronze: "B20 Fundido (80% Cu / 20% Sn)",
+      hammering: "Martelamento duplo HHX + torneamento fino brilhante",
+      sound: "Rápido, brilhante com subtons escuros, ataque moderno",
+      genres: ["Rock", "Fusion"],
+      genreLabel: "Pop, Rock, Fusion, Gospel, Estúdio",
+      weight: "Medium-Thin (~2.350 g)",
+      weightKg: 2.35,
+      score: 9.1
+    },
+    {
+      id: "sab-aax-crash18",
+      brand: "Sabian (Referência)",
+      imported: true,
+      series: "AAX X-Plosion",
+      type: "Crash 18\"",
+      category: "Crash",
+      priceTR: 335,
+      priceEU: 305,
+      bronze: "B20 Fundido (80% Cu / 20% Sn)",
+      hammering: "Martelamento automático de alta pressão + cúpula crua",
+      sound: "Explosivo, brilhante e corte moderno agressivo",
+      genres: ["Rock", "Metal"],
+      genreLabel: "Rock, Metal, Pop Moderno",
+      weight: "Medium-Thin (~1.450 g)",
+      weightKg: 1.45,
+      score: 8.9
+    }
+  ];
+
+  // State
+  let selectedCols = ["agop-30th-ride22", "bosp-mv-ride22", "sab-hhx-ride20"];
+  let flightBag = [];
+
+  const presets = [
+    ["agop-30th-ride22", "bosp-mv-ride22", "sab-hhx-ride20"],
+    ["mehmet-trad-crash18", "anat-ult-crash18", "mdir-ren-hh14"],
+    ["agop-xist-crash18", "mast-iris-crash18", "sab-aax-crash18"]
+  ];
+
+  function getRate() {
+    const val = parseFloat(document.getElementById("exchangeRate").value);
+    return isNaN(val) || val <= 0 ? 55.26 : val;
+  }
+
+  function formatTRY(eur) {
+    return Math.round(eur * getRate()).toLocaleString("pt-PT") + " ₺";
+  }
+
+  // Navigation
+  function switchTab(tab, btn) {
+    document.querySelectorAll(".section-view").forEach(el => el.classList.remove("active"));
+    document.querySelectorAll(".nav-btn").forEach(el => el.classList.remove("active"));
+    document.getElementById("view-" + tab).classList.add("active");
+    btn.classList.add("active");
+  }
+
+  // Cascade Dropdowns for 3 Columns
+  function initColumnSelectors() {
+    const brands = [...new Set(cymbalsDB.map(c => c.brand))];
+    const filterBrand = document.getElementById("filterBrand");
+    brands.forEach(b => {
+      const opt = document.createElement("option");
+      opt.value = b;
+      opt.textContent = b;
+      filterBrand.appendChild(opt);
+    });
+
+    for (let col = 0; col < 3; col++) {
+      const bSel = document.getElementById(`sel-brand-${col}`);
+      bSel.innerHTML = "";
+      brands.forEach(b => {
+        const opt = document.createElement("option");
+        opt.value = b;
+        opt.textContent = b;
+        bSel.appendChild(opt);
+      });
+      syncColDropdownsToId(col, selectedCols[col]);
+    }
+    renderMatrix();
+  }
+
+  function syncColDropdownsToId(col, cymbalId) {
+    const item = cymbalsDB.find(c => c.id === cymbalId) || cymbalsDB[0];
+    const bSel = document.getElementById(`sel-brand-${col}`);
+    bSel.value = item.brand;
+    populateSeries(col, item.brand, item.series);
+    populateTypes(col, item.brand, item.series, item.id);
+  }
+
+  function populateSeries(col, brand, selectedSeries = null) {
+    const sSel = document.getElementById(`sel-series-${col}`);
+    const seriesList = [...new Set(cymbalsDB.filter(c => c.brand === brand).map(c => c.series))];
+    sSel.innerHTML = "";
+    seriesList.forEach(s => {
+      const opt = document.createElement("option");
+      opt.value = s;
+      opt.textContent = s;
+      sSel.appendChild(opt);
+    });
+    if (selectedSeries && seriesList.includes(selectedSeries)) {
+      sSel.value = selectedSeries;
+    }
+  }
+
+  function populateTypes(col, brand, series, selectedId = null) {
+    const tSel = document.getElementById(`sel-type-${col}`);
+    const items = cymbalsDB.filter(c => c.brand === brand && c.series === series);
+    tSel.innerHTML = "";
+    items.forEach(it => {
+      const opt = document.createElement("option");
+      opt.value = it.id;
+      opt.textContent = it.type;
+      tSel.appendChild(opt);
+    });
+    if (selectedId) {
+      tSel.value = selectedId;
+    }
+  }
+
+  function onBrandChange(col) {
+    const brand = document.getElementById(`sel-brand-${col}`).value;
+    populateSeries(col, brand);
+    const series = document.getElementById(`sel-series-${col}`).value;
+    populateTypes(col, brand, series);
+    renderMatrix();
+  }
+
+  function onSeriesChange(col) {
+    const brand = document.getElementById(`sel-brand-${col}`).value;
+    const series = document.getElementById(`sel-series-${col}`).value;
+    populateTypes(col, brand, series);
+    renderMatrix();
+  }
+
+  function applyPreset(idx) {
+    selectedCols = [...presets[idx]];
+    for (let col = 0; col < 3; col++) {
+      syncColDropdownsToId(col, selectedCols[col]);
+    }
+    renderMatrix();
+  }
+
+  function assignToCol(col, id) {
+    selectedCols[col] = id;
+    syncColDropdownsToId(col, id);
+    renderMatrix();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function renderMatrix() {
+    const items = [0, 1, 2].map(col => {
+      const id = document.getElementById(`sel-type-${col}`).value;
+      selectedCols[col] = id;
+      return cymbalsDB.find(c => c.id === id);
+    });
+
+    const minPriceTR = Math.min(...items.map(i => i.priceTR));
+    const maxSavings = Math.max(...items.map(i => i.priceEU - i.priceTR));
+    const maxScore = Math.max(...items.map(i => i.score));
+
+    const rows = [
+      {
+        label: "Preço Turquia (€ / ₺)",
+        render: (it) => {
+          const isBest = it.priceTR === minPriceTR;
+          return `
+            <span class="price-tr">${it.priceTR} €</span>
+            <span class="price-try">${formatTRY(it.priceTR)}</span>
+            ${isBest ? '<span class="win-badge">MELHOR PREÇO</span>' : ''}
+            ${it.imported ? '<span class="warn-badge">IMPORTADO (MAIS CARO)</span>' : ''}
+          `;
+        }
+      },
+      {
+        label: "Preço Europa (€)",
+        render: (it) => `<strong>${it.priceEU} €</strong>`
+      },
+      {
+        label: "Poupança na Turquia",
+        render: (it) => {
+          const diff = it.priceEU - it.priceTR;
+          const pct = Math.round((diff / it.priceEU) * 100);
+          if (diff >= 0) {
+            return `
+              <strong style="color:var(--emerald);">-${diff} € (-${pct}%)</strong>
+              ${diff === maxSavings ? '<br><span class="win-badge">MAIOR POUPANÇA</span>' : ''}
+            `;
+          } else {
+            return `<strong style="color:var(--crimson);">+${Math.abs(diff)} € (+${Math.abs(pct)}% mais caro)</strong>`;
+          }
+        }
+      },
+      {
+        label: "Tipo de Bronze",
+        render: (it) => it.bronze
+      },
+      {
+        label: "Martelamento & Acabamento",
+        render: (it) => it.hammering
+      },
+      {
+        label: "Tipo de Som",
+        render: (it) => it.sound
+      },
+      {
+        label: "Géneros Musicais",
+        render: (it) => it.genreLabel
+      },
+      {
+        label: "Peso / Espessura",
+        render: (it) => it.weight
+      },
+      {
+        label: "Classificação (0–10)",
+        render: (it) => `
+          <span class="score-pill">★ ${it.score.toFixed(1)} / 10</span>
+          ${it.score === maxScore ? '<br><span class="win-badge">MAIOR NOTA</span>' : ''}
+        `
+      }
+    ];
+
+    const tbody = document.getElementById("matrixBody");
+    tbody.innerHTML = rows.map(r => `
+      <tr>
+        <td class="row-label">${r.label}</td>
+        ${items.map(it => `<td class="cell-val">${r.render(it)}</td>`).join("")}
+      </tr>
+    `).join("");
+  }
+
+  // Catalog Render
+  function renderCatalog() {
+    const search = document.getElementById("filterSearch").value.toLowerCase();
+    const brand = document.getElementById("filterBrand").value;
+    const type = document.getElementById("filterType").value;
+    const genre = document.getElementById("filterGenre").value;
+    const budget = parseFloat(document.getElementById("filterBudget").value);
+
+    const filtered = cymbalsDB.filter(c => {
+      if (brand !== "ALL" && c.brand !== brand) return false;
+      if (type !== "ALL" && c.category !== type) return false;
+      if (genre !== "ALL" && !c.genres.includes(genre)) return false;
+      if (!isNaN(budget) && budget > 0 && c.priceTR > budget) return false;
+      if (search) {
+        const hay = `${c.brand} ${c.series} ${c.type} ${c.sound} ${c.genreLabel}`.toLowerCase();
+        if (!hay.includes(search)) return false;
+      }
+      return true;
+    });
+
+    document.getElementById("catalogCounter").textContent = `${filtered.length} modelos encontrados`;
+
+    const grid = document.getElementById("catalogGrid");
+    grid.innerHTML = filtered.map(c => {
+      const diff = c.priceEU - c.priceTR;
+      const pct = Math.round((diff / c.priceEU) * 100);
+      return `
+        <div class="cymbal-card">
+          <div>
+            <div class="card-top">
+              <div>
+                <div class="brand-tag ${c.imported ? 'imported' : ''}">${c.brand}</div>
+                <div class="card-title">${c.series} — ${c.type}</div>
+              </div>
+              <span class="score-pill" style="font-size:0.78rem; padding:2px 8px;">★ ${c.score.toFixed(1)}</span>
+            </div>
+
+            <div class="card-specs">
+              <p><strong>Som:</strong> ${c.sound}</p>
+              <p><strong>Géneros:</strong> ${c.genreLabel}</p>
+              <p><strong>Peso:</strong> ${c.weight}</p>
+            </div>
+          </div>
+
+          <div>
+            <div class="price-box">
+              <div>
+                <span style="font-size:0.72rem; color:var(--text-muted); display:block;">Preço Istambul</span>
+                <strong style="font-size:1.15rem; color:#fff;">${c.priceTR} €</strong>
+                <span style="font-size:0.78rem; color:var(--gold-light); display:block;">${formatTRY(c.priceTR)}</span>
+              </div>
+              <div style="text-align:right;">
+                <span style="font-size:0.72rem; color:var(--text-muted); display:block;">Europa: ${c.priceEU} €</span>
+                ${diff >= 0
+                  ? `<strong style="color:var(--emerald); font-size:0.85rem;">Poupa ${diff} € (-${pct}%)</strong>`
+                  : `<strong style="color:var(--crimson); font-size:0.85rem;">+${Math.abs(diff)} € mais caro</strong>`
+                }
+              </div>
+            </div>
+
+            <div class="col-assign-row">
+              <button class="btn-col" onclick="assignToCol(0, '${c.id}')">⇄ Col. A</button>
+              <button class="btn-col" onclick="assignToCol(1, '${c.id}')">⇄ Col. B</button>
+              <button class="btn-col" onclick="assignToCol(2, '${c.id}')">⇄ Col. C</button>
+            </div>
+            <button class="btn-bag" onclick="addToBag('${c.id}')">+ Adicionar à Mala de Viagem</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  // Flight Bag Simulator
+  function addToBag(id) {
+    const item = cymbalsDB.find(c => c.id === id);
+    if (!item) return;
+    flightBag.push(item);
+    updateBagBadge();
+    renderBag();
+  }
+
+  function removeFromBag(index) {
+    flightBag.splice(index, 1);
+    updateBagBadge();
+    renderBag();
+  }
+
+  function updateBagBadge() {
+    document.getElementById("bagBadge").textContent = flightBag.length;
+  }
+
+  function renderBag() {
+    const taxFree = document.getElementById("taxFreeToggle").checked;
+    const rawTR = flightBag.reduce((acc, c) => acc + c.priceTR, 0);
+    const totalTR = taxFree ? Math.round(rawTR * 0.92) : rawTR;
+    const totalEU = flightBag.reduce((acc, c) => acc + c.priceEU, 0);
+    const savings = totalEU - totalTR;
+    const totalWeight = flightBag.reduce((acc, c) => acc + c.weightKg, 0);
+
+    document.getElementById("bagStats").innerHTML = `
+      <div class="stat-box">
+        <span>Total a Pagar na Turquia ${taxFree ? '(c/ Tax-Free -8%)' : ''}</span>
+        <strong>${totalTR} € <small style="font-size:0.82rem; color:var(--gold-light);">(${formatTRY(totalTR)})</small></strong>
+      </div>
+      <div class="stat-box">
+        <span>Valor Equivalente na Europa</span>
+        <strong>${totalEU} €</strong>
+      </div>
+      <div class="stat-box">
+        <span>Poupança Líquida da Viagem</span>
+        <strong style="color:${savings >= 0 ? 'var(--emerald)' : 'var(--crimson)'};">${savings >= 0 ? '+' + savings : savings} €</strong>
+      </div>
+      <div class="stat-box">
+        <span>Peso Estimado dos Pratos (Limite Cabina ~8 kg)</span>
+        <strong style="color:${totalWeight > 7.5 ? 'var(--crimson)' : 'var(--emerald)'};">${totalWeight.toFixed(2)} kg</strong>
+      </div>
+    `;
+
+    const alertDiv = document.getElementById("customsAlert");
+    if (flightBag.length === 0) {
+      alertDiv.innerHTML = "";
+    } else if (totalTR > 430) {
+      alertDiv.innerHTML = `<div class="alert-box alert-warn">⚠️ Atenção Alfândega UE: O valor total (${totalTR} €) ultrapassa a franquia de isenção aérea de <strong>430 €</strong> na chegada a Portugal.</div>`;
+    } else {
+      alertDiv.innerHTML = `<div class="alert-box alert-ok">✅ Dentro do limite alfandegário de <strong>430 €</strong> para viajantes aéreos na União Europeia.</div>`;
+    }
+
+    const listDiv = document.getElementById("bagList");
+    if (flightBag.length === 0) {
+      listDiv.innerHTML = `<p style="color:var(--text-muted); font-size:0.9rem;">A tua mala está vazia. Adiciona pratos a partir do catálogo para simular os custos e o peso.</p>`;
+      return;
+    }
+
+    listDiv.innerHTML = flightBag.map((c, idx) => `
+      <div style="display:flex; justify-content:space-between; align-items:center; background:var(--bg-card); border:1px solid var(--border); padding:12px 16px; border-radius:8px; margin-bottom:8px;">
+        <div>
+          <strong style="color:#fff;">${c.brand} — ${c.series} ${c.type}</strong>
+          <span style="font-size:0.8rem; color:var(--text-muted); display:block;">Turquia: ${c.priceTR} € (${formatTRY(c.priceTR)}) • Europa: ${c.priceEU} € • Peso: ${c.weightKg.toFixed(2)} kg</span>
+        </div>
+        <button onclick="removeFromBag(${idx})" style="background:var(--crimson-dim); color:var(--crimson); border:1px solid var(--crimson); padding:6px 10px; border-radius:6px; cursor:pointer; font-weight:700; font-size:0.78rem;">Remover</button>
+      </div>
+    `).join("");
+  }
+
+  // Live Exchange Rate Recalculation
+  document.getElementById("exchangeRate").addEventListener("input", () => {
+    renderMatrix();
+    renderCatalog();
+    renderBag();
+  });
+
+  // Boot
+  initColumnSelectors();
+  renderCatalog();
+  renderBag();
+</script>
+</body>
+</html>
