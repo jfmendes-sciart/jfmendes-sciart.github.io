@@ -120,7 +120,7 @@
       font-weight: 600;
       cursor: pointer;
       outline: none;
-      max-width: 230px;
+      max-width: 220px;
     }
 
     .book-select option {
@@ -177,6 +177,19 @@
       background: var(--primary);
       color: #ffffff;
       border-color: var(--primary);
+    }
+
+    .btn-show-all-net {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      display: none;
+    }
+
+    .btn-show-all-net:hover {
+      background: #f59e0b;
+      color: #ffffff;
+      border-color: #f59e0b;
     }
 
     .legend-bar {
@@ -259,14 +272,15 @@
     }
 
     .icon-btn {
-      width: 26px;
+      min-width: 26px;
       height: 26px;
+      padding: 0 6px;
       border-radius: 6px;
       border: 1px solid var(--border);
       background: #ffffff;
       color: var(--text-main);
       font-weight: 700;
-      font-size: 13px;
+      font-size: 12px;
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -278,7 +292,7 @@
       border-color: var(--border-strong);
     }
 
-    /* ---------------- COLUNA 2: CARACTERÍSTICAS & CONVERSAS ---------------- */
+    /* ---------------- COLUNA 2: PERFIL NARRATIVO & CONVERSAS ---------------- */
     .inspector-header {
       padding: 10px 12px;
       border-bottom: 1px solid var(--border);
@@ -286,6 +300,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       flex-shrink: 0;
     }
 
@@ -332,7 +347,7 @@
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 11px;
       flex: 1;
       user-select: text;
     }
@@ -363,10 +378,13 @@
       background: var(--bg-subtle);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 8px 10px;
+      padding: 9px 11px;
       font-size: 12px;
-      line-height: 1.45;
+      line-height: 1.5;
       color: #1e293b;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
 
     .traits-list {
@@ -419,7 +437,7 @@
       border: 1px solid var(--border);
       border-left: 3px solid var(--primary);
       border-radius: 7px;
-      padding: 7px 9px;
+      padding: 8px 10px;
       background: #ffffff;
       transition: transform 0.1s;
     }
@@ -435,7 +453,7 @@
       font-size: 10.5px;
       font-weight: 700;
       color: var(--text-secondary);
-      margin-bottom: 3px;
+      margin-bottom: 4px;
     }
 
     .dialogue-chunk-badge {
@@ -450,7 +468,7 @@
 
     .dialogue-quote {
       font-size: 11.8px;
-      line-height: 1.42;
+      line-height: 1.45;
       color: var(--text-main);
       font-style: italic;
     }
@@ -458,7 +476,8 @@
     .dialogue-context {
       font-size: 10.8px;
       color: var(--text-secondary);
-      margin-top: 3px;
+      margin-top: 4px;
+      line-height: 1.35;
     }
 
     .connections-grid {
@@ -561,8 +580,8 @@
     }
 
     .actor-dot {
-      width: 9px;
-      height: 9px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: var(--primary);
       flex-shrink: 0;
@@ -803,6 +822,7 @@
             </div>
             <button id="openUploadBtn" class="btn-upload">+ Importar Livro</button>
             <button id="downloadPdfBtn" class="btn-upload btn-download-pdf" title="Descarregar livro e análise em PDF">⬇ PDF</button>
+            <button id="showAllNetBtn" class="btn-upload btn-show-all-net" title="Mostrar todos os atores da rede">Ver Toda a Rede</button>
           </div>
           <div class="legend-bar" title="Sentimento predominante nas interações">
             <span class="legend-item"><span class="legend-line" style="background:#529c81"></span>Afeto</span>
@@ -816,14 +836,15 @@
         <div class="graph-controls">
           <div class="chapter-shortcuts" id="chapterShortcuts"></div>
           <div class="zoom-tools">
+            <button class="icon-btn" id="expandNetBtn" title="Expandir e espalhar mais os nós da rede">⤢ Expandir</button>
             <button class="icon-btn" id="zoomInBtn" title="Aproximar">+</button>
             <button class="icon-btn" id="zoomOutBtn" title="Afastar">−</button>
-            <button class="icon-btn" id="resetViewBtn" title="Centralizar grafo">⌂</button>
+            <button class="icon-btn" id="resetViewBtn" title="Centralizar e repor rede">⌂</button>
           </div>
         </div>
       </section>
 
-      <!-- COLUNA 2: CARACTERÍSTICAS & CONVERSAS DO ATOR SELECIONADO -->
+      <!-- COLUNA 2: PERFIL NARRATIVO, CARACTERÍSTICAS & CONVERSAS DO ATOR SELECIONADO -->
       <section class="panel" id="inspectorPanel">
         <div class="inspector-header">
           <div class="inspector-title-wrap">
@@ -833,7 +854,7 @@
               <div class="inspector-role" id="actorSubtitle">Narrador protagonista • 26 anos</div>
             </div>
           </div>
-          <button class="chip-btn" id="clearSelectionBtn" title="Voltar ao protagonista">Protagonista</button>
+          <button class="chip-btn" id="clearSelectionBtn" title="Mostrar toda a rede sem filtro de ator">Toda a Rede</button>
         </div>
 
         <div class="inspector-body" id="inspectorBody">
@@ -841,7 +862,7 @@
         </div>
       </section>
 
-      <!-- COLUNA 3: APENAS A LISTA DE INTERVENIENTES ATIVOS -->
+      <!-- COLUNA 3: LISTA DE INTERVENIENTES ATIVOS -->
       <section class="panel">
         <div class="right-header">
           <h2>Intervenientes Ativos</h2>
@@ -904,7 +925,7 @@
         "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
 
-    const STORAGE_KEY = "booknet_imported_books_v1";
+    const STORAGE_KEY = "booknet_imported_books_v2";
 
     // =========================================================================
     // BASE DE DADOS LITERÁRIA INICIAL: "NOITES BRANCAS" (FIÓDOR DOSTOIÉVSKI)
@@ -930,7 +951,11 @@
             name: "O Sonhador",
             short: "S",
             role: "Narrador protagonista • 26 anos",
-            bio: "Jovem solitário que vive há oito anos em São Petersburgo sem nunca ter tido um amigo ou conhecido uma mulher. Refugia-se em fantasias românticas e devaneios históricos até encontrar Nástienhka junto ao canal Fontanka.",
+            bio: [
+              "Jovem funcionário solitário de 26 anos que vive há oito anos em São Petersburgo sem nunca ter feito um único amigo ou trocado palavras íntimas com uma mulher. Descreve-se como um 'tipo' excêntrico, um ser apartado do mundo real que habita um quarto escuro de paredes verdes denegridas pelo fumo, onde constrói romances imaginários, cenas históricas e amores ideais.",
+              "A sua existência transforma-se radicalmente durante quatro noites brancas da primavera petersburguesa, quando salva Nástienhka de um importuno junto ao canal Fontanka. Apesar de se apaixonar profundamente por ela, assume com nobreza o papel de confidente e mensageiro do homem que a jovem ama.",
+              "No desfecho, ao ver Nástienhka regressar para os braços do antigo inquilino, aceita a perda sem rancor, abençoando o único instante de felicidade verdadeira que iluminou a sua solidão."
+            ],
             traits: [
               "Tímido e solitário",
               "Imaginação exaltada",
@@ -942,6 +967,14 @@
             introChunk: 1,
             factWeights: {1:4,2:3,3:4,4:4,5:3,6:5,7:5,8:4,9:2,10:1,11:1,12:2,13:3,14:4,15:4,16:4,17:5,18:5,19:4,20:4},
             dialogues: [
+              {
+                chunk: 1,
+                withId: "velho_bengala",
+                withName: "Velho da Bengala",
+                sentiment: "affection",
+                quote: "«Já há oito anos que vivo em Petersburgo e nunca me pareceu que tivesse arranjado um só amigo. Eu sou amigo de toda a cidade de Petersburgo, dos edifícios e das caras que cruzo à mesma hora.»",
+                context: "1ª Noite (Narrativa inicial) — Apresenta a sua solidão urbana antes do encontro no cais."
+              },
               {
                 chunk: 4,
                 withId: "nastienhka",
@@ -956,15 +989,23 @@
                 withName: "Nástienhka",
                 sentiment: "affection",
                 quote: "«Um sonhador não é um homem, fique sabendo, mas uma criatura de sexo neutro. Geralmente costuma viver fora do mundo, num canto retirado, como o caracol na sua concha.»",
-                context: "2ª Noite — Discurso sobre os recantos misteriosos de Petersburgo."
+                context: "2ª Noite — Longa confissão sobre os recantos misteriosos de Petersburgo e a sua vida interior."
               },
               {
                 chunk: 13,
                 withId: "nastienhka",
                 withName: "Nástienhka",
                 sentiment: "affection",
-                quote: "«Por que não lhe escreve uma carta? A questão está na carta que lhe iria escrever! Eu mesmo me encarrego de levá-la.»",
-                context: "Fim da 2ª Noite — Ajuda Nástienhka a contactar o homem que ela ama."
+                quote: "«Por que não lhe escreve uma carta? A questão está na carta que lhe iria escrever! Eu mesmo me encarrego de levá-la às pessoas que a farão chegar às mãos dele.»",
+                context: "Fim da 2ª Noite — Redige e oferece-se para entregar a carta destinada ao seu rival amoroso."
+              },
+              {
+                chunk: 15,
+                withId: "nastienhka",
+                withName: "Nástienhka",
+                sentiment: "tension",
+                quote: "«Oh Nástienhka, Nástienhka! Com um carinho desses até o coração pode gelar... A tua mão está fria, enquanto a minha arde como lume. Como és cega, Nástienhka!»",
+                context: "3ª Noite — Oculta o próprio sofrimento enquanto consola a ansiedade da jovem."
               },
               {
                 chunk: 18,
@@ -972,7 +1013,7 @@
                 withName: "Nástienhka",
                 sentiment: "tension",
                 quote: "«Eu a amo, Nástienhka! Mas não se inquiete: não exijo nada de si; serei apenas seu amigo, seu irmão, se quiser, mas não posso deixar de amá-la.»",
-                context: "4ª Noite — Declaração de amor abnegada quando o Inquilino tarda."
+                context: "4ª Noite — Declaração de amor abnegada quando o Inquilino parece não regressar."
               },
               {
                 chunk: 20,
@@ -980,7 +1021,7 @@
                 withName: "Matriona",
                 sentiment: "neutral",
                 quote: "«Meu Deus! Um minuto inteiro de felicidade! Será pouco para preencher toda a vida de um homem?»",
-                context: "Manhã seguinte — Reflexão final ao ler a carta de despedida de Nástienhka."
+                context: "Manhã seguinte — Reflexão final no quarto vazio após ler a carta de despedida de Nástienhka."
               }
             ]
           },
@@ -989,7 +1030,11 @@
             name: "Nástienhka",
             short: "N",
             role: "Jovem órfã • 17 anos",
-            bio: "Morena, viva, ardente e ingénua. Vive presa literalmente pelo alfinete à saia da avó cega numa pequena casa de madeira. Aguarda ansiosamente no cais o regresso do antigo inquilino, por quem se apaixonou há um ano.",
+            bio: [
+              "Jovem morena de dezessete anos, órfã de pai e mãe, de temperamento ardente, vivo, ingénuo e profundamente sensível. Vive sob a tutela rigorosa da avó cega numa modesta casa de madeira, onde passa os dias presa literalmente por um alfinete à saia da avó para evitar travessuras.",
+              "Um ano antes do início da novela, apaixonou-se pelo jovem inquilino que alugou o quarto do sótão. Quando este partiu para Moscou em busca de estabilidade financeira, prometeram reencontrar-se no cais do canal exatamente um ano depois.",
+              "Durante as quatro noites de espera angustiante, encontra no Sonhador um apoio fraterno indispensável. Num momento de desespero por julgar-se esquecida, chega a prometer-lhe o coração, mas no instante em que o antigo amado reaparece, entrega-se ao seu verdadeiro amor, deixando ao Sonhador uma carta comovente de gratidão."
+            ],
             traits: [
               "Apaixonada e impulsiva",
               "Ingénua e franca",
@@ -1007,23 +1052,31 @@
                 withName: "O Sonhador",
                 sentiment: "affection",
                 quote: "«Venha amanhã, mas com uma condição: não me faça a corte... Isso não seria possível, de maneira nenhuma. Em troca estou pronta a ser sua amiga a partir deste momento.»",
-                context: "1ª Noite — Impõe o pacto de amizade fraterna antes de se despedirem."
+                context: "1ª Noite — Impõe o pacto de amizade fraterna antes de se despedirem junto à travessa."
               },
               {
                 chunk: 9,
                 withId: "avo",
                 withName: "A Avó Cega",
                 sentiment: "tension",
-                quote: "«Pegou na aba da minha saia e pregou-a com um alfinete à da sua... e assim passamos agora as duas todo o santo dia, agarradas uma à outra.»",
-                context: "2ª Noite — Relata a vigilância rigorosa da avó."
+                quote: "«Pegou na aba da minha saia e pregou-a com um alfinete à da sua... e assim passamos agora as duas todo o santo dia, agarradas uma à outra, a fazer meia ou a ler.»",
+                context: "2ª Noite — Relata a sua infância órfã e a vigilância rigorosa da avó."
+              },
+              {
+                chunk: 11,
+                withId: "inquilino",
+                withName: "O Inquilino",
+                sentiment: "affection",
+                quote: "«Não, não quero enganar a vovó! Quando ele nos convidou às duas para a ópera O Barbeiro de Sevilha, percebi que antes só me tinha posto à prova.»",
+                context: "História de Nástienhka — O nascimento do sentimento pelo hóspede do sótão."
               },
               {
                 chunk: 12,
                 withId: "inquilino",
                 withName: "O Inquilino",
                 sentiment: "tension",
-                quote: "«Não podia continuar a viver com a vovó; se ele quisesse, estava disposta a acompanhá-lo a Moscou, pois já não podia viver sem ele!»",
-                context: "História de Nástienhka — Subida desesperada ao quarto do sótão com a trouxa de roupa."
+                quote: "«Não podia continuar a viver com a vovó; fiz um embrulho com os meus vestidos, subi ao quarto dele e disse que estava disposta a acompanhá-lo a Moscou, pois já não podia viver sem ele!»",
+                context: "História de Nástienhka — Subida desesperada ao sótão na véspera da partida dele."
               },
               {
                 chunk: 15,
@@ -1031,7 +1084,7 @@
                 withName: "O Sonhador",
                 sentiment: "tension",
                 quote: "«Pus-me a compará-los, aos dois. Por que é que ele não há de ser... você? Ele vale muito menos e no entanto eu gosto mais dele do que de você.»",
-                context: "3ª Noite — Confissão dolorosa sobre o dilema entre o Sonhador e o Inquilino."
+                context: "3ª Noite — Confissão sincera e dolorosa sobre o dilema entre a ternura e a paixão."
               },
               {
                 chunk: 19,
@@ -1039,7 +1092,7 @@
                 withName: "O Inquilino",
                 sentiment: "affection",
                 quote: "«É ele! Meu Deus, é ele!» — lança-se nos braços do recém-chegado, mas volta atrás para beijar o Sonhador em despedida.",
-                context: "4ª Noite — O reencontro súbito no cais do canal."
+                context: "4ª Noite — O reencontro súbito no cais que encerra a espera."
               }
             ]
           },
@@ -1048,7 +1101,11 @@
             name: "O Inquilino",
             short: "I",
             role: "Antigo hóspede do sótão • Noivo",
-            bio: "Jovem reservado, pobre e de porte distinto que alugou o quarto no andar de cima da casa da avó. Emprestou livros de Walter Scott e Púchkin, levou-as à ópera e partiu para Moscou prometendo casar se melhorasse de situação.",
+            bio: [
+              "Jovem de porte distinto, sério, reservado e sem recursos financeiros que alugou o quarto no andar superior da casa da avó de Nástienhka. Apesar da sua pobreza inicial, conquista a estima da família através da delicadeza: empresta romances de Walter Scott e poemas de Púchkin e convida avó e neta para um camarote na ópera.",
+              "Quando Nástienhka sobe ao seu quarto com uma trouxa de roupas disposta a fugir com ele para Moscou, age com honra e prudência: recusa aproveitar-se da sua fragilidade e jura desposá-la se conseguir uma colocação digna no prazo de um ano.",
+              "Após três dias de silêncio angustiante no seu regresso a Petersburgo, surge finalmente na Quarta Noite no cais do Fontanka para cumprir a promessa e casar com Nástienhka."
+            ],
             traits: [
               "Reservado e sério",
               "Honrado mas orgulhoso",
@@ -1060,19 +1117,27 @@
             factWeights: {10:4,11:5,12:5,13:2,14:2,15:2,16:2,17:2,18:2,19:5,20:2},
             dialogues: [
               {
+                chunk: 10,
+                withId: "nastienhka",
+                withName: "Nástienhka",
+                sentiment: "neutral",
+                quote: "«Mandou dizer por Fiokla que tinha muitos e bons livros, romances de Walter Scott e obras de Púchkin, e se a vovó queria que eu lhe lesse alguns para distraí-la.»",
+                context: "História de Nástienhka — Primeira aproximação discreta através da literatura."
+              },
+              {
                 chunk: 11,
                 withId: "avo",
                 withName: "A Avó Cega",
                 sentiment: "affection",
                 quote: "«Comprei um camarote para a ópera, para esta noite: cantam O Barbeiro de Sevilha; mas os amigos já não podem ir. Não gostava de ouvi-lo?»",
-                context: "História de Nástienhka — Convite diplomático que inclui a avó."
+                context: "História de Nástienhka — Convite diplomático que inclui a avó para conquistar a confiança."
               },
               {
                 chunk: 12,
                 withId: "nastienhka",
                 withName: "Nástienhka",
                 sentiment: "tension",
-                quote: "«Ouve, minha querida Nástienhka: juro-te que se algum dia me encontrar em situação que possa casar-me, serás tu a minha eleita. Mas agora estou na maior pobreza.»",
+                quote: "«Ouve, minha querida Nástienhka: juro-te que se algum dia me encontrar em situação que possa casar-me, serás tu a minha eleita. Mas agora estou na maior pobreza e não tenho o direito de prometer-te nada.»",
                 context: "Véspera da partida para Moscou — Promessa condicional de um ano."
               },
               {
@@ -1081,7 +1146,7 @@
                 withName: "Nástienhka",
                 sentiment: "affection",
                 quote: "«Nástienhka!» — chama suavemente da sombra do cais, encerrando a angústia dos três dias de silêncio.",
-                context: "4ª Noite — Regresso definitivo para cumprir a palavra."
+                context: "4ª Noite — Regresso definitivo para cumprir a palavra e casar."
               }
             ]
           },
@@ -1090,7 +1155,11 @@
             name: "A Avó Cega",
             short: "A",
             role: "Tutora de Nástienhka • Proprietária",
-            bio: "Senhora idosa, cega e nostálgica dos tempos em que era rica e cantava ópera. Vive da pensão e do aluguer do sótão. Para proteger a neta órfã de sedutores, prende-a com um alfinete à própria saia.",
+            bio: [
+              "Senhora idosa e cega que vive de uma modesta pensão e do aluguer do quarto superior da sua pequena casa de madeira de três janelas. Nostálgica de uma juventude abastada em que chegara a cantar o papel de Rosina na ópera, repete constantemente que no seu tempo o sol aquecia mais e tudo era melhor.",
+              "Para proteger a neta órfã dos perigos do mundo e dos 'jovens libertinos' descritos nos romances antigos, adota o método radical de prender a aba da saia de Nástienhka à sua própria saia com um alfinete.",
+              "Apesar do rigor, revela ternura ao aceitar ir à ópera para proporcionar alegria à neta e acaba por abençoar a união com o Inquilino."
+            ],
             traits: [
               "Protetora e severa",
               "Cega e vigilante",
@@ -1102,12 +1171,20 @@
             factWeights: {6:2,9:4,10:4,11:4,12:2,13:1,17:1},
             dialogues: [
               {
+                chunk: 9,
+                withId: "inquilino",
+                withName: "O Inquilino",
+                sentiment: "neutral",
+                quote: "«Ah, minha filha! Isto é uma prova a que Deus nos vai sujeitar. Um inquilino pobre e entretanto com um aspecto distinto! Dantes era tudo muito diferente.»",
+                context: "História de Nástienhka — Reação desconfiada ao alugar o quarto do sótão."
+              },
+              {
                 chunk: 10,
                 withId: "nastienhka",
                 withName: "Nástienhka",
                 sentiment: "tension",
                 quote: "«Vê bem por todos os lados, até na capa; às vezes escondem aí as cartas de amor! Toda a cautela é pouca com livros desses.»",
-                context: "História de Nástienhka — Inspecionando os romances de Walter Scott."
+                context: "História de Nástienhka — Inspecionando os romances emprestados pelo Inquilino."
               },
               {
                 chunk: 11,
@@ -1115,7 +1192,7 @@
                 withName: "O Inquilino",
                 sentiment: "affection",
                 quote: "«O Barbeiro de Sevilha! Como é que não havia de conhecê-lo? Se cantei a parte de Rosina, sobre os palcos, quando era nova!»",
-                context: "História de Nástienhka — Entusiasmo ao aceitar ir ao teatro."
+                context: "História de Nástienhka — Entusiasmo ao aceitar o convite para o teatro."
               }
             ]
           },
@@ -1124,7 +1201,10 @@
             name: "Matriona",
             short: "M",
             role: "Criada velha do Sonhador",
-            bio: "Velha empregada taciturna e mal-humorada que trata das tarefas domésticas no quarto de paredes verdes denegridas pelo fumo. Entrega ao protagonista a carta final de Nástienhka na manhã seguinte.",
+            bio: [
+              "Velha empregada doméstica taciturna, mal-humorada e pragmática que cuida do apartamento do Sonhador. Representa a realidade cotidiana, prosaica e imutável em contraste com os voos da fantasia do protagonista.",
+              "Ignora solenemente as censuras paternais do patrão sobre as teias de aranha no teto e traz-lhe o cachimbo e o café em silêncio. Na manhã seguinte à Quarta Noite, é ela quem entrega ao Sonhador a carta de despedida de Nástienhka."
+            ],
             traits: [
               "Taciturna e prática",
               "Desleixada com teias de aranha",
@@ -1140,7 +1220,7 @@
                 withName: "O Sonhador",
                 sentiment: "neutral",
                 quote: "«Olhou para mim muito espantada e saiu sem dizer uma palavra; de maneira que as teias de aranha continuam incólumes, dependuradas do teto.»",
-                context: "1ª Noite — Reação silenciosa às censuras do patrão."
+                context: "1ª Noite — Reação silenciosa às censuras do patrão inquieto."
               },
               {
                 chunk: 20,
@@ -1148,7 +1228,7 @@
                 withName: "O Sonhador",
                 sentiment: "tension",
                 quote: "«Aqui está uma carta para o senhor, trouxe-a agora mesmo um rapazinho.»",
-                context: "Manhã — Entrega da carta em que Nástienhka pede perdão e convida-o para o casamento."
+                context: "Manhã seguinte — Entrega da carta em que Nástienhka pede perdão e convida-o para o casamento."
               }
             ]
           },
@@ -1157,7 +1237,10 @@
             name: "Fiokla",
             short: "F",
             role: "Criada surda da Avó",
-            bio: "Criada fiel e completamente surda da casa da avó. Serve de intermediária inadvertida nas pequenas fugas de Nástienhka e na entrega dos livros do Inquilino.",
+            bio: [
+              "Criada fiel e completamente surda da casa da avó de Nástienhka. Protagoniza um episódio cómico quando Nástienhka tenta colocá-la presa pelo alfinete no seu lugar enquanto foge para visitar uma amiga, mas a avó acorda e Fiokla não ouve as suas perguntas.",
+              "Mais tarde, serve de mensageira inocente ao trazer os livros emprestados pelo jovem inquilino."
+            ],
             traits: [
               "Surda e leal",
               "Intermediária dos livros",
@@ -1172,7 +1255,7 @@
                 withName: "Nástienhka",
                 sentiment: "neutral",
                 quote: "«Fiokla, que a viu falar, não pôde perceber o que ela dizia por causa da surdez; tirou o alfinete e, correndo, veio buscar-me.»",
-                context: "História de Nástienhka — O plano frustrado de substituição junto à avó."
+                context: "História de Nástienhka — O plano frustrado de substituição junto à poltrona da avó."
               }
             ]
           },
@@ -1181,7 +1264,10 @@
             name: "Velho da Bengala",
             short: "V",
             role: "Transeunte habitual do Fontanka",
-            bio: "Senhor idoso com bengala de castão de ouro que o Sonhador cruza todos os dias à mesma hora, criando uma amizade silenciosa e imaginária.",
+            bio: [
+              "Senhor idoso de fisionomia séria e pensativa, que caminha diariamente à mesma hora junto ao canal Fontanka usando uma grande bengala de nós com castão de ouro.",
+              "Simboliza as 'amizades mudas' do Sonhador: dois desconhecidos que se observam com mútua simpatia todos os dias sem jamais trocarem uma palavra."
+            ],
             traits: [
               "Sério e pensativo",
               "Bengala com castão de ouro",
@@ -1195,8 +1281,8 @@
                 withId: "sonhador",
                 withName: "O Sonhador",
                 sentiment: "affection",
-                quote: "«Ficamos quase a ponto de levar a mão ao chapéu, mas felizmente refletimos a tempo e passamos com visíveis sinais de mútua satisfação.»",
-                context: "1ª Noite — A 'quase amizade' cotidiana em Petersburgo."
+                quote: "«Ficamos quase a ponto de levar a mão ao chapéu, mas felizmente refletimos a tempo e passamos um em frente do outro com visíveis sinais de mútua satisfação.»",
+                context: "1ª Noite — Relato da 'quase amizade' cotidiana em São Petersburgo."
               }
             ]
           },
@@ -1205,7 +1291,10 @@
             name: "Cavalheiro Ébrio",
             short: "C",
             role: "Importuno noturno no cais",
-            bio: "Homem cambaleante que persegue Nástienhka na Primeira Noite, provocando o grito que dá coragem ao Sonhador para intervir com a sua bengala.",
+            bio: [
+              "Homem de idade madura e andar cambaleante que persegue Nástienhka na Primeira Noite ao longo do passeio do canal.",
+              "O susto e o grito da jovem dão ao tímido Sonhador o pretexto heróico de que precisava para atravessar a rua com a sua bengala e iniciar a conversa que mudará a sua vida."
+            ],
             traits: [
               "Cambaleante e atrevido",
               "Catalisador do encontro"
@@ -1219,7 +1308,7 @@
                 withName: "Nástienhka",
                 sentiment: "tension",
                 quote: "«O sujeito compreendeu logo as minhas intenções, retrocedeu e começou a protestar energicamente à distância.»",
-                context: "1ª Noite — O incidente que une os dois protagonistas."
+                context: "1ª Noite — O incidente noturno que une os dois protagonistas."
               }
             ]
           },
@@ -1228,7 +1317,10 @@
             name: "Casinha Cor-de-Rosa",
             short: "P",
             role: "Edifício personificado de Petersburgo",
-            bio: "Pequena casa de fachada cor-de-rosa que o Sonhador trata como uma amiga querida e cuja pintura amarela lhe causa verdadeiro desgosto.",
+            bio: [
+              "Pequena casa de fachada cor-de-rosa claro que o Sonhador trata como uma amiga querida e orgulhosa da sua beleza entre as vizinhas vulgares.",
+              "Quando os operários a pintam de amarelo-canário durante o verão, o Sonhador sofre um verdadeiro desgosto, ilustrando como projeta sentimentos humanos na arquitetura de São Petersburgo."
+            ],
             traits: [
               "Personificada pelo Sonhador",
               "Pintada de amarelo-canário",
@@ -1242,8 +1334,8 @@
                 withId: "sonhador",
                 withName: "O Sonhador",
                 sentiment: "affection",
-                quote: "«Ouço um clamor lastimoso: 'Olha o que me fizeram! Pintaram-me de amarelo! Que bárbaros! Nem as colunas respeitaram!'»",
-                context: "1ª Noite — Diálogo imaginário do protagonista com a arquitetura urbana."
+                quote: "«Ouço um clamor lastimoso: 'Olha o que me fizeram! Pintaram-me de amarelo! Que bárbaros! Nem as colunas nem as cornijas respeitaram!'»",
+                context: "1ª Noite — Diálogo imaginário do protagonista com os edifícios da cidade."
               }
             ]
           },
@@ -1252,7 +1344,10 @@
             name: "Antigo Inquilino",
             short: "X",
             role: "Predecessor no sótão",
-            bio: "Velhinho surdo, cego e paralítico que ocupava o quarto antes da chegada do jovem inquilino.",
+            bio: [
+              "Velhinho surdo, cego, encarquilhado e paralítico que ocupava o quarto do andar de cima antes da sua morte.",
+              "O seu falecimento deixa o sótão vago e obriga a avó a procurar um novo hóspede para complementar a pensão, trazendo assim o jovem Inquilino para a vida de Nástienhka."
+            ],
             traits: ["Idoso e silencioso", "Predecessor no sótão"],
             introChunk: 9,
             factWeights: {9:2},
@@ -1272,7 +1367,9 @@
             name: "Máchenhka",
             short: "M",
             role: "Amiga de infância de Nástienhka",
-            bio: "Única amiga da vizinhança de Nástienhka, que partiu para Pskov deixando-a completamente isolada.",
+            bio: [
+              "Única amiga da vizinhança de Nástienhka na adolescência. A sua partida para Pskov deixou Nástienhka sem qualquer companhia da sua idade, acentuando o isolamento que a levou a apaixonar-se pelo Inquilino."
+            ],
             traits: ["Amiga da vizinhança", "Partiu para Pskov"],
             introChunk: 9,
             factWeights: {9:1,11:2},
@@ -1353,7 +1450,6 @@
         if (!saved) return;
         const parsed = JSON.parse(saved);
         Object.keys(parsed).forEach(key => {
-          // Blobs temporários expiram ao recarregar a página, mas os dados analisados e texto ficam guardados
           parsed[key].pdfUrl = null;
           BOOKS_DB[key] = parsed[key];
         });
@@ -1368,7 +1464,6 @@
         Object.keys(BOOKS_DB).forEach(key => {
           if (!BOOKS_DB[key].isBuiltIn) {
             const copy = { ...BOOKS_DB[key], pdfUrl: null };
-            // Limita o tamanho do texto bruto guardado para não exceder a quota do navegador
             if (copy.rawText && copy.rawText.length > 60000) {
               copy.rawText = copy.rawText.slice(0, 60000);
             }
@@ -1388,14 +1483,16 @@
     let startChunk = 1;
     let endChunk = 20;
     let selectedActorId = "sonhador";
+    let isolateSelectedActor = true; // Quando true, mostra apenas o ator selecionado e suas ligações
     let dialoguePartnerFilter = "ALL";
     let hoveredNodeId = null;
     let uploadedPdfBlobUrl = null;
 
-    // Câmara e Física do Grafo
+    // Câmara e Física do Grafo (Mais expansível)
     let nodes = [];
     let edges = [];
-    let camera = { x: 0, y: 0, scale: 1 };
+    let camera = { x: 0, y: 0, scale: 0.9 };
+    let graphSpreadMultiplier = 1.35;
     let isDraggingNode = null;
     let isPanning = false;
     let panStart = { x: 0, y: 0 };
@@ -1411,6 +1508,7 @@
     // =========================================================================
     const bookSelector = document.getElementById("bookSelector");
     const deleteBookBtn = document.getElementById("deleteBookBtn");
+    const showAllNetBtn = document.getElementById("showAllNetBtn");
     const networkCanvas = document.getElementById("networkCanvas");
     const ctx = networkCanvas.getContext("2d");
     const actorsListEl = document.getElementById("actorsList");
@@ -1468,8 +1566,10 @@
       endChunk = book.totalChunks;
       const charKeys = Object.keys(book.characters);
       selectedActorId = charKeys[0] || null;
+      isolateSelectedActor = false; // Ao abrir o livro, mostra a rede completa inicial; ao clicar num ator, isola-o
       dialoguePartnerFilter = "ALL";
-      camera = { x: 0, y: 0, scale: 1 };
+      graphSpreadMultiplier = 1.35;
+      camera = { x: 0, y: 0, scale: 0.9 };
 
       // Construir atalhos de capítulos
       const shortcutsEl = document.getElementById("chapterShortcuts");
@@ -1486,17 +1586,17 @@
         shortcutsEl.appendChild(btn);
       });
 
-      // Inicializar posições circulares dos nós
+      // Inicializar posições circulares mais amplas dos nós
       nodes = charKeys.map((cid, idx) => {
         const angle = (idx / charKeys.length) * Math.PI * 2;
-        const radius = idx < 3 ? 65 : 145;
+        const radius = idx < 3 ? 110 : 230;
         return {
           id: cid,
           x: Math.cos(angle) * radius,
           y: Math.sin(angle) * radius,
           vx: 0,
           vy: 0,
-          radius: 8,
+          radius: 5,
           active: true,
           factsCount: 0
         };
@@ -1519,6 +1619,9 @@
 
       updateSliderVisuals();
 
+      // Mostrar ou ocultar botão de "Ver Toda a Rede" conforme o modo de isolamento
+      showAllNetBtn.style.display = (isolateSelectedActor && selectedActorId) ? "inline-block" : "none";
+
       const shortcutBtns = document.querySelectorAll("#chapterShortcuts .chip-btn");
       (book.shortcuts || []).forEach((sc, i) => {
         if (shortcutBtns[i]) {
@@ -1536,7 +1639,8 @@
         node.factsCount = sum;
         node.active = sum > 0;
         if (node.active) activeCount++;
-        node.radius = node.active ? Math.min(18, 6 + Math.sqrt(sum) * 1.4) : 4;
+        // Nodos mais pequenos e elegantes (entre 3.5px e 10px)
+        node.radius = node.active ? Math.min(10, 3.5 + Math.sqrt(sum) * 0.85) : 2.5;
       });
 
       const edgeMap = {};
@@ -1576,30 +1680,32 @@
       actorsListEl.innerHTML = "";
       sortedNodes.forEach(n => {
         const char = book.characters[n.id];
+        const isSel = n.id === selectedActorId && isolateSelectedActor;
         const row = document.createElement("div");
         row.className = "actor-row" + (n.id === selectedActorId ? " selected" : "");
         row.innerHTML = `
           <div class="actor-row-left">
-            <span class="actor-dot" style="background:${n.id === selectedActorId ? '#1d4ed8' : '#3b82f6'}"></span>
+            <span class="actor-dot" style="background:${isSel ? '#1d4ed8' : '#3b82f6'}"></span>
             <span class="actor-row-name">${char.name}</span>
           </div>
           <span class="actor-row-facts">${n.factsCount} factos</span>
         `;
-        row.onclick = () => selectActor(n.id);
+        row.onclick = () => selectActor(n.id, true);
         actorsListEl.appendChild(row);
       });
 
       renderActorInspector();
     }
 
-    function selectActor(actorId) {
+    function selectActor(actorId, enableIsolation = true) {
       selectedActorId = actorId;
+      isolateSelectedActor = enableIsolation;
       dialoguePartnerFilter = "ALL";
       updateAllViews();
     }
 
     // =========================================================================
-    // PAINEL CENTRAL: CARACTERÍSTICAS & PRINCIPAIS CONVERSAS
+    // PAINEL CENTRAL: PERFIL NARRATIVO, CARACTERÍSTICAS & PRINCIPAIS CONVERSAS
     // =========================================================================
     function renderActorInspector() {
       const book = BOOKS_DB[currentBookKey];
@@ -1622,10 +1728,15 @@
         return true;
       });
 
+      // Suportar biografia em array de parágrafos ou string única
+      const bioParagraphs = Array.isArray(char.bio)
+        ? char.bio.map(p => `<p>${p}</p>`).join("")
+        : `<p>${char.bio}</p>`;
+
       let html = `
         <div>
-          <div class="section-label">Perfil Narrativo</div>
-          <div class="bio-box">${char.bio}</div>
+          <div class="section-label">Perfil Narrativo & Biografia</div>
+          <div class="bio-box">${bioParagraphs}</div>
         </div>
 
         <div>
@@ -1637,13 +1748,13 @@
 
         <div>
           <div class="section-label">
-            <span>Principais Conversas & Falas (${filteredDialogues.length})</span>
+            <span>Intervenções & Passagens Principais (${filteredDialogues.length})</span>
           </div>
           ${partners.length > 1 ? `
             <div class="filter-pills">
               <button class="filter-pill ${dialoguePartnerFilter === 'ALL' ? 'active' : ''}" data-partner="ALL">Todas</button>
               ${partners.map(p => `
-                <button class="filter-pill ${dialoguePartnerFilter === p ? 'active' : ''}" data-partner="${p}">Com ${p}</button>
+                <button class="filter-pill ${dialoguePartnerFilter === p ? 'active' : ''}" data-partner="${p}">${p}</button>
               `).join("")}
             </div>
           ` : ""}
@@ -1653,19 +1764,19 @@
               return `
                 <div class="dialogue-card ${d.sentiment}" style="opacity:${inWindow ? 1 : 0.72}">
                   <div class="dialogue-meta">
-                    <span>Diálogo com ${d.withName}</span>
+                    <span>Com ${d.withName}</span>
                     <span class="dialogue-chunk-badge">Trecho ${d.chunk}/${book.totalChunks}</span>
                   </div>
                   <div class="dialogue-quote">${d.quote}</div>
                   <div class="dialogue-context">${d.context}</div>
                 </div>
               `;
-            }).join("") : `<div class="bio-box" style="color:#64748b">Sem falas registadas para este filtro.</div>`}
+            }).join("") : `<div class="bio-box" style="color:#64748b">Sem passagens registadas para este filtro.</div>`}
           </div>
         </div>
 
         <div>
-          <div class="section-label">Relações no Intervalo Ativo (${connectedEdges.length})</div>
+          <div class="section-label">Ligações Diretas Visíveis na Rede (${connectedEdges.length})</div>
           <div class="connections-grid">
             ${connectedEdges.length ? connectedEdges.map(e => {
               const otherId = e.source === selectedActorId ? e.target : e.source;
@@ -1694,14 +1805,35 @@
 
       inspectorBody.querySelectorAll(".conn-chip").forEach(chip => {
         chip.onclick = () => {
-          selectActor(chip.getAttribute("data-target-actor"));
+          selectActor(chip.getAttribute("data-target-actor"), true);
         };
       });
     }
 
     // =========================================================================
-    // SIMULAÇÃO FÍSICA & RENDERIZAÇÃO DO GRAFO (CANVAS)
+    // SIMULAÇÃO FÍSICA & RENDERIZAÇÃO DO GRAFO (CANVAS EXPANSÍVEL + ISOLAMENTO)
     // =========================================================================
+    function getVisibleSubgraph() {
+      const activeNodes = nodes.filter(n => n.active);
+      if (!isolateSelectedActor || !selectedActorId) {
+        return { visibleNodes: activeNodes, visibleEdges: edges };
+      }
+
+      // Mostrar APENAS o ator selecionado e os atores diretamente ligados a ele
+      const connectedIds = new Set([selectedActorId]);
+      const visibleEdges = edges.filter(e => {
+        if (e.source === selectedActorId || e.target === selectedActorId) {
+          connectedIds.add(e.source);
+          connectedIds.add(e.target);
+          return true;
+        }
+        return false;
+      });
+
+      const visibleNodes = activeNodes.filter(n => connectedIds.has(n.id));
+      return { visibleNodes, visibleEdges };
+    }
+
     function simulationLoop() {
       stepPhysics();
       drawNetwork();
@@ -1709,21 +1841,21 @@
     }
 
     function stepPhysics() {
-      const activeNodes = nodes.filter(n => n.active);
-      const kRepel = 3800;
-      const kSpring = 0.025;
-      const kCenter = 0.012;
-      const damping = 0.84;
+      const { visibleNodes, visibleEdges } = getVisibleSubgraph();
+      const kRepel = 8500 * graphSpreadMultiplier;
+      const kSpring = 0.022;
+      const kCenter = 0.006;
+      const damping = 0.85;
 
-      for (let i = 0; i < activeNodes.length; i++) {
-        const a = activeNodes[i];
+      for (let i = 0; i < visibleNodes.length; i++) {
+        const a = visibleNodes[i];
         if (a === isDraggingNode) continue;
 
         a.vx -= a.x * kCenter;
         a.vy -= a.y * kCenter;
 
-        for (let j = i + 1; j < activeNodes.length; j++) {
-          const b = activeNodes[j];
+        for (let j = i + 1; j < visibleNodes.length; j++) {
+          const b = visibleNodes[j];
           let dx = a.x - b.x;
           let dy = a.y - b.y;
           let distSq = dx * dx + dy * dy + 1;
@@ -1737,15 +1869,15 @@
         }
       }
 
-      edges.forEach(e => {
-        const a = nodes.find(n => n.id === e.source);
-        const b = nodes.find(n => n.id === e.target);
-        if (!a || !b || !a.active || !b.active) return;
+      visibleEdges.forEach(e => {
+        const a = visibleNodes.find(n => n.id === e.source);
+        const b = visibleNodes.find(n => n.id === e.target);
+        if (!a || !b) return;
 
         let dx = b.x - a.x;
         let dy = b.y - a.y;
         let dist = Math.sqrt(dx * dx + dy * dy) || 1;
-        let targetDist = Math.max(70, 145 - e.weight * 3);
+        let targetDist = Math.max(120, (220 - e.weight * 4) * graphSpreadMultiplier);
         let force = (dist - targetDist) * kSpring;
         let fx = (dx / dist) * force;
         let fy = (dy / dist) * force;
@@ -1754,7 +1886,7 @@
         if (b !== isDraggingNode) { b.vx -= fx; b.vy -= fy; }
       });
 
-      activeNodes.forEach(n => {
+      visibleNodes.forEach(n => {
         if (n === isDraggingNode) return;
         n.vx *= damping;
         n.vy *= damping;
@@ -1776,42 +1908,34 @@
       ctx.translate(w / 2 + camera.x, h / 2 + camera.y);
       ctx.scale(camera.scale, camera.scale);
 
-      const focusId = hoveredNodeId || selectedActorId;
-      const connectedSet = new Set([focusId]);
-      edges.forEach(e => {
-        if (e.source === focusId) connectedSet.add(e.target);
-        if (e.target === focusId) connectedSet.add(e.source);
-      });
+      const { visibleNodes, visibleEdges } = getVisibleSubgraph();
 
-      edges.forEach(e => {
-        const a = nodes.find(n => n.id === e.source);
-        const b = nodes.find(n => n.id === e.target);
-        if (!a || !b || !a.active || !b.active) return;
+      // Desenhar apenas as arestas visíveis
+      visibleEdges.forEach(e => {
+        const a = visibleNodes.find(n => n.id === e.source);
+        const b = visibleNodes.find(n => n.id === e.target);
+        if (!a || !b) return;
 
-        const isHighlighted = !focusId || e.source === focusId || e.target === focusId;
         ctx.beginPath();
         ctx.moveTo(a.x, a.y);
         ctx.lineTo(b.x, b.y);
         ctx.strokeStyle = SENTIMENT_COLORS[e.sentiment];
-        ctx.globalAlpha = isHighlighted ? 0.85 : 0.16;
-        ctx.lineWidth = Math.min(6, 1.5 + e.weight * 0.35);
+        ctx.globalAlpha = 0.85;
+        ctx.lineWidth = Math.min(4.5, 1.3 + e.weight * 0.3);
         ctx.stroke();
       });
 
       ctx.globalAlpha = 1;
 
-      nodes.forEach(n => {
-        if (!n.active) return;
+      // Desenhar apenas os nós visíveis (pequenos e nítidos)
+      visibleNodes.forEach(n => {
         const char = book.characters[n.id];
         const isSelected = n.id === selectedActorId;
         const isHovered = n.id === hoveredNodeId;
-        const isDimmed = focusId && !connectedSet.has(n.id);
-
-        ctx.globalAlpha = isDimmed ? 0.3 : 1;
 
         if (isSelected || isHovered) {
           ctx.beginPath();
-          ctx.arc(n.x, n.y, n.radius + 5, 0, Math.PI * 2);
+          ctx.arc(n.x, n.y, n.radius + 4, 0, Math.PI * 2);
           ctx.fillStyle = isSelected ? "rgba(37, 99, 235, 0.22)" : "rgba(59, 130, 246, 0.15)";
           ctx.fill();
         }
@@ -1820,11 +1944,11 @@
         ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2);
         ctx.fillStyle = isSelected ? "#1d4ed8" : "#3b82f6";
         ctx.fill();
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 1.5;
         ctx.strokeStyle = "#ffffff";
         ctx.stroke();
 
-        ctx.font = (isSelected ? "700 " : "500 ") + "12.5px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+        ctx.font = (isSelected ? "700 " : "500 ") + "12px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
         ctx.fillStyle = isSelected ? "#0f172a" : "#1e293b";
         ctx.textBaseline = "middle";
         ctx.fillText(char.name, n.x + n.radius + 6, n.y);
@@ -1841,12 +1965,13 @@
     }
 
     function findNodeAt(worldPos) {
-      for (let i = nodes.length - 1; i >= 0; i--) {
-        const n = nodes[i];
-        if (!n.active) continue;
+      const { visibleNodes } = getVisibleSubgraph();
+      for (let i = visibleNodes.length - 1; i >= 0; i--) {
+        const n = visibleNodes[i];
         const dx = worldPos.x - n.x;
         const dy = worldPos.y - n.y;
-        if (dx * dx + dy * dy <= (n.radius + 8) * (n.radius + 8)) {
+        // Área de clique generosa mesmo com o círculo visual pequeno
+        if (dx * dx + dy * dy <= (n.radius + 10) * (n.radius + 10)) {
           return n;
         }
       }
@@ -1859,7 +1984,7 @@
         const hit = findNodeAt(wPos);
         if (hit) {
           isDraggingNode = hit;
-          selectActor(hit.id);
+          selectActor(hit.id, true);
         } else {
           isPanning = true;
           panStart = { x: e.clientX - camera.x, y: e.clientY - camera.y };
@@ -1891,8 +2016,8 @@
 
       networkCanvas.addEventListener("wheel", e => {
         e.preventDefault();
-        const factor = e.deltaY < 0 ? 1.1 : 0.9;
-        camera.scale = Math.min(2.6, Math.max(0.45, camera.scale * factor));
+        const factor = e.deltaY < 0 ? 1.12 : 0.88;
+        camera.scale = Math.min(4.0, Math.max(0.2, camera.scale * factor));
       }, { passive: false });
     }
 
@@ -1989,7 +2114,7 @@
     }
 
     // =========================================================================
-    // EXTRAÇÃO DE PDF & EXPORTAÇÃO DE PDF + ANALISADOR DE TEXTO
+    // EXTRAÇÃO DE PDF & EXPORTAÇÃO DE PDF + ANALISADOR NARRATIVO DETALHADO
     // =========================================================================
     async function extractTextFromPDF(arrayBuffer, statusEl) {
       const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
@@ -2040,7 +2165,7 @@
       y += 10;
 
       Object.values(book.characters).forEach(ch => {
-        if (y > 265) { doc.addPage(); y = 18; }
+        if (y > 260) { doc.addPage(); y = 18; }
         doc.setFont("helvetica", "bold");
         doc.setFontSize(12);
         doc.text(`${ch.name} (${ch.role})`, 15, y);
@@ -2048,7 +2173,8 @@
 
         doc.setFont("helvetica", "normal");
         doc.setFontSize(9.5);
-        const bioLines = doc.splitTextToSize(ch.bio, 180);
+        const fullBio = Array.isArray(ch.bio) ? ch.bio.join(" ") : ch.bio;
+        const bioLines = doc.splitTextToSize(fullBio, 180);
         doc.text(bioLines, 15, y);
         y += bioLines.length * 4.5 + 2;
 
@@ -2105,18 +2231,34 @@
         }
       };
 
+      // Botão para expandir fisicamente a rede
+      document.getElementById("expandNetBtn").onclick = () => {
+        graphSpreadMultiplier = Math.min(3.5, graphSpreadMultiplier + 0.45);
+        nodes.forEach(n => {
+          n.x *= 1.25;
+          n.y *= 1.25;
+        });
+      };
+
       document.getElementById("zoomInBtn").onclick = () => {
-        camera.scale = Math.min(2.6, camera.scale * 1.2);
+        camera.scale = Math.min(4.0, camera.scale * 1.22);
       };
       document.getElementById("zoomOutBtn").onclick = () => {
-        camera.scale = Math.max(0.45, camera.scale * 0.82);
+        camera.scale = Math.max(0.2, camera.scale * 0.8);
       };
       document.getElementById("resetViewBtn").onclick = () => {
-        camera = { x: 0, y: 0, scale: 1 };
+        graphSpreadMultiplier = 1.35;
+        camera = { x: 0, y: 0, scale: 0.9 };
+      };
+
+      // Sair do modo isolado e mostrar toda a rede
+      showAllNetBtn.onclick = () => {
+        isolateSelectedActor = false;
+        updateAllViews();
       };
       document.getElementById("clearSelectionBtn").onclick = () => {
-        const firstKey = Object.keys(BOOKS_DB[currentBookKey].characters)[0];
-        if (firstKey) selectActor(firstKey);
+        isolateSelectedActor = false;
+        updateAllViews();
       };
 
       document.getElementById("prevWindowBtn").onclick = () => {
@@ -2141,7 +2283,6 @@
       const fileInput = document.getElementById("bookFileInput");
 
       document.getElementById("openUploadBtn").onclick = () => {
-        // Limpar formulário para importar um novo livro sem apagar os anteriores
         uploadedPdfBlobUrl = null;
         titleInput.value = "";
         textInput.value = "";
@@ -2194,7 +2335,6 @@
         const parsedBook = parseCustomBookText(title, rawText, uploadedPdfBlobUrl);
         const newKey = "custom_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
         
-        // Adiciona o novo livro à lista sem substituir os anteriores
         BOOKS_DB[newKey] = parsedBook;
         currentBookKey = newKey;
         persistImportedBooks();
@@ -2204,6 +2344,9 @@
       };
     }
 
+    // =========================================================================
+    // EXTRATOR NARRATIVO AVANÇADO PARA LIVROS IMPORTADOS (PDF / TXT)
+    // =========================================================================
     function parseCustomBookText(title, text, pdfUrl = null) {
       const totalChunks = 20;
       const chunkSize = Math.ceil(text.length / totalChunks);
@@ -2221,7 +2364,8 @@
         "Todo","Toda","Todos","Todas","Outro","Outra","Outros","Outras","Mesmo","Mesma","Mesmos","Mesmas",
         "Bem","Mal","Já","Ainda","Também","Só","Apenas","Até","Depois","Antes","Agora","Hoje","Ontem","Amanhã",
         "Aqui","Ali","Lá","Cá","Capítulo","Parte","Livro","Nota","Preliminar","Primeira","Segunda","Terceira",
-        "Quarta","Noite","Noites","Brancas","Editora","Petersburgo","São","Moscou","Deus","Senhor","Senhora"
+        "Quarta","Noite","Noites","Brancas","Editora","Petersburgo","São","Moscou","Deus","Senhor","Senhora",
+        "The","And","But","For","With","From","That","This","They","She","Him","Her","Was","Were","Had","Have"
       ]);
 
       const freq = {};
@@ -2233,18 +2377,25 @@
       const topNames = Object.entries(freq)
         .filter(([, count]) => count >= 2)
         .sort((a, b) => b[1] - a[1])
-        .slice(0, 12)
+        .slice(0, 14)
         .map(entry => entry[0]);
 
       const characters = {};
       const interactions = [];
 
+      // Dividir todo o texto em frases para extração rica de narrativa e diálogos
+      const allSentences = text.replace(/\s+/g, " ").split(/(?<=[.!?])\s+/);
+
       topNames.forEach((name, idx) => {
         const id = "char_" + idx;
         const factWeights = {};
         let introChunk = 1;
+        let lastChunk = 1;
+        let peakChunk = 1;
+        let peakCount = 0;
         let foundIntro = false;
         const dialogues = [];
+        const coMentionCounts = {};
 
         chunks.forEach((chunkText, cIdx) => {
           const cNum = cIdx + 1;
@@ -2252,38 +2403,87 @@
           const count = (chunkText.match(regex) || []).length;
           if (count > 0) {
             if (!foundIntro) { introChunk = cNum; foundIntro = true; }
+            lastChunk = cNum;
+            if (count > peakCount) { peakCount = count; peakChunk = cNum; }
             factWeights[cNum] = Math.min(6, count);
-
-            const sentences = chunkText.split(/(?<=[.!?])\s+/);
-            for (const s of sentences) {
-              if (
-                s.includes(name) &&
-                (s.includes("—") || s.includes("-") || s.includes("«") || s.includes("\"") || s.length > 50) &&
-                dialogues.length < 6
-              ) {
-                const partner = topNames.find(other => other !== name && s.includes(other)) || "Narrativa";
-                dialogues.push({
-                  chunk: cNum,
-                  withName: partner,
-                  sentiment: s.includes("!") || s.includes("?") ? "tension" : "affection",
-                  quote: "«" + s.trim().slice(0, 220) + (s.length > 220 ? "..." : "") + "»",
-                  context: `Excerto extraído do trecho ${cNum}/${totalChunks}`
-                });
-              }
-            }
           }
         });
+
+        // Recolher até 10 intervenções e passagens narrativas distribuídas ao longo do livro
+        const step = Math.max(1, Math.floor(allSentences.length / 250));
+        for (let sIdx = 0; sIdx < allSentences.length; sIdx += step) {
+          const s = allSentences[sIdx];
+          if (!new RegExp("\\b" + name + "\\b").test(s)) continue;
+
+          // Identificar outros personagens mencionados na mesma cena/frase
+          const nearbyText = [
+            allSentences[sIdx - 1] || "",
+            s,
+            allSentences[sIdx + 1] || ""
+          ].join(" ");
+
+          const partnersInScene = topNames.filter(
+            other => other !== name && new RegExp("\\b" + other + "\\b").test(nearbyText)
+          );
+          partnersInScene.forEach(p => {
+            coMentionCounts[p] = (coMentionCounts[p] || 0) + 1;
+          });
+
+          if (dialogues.length < 10 && s.length > 35) {
+            const approxChunk = Math.min(
+              totalChunks,
+              Math.max(1, Math.ceil(((sIdx + 1) / allSentences.length) * totalChunks))
+            );
+            // Evitar repetições no mesmo trecho se já houver muitas
+            const alreadyInChunk = dialogues.filter(d => d.chunk === approxChunk).length;
+            if (alreadyInChunk < 2) {
+              const isDialogue = s.includes("—") || s.includes("«") || s.includes("\"") || s.trim().startsWith("-");
+              const partnerLabel = partnersInScene[0] || (isDialogue ? "Diálogo na cena" : "Passagem narrativa");
+              const excerpt = nearbyText.trim().slice(0, 310) + (nearbyText.length > 310 ? "..." : "");
+
+              dialogues.push({
+                chunk: approxChunk,
+                withName: partnerLabel,
+                sentiment: (s.includes("!") || s.includes("?") || /chor|medo|raiva|trist|dor|morte/i.test(s)) ? "tension" : (isDialogue ? "affection" : "neutral"),
+                quote: "«" + excerpt + "»",
+                context: isDialogue
+                  ? `Intervenção dialogada (Trecho ${approxChunk}/${totalChunks})`
+                  : `Contexto narrativo da história (Trecho ${approxChunk}/${totalChunks})`
+              });
+            }
+          }
+        }
+
+        const topAllies = Object.entries(coMentionCounts)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 3)
+          .map(e => e[0]);
+
+        const roleLabel = idx === 0
+          ? `Protagonista / Figura Central (${freq[name]} menções)`
+          : idx < 4
+            ? `Personagem Principal (${freq[name]} menções)`
+            : `Interveniente da Narrativa (${freq[name]} menções)`;
+
+        const bioParagraphs = [
+          `${name} é ${idx === 0 ? "a figura central" : idx < 4 ? "uma das personagens principais" : "um dos intervenientes"} da obra "${title}", totalizando ${freq[name]} referências diretas ao longo do texto.`,
+          `A sua entrada na narrativa ocorre no trecho ${introChunk} de ${totalChunks}, atingindo o ponto de maior intensidade dramática no trecho ${peakChunk} e mantendo presença até ao trecho ${lastChunk}.`,
+          topAllies.length
+            ? `Ao longo da história, o seu percurso cruza-se sobretudo com ${topAllies.join(", ")}, protagonizando momentos decisivos e diálogos que estruturam a trama.`
+            : `As suas intervenções ajudam a contextualizar o ambiente, os acontecimentos e o desenrolar da narrativa.`
+        ];
 
         characters[id] = {
           id,
           name,
           short: name[0],
-          role: `Personagem extraída (${freq[name]} menções)`,
-          bio: `Personagem identificada automaticamente na leitura de "${title}", surgindo pela primeira vez no trecho ${introChunk} de ${totalChunks}.`,
+          role: roleLabel,
+          bio: bioParagraphs,
           traits: [
-            `${freq[name]} ocorrências no texto`,
+            `${freq[name]} ocorrências`,
             `Entrada: Trecho ${introChunk}`,
-            idx < 3 ? "Núcleo Principal" : "Personagem Secundária"
+            `Auge: Trecho ${peakChunk}`,
+            idx < 3 ? "Núcleo Central" : "Núcleo Secundário"
           ],
           introChunk,
           factWeights,
@@ -2337,6 +2537,7 @@
   </script>
 </body>
 </html>
+
 
 
 
