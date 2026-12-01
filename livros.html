@@ -1,1 +1,2199 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BookNet — Análise de Redes de Personagens</title>
+  <style>
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-panel: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-main: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --primary: #2563eb;
+      --primary-light: #eff6ff;
+      --accent-purple: #7c3aed;
+      --edge-affection: #529c81;
+      --edge-tension: #b86575;
+      --edge-neutral: #8e9ba6;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-size: 13px;
+      user-select: none;
+    }
+
+    /* Layout Principal: 3 Colunas lado a lado + Rodapé Timeline em 100vh */
+    .app-shell {
+      display: grid;
+      grid-template-rows: 1fr 44px;
+      width: 100vw;
+      height: 100vh;
+      padding: 8px;
+      gap: 8px;
+    }
+
+    .columns-grid {
+      display: grid;
+      grid-template-columns: 44% 31% 25%;
+      gap: 8px;
+      height: 100%;
+      min-height: 0;
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 0;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    /* ---------------- COLUNA 1: GRAFO INTERATIVO ---------------- */
+    .graph-panel {
+      position: relative;
+      background: #ffffff;
+    }
+
+    .graph-topbar {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .graph-topbar > * {
+      pointer-events: auto;
+    }
+
+    .book-pill-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .book-select {
+      background: #1e293b;
+      color: #ffffff;
+      border: none;
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+      outline: none;
+    }
+
+    .btn-upload {
+      background: #ffffff;
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    .btn-upload:hover {
+      background: var(--bg-subtle);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .legend-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(4px);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 7px;
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .legend-line {
+      width: 12px;
+      height: 3px;
+      border-radius: 2px;
+    }
+
+    #networkCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+
+    #networkCanvas:active {
+      cursor: grabbing;
+    }
+
+    .graph-controls {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+    }
+
+    .chapter-shortcuts {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      pointer-events: auto;
+    }
+
+    .chip-btn {
+      background: rgba(248, 250, 252, 0.95);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .chip-btn:hover, .chip-btn.active {
+      background: #1e293b;
+      color: #ffffff;
+      border-color: #1e293b;
+    }
+
+    .zoom-tools {
+      display: flex;
+      gap: 4px;
+      pointer-events: auto;
+    }
+
+    .icon-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-main);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
+    }
+
+    /* ---------------- COLUNA 2: CARACTERÍSTICAS & CONVERSAS ---------------- */
+    .inspector-header {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .inspector-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .avatar-badge {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .inspector-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .inspector-role {
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .inspector-body {
+      padding: 10px 12px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+      user-select: text;
+    }
+
+    .inspector-body::-webkit-scrollbar,
+    .actors-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .inspector-body::-webkit-scrollbar-thumb,
+    .actors-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+
+    .section-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .bio-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #1e293b;
+    }
+
+    .traits-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .trait-tag {
+      background: var(--primary-light);
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .filter-pills {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+
+    .filter-pill {
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .filter-pill.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .dialogues-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .dialogue-card {
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--primary);
+      border-radius: 7px;
+      padding: 7px 9px;
+      background: #ffffff;
+      transition: transform 0.1s;
+    }
+
+    .dialogue-card.affection { border-left-color: var(--edge-affection); }
+    .dialogue-card.tension { border-left-color: var(--edge-tension); }
+    .dialogue-card.neutral { border-left-color: var(--edge-neutral); }
+
+    .dialogue-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+    }
+
+    .dialogue-chunk-badge {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .dialogue-quote {
+      font-size: 11.8px;
+      line-height: 1.42;
+      color: var(--text-main);
+      font-style: italic;
+    }
+
+    .dialogue-context {
+      font-size: 10.8px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .connections-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .conn-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text-main);
+    }
+
+    .conn-chip:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+
+    /* ---------------- COLUNA 3: HISTOGRAMAS & ATORES ATIVOS ---------------- */
+    .right-header {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .right-header h2 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .nav-btns {
+      display: flex;
+      gap: 4px;
+    }
+
+    .charts-container {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+      background: var(--bg-subtle);
+    }
+
+    .chart-block {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 8px;
+    }
+
+    .chart-caption {
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .chart-canvas {
+      width: 100%;
+      height: 46px;
+      display: block;
+    }
+
+    .chart-axis {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .actors-subheader {
+      padding: 7px 12px 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .actors-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 2px 8px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .actor-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.12s;
+    }
+
+    .actor-row:hover {
+      background: var(--bg-subtle);
+      border-color: var(--border);
+    }
+
+    .actor-row.selected {
+      background: var(--primary-light);
+      border-color: #93c5fd;
+    }
+
+    .actor-row-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .actor-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .actor-row-name {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .actor-row-facts {
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    /* ---------------- RODAPÉ: SLIDER TEMPORAL ---------------- */
+    .timeline-footer {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .timeline-status {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+      white-space: nowrap;
+      min-width: 215px;
+    }
+
+    .timeline-status span {
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .slider-track-wrapper {
+      position: relative;
+      flex: 1;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .slider-rail {
+      width: 100%;
+      height: 5px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      position: relative;
+    }
+
+    .slider-selection {
+      position: absolute;
+      top: 0;
+      height: 100%;
+      background: #3b82f6;
+      border-radius: 999px;
+      cursor: grab;
+    }
+
+    .slider-selection:active {
+      cursor: grabbing;
+    }
+
+    .slider-thumb {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid #3b82f6;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+      cursor: ew-resize;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 3;
+    }
+
+    .slider-thumb::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #3b82f6;
+    }
+
+    .slider-center-handle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      background: #ffffff;
+      border: 1.5px solid #3b82f6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .slider-center-handle::after {
+      content: "";
+      width: 7px;
+      height: 7px;
+      background: #3b82f6;
+      border-radius: 1px;
+    }
+
+    /* ---------------- MODAL DE IMPORTAÇÃO ---------------- */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border-radius: 12px;
+      width: 520px;
+      max-width: 92vw;
+      padding: 18px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .modal-card h3 {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .modal-input, .modal-textarea {
+      width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 12.5px;
+    }
+
+    .modal-textarea {
+      height: 160px;
+      resize: none;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 7px;
+      padding: 7px 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 7px 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- 3 COLUNAS LADO A LADO -->
+    <div class="columns-grid">
+      
+      <!-- COLUNA 1: GRAFO DE REDE -->
+      <section class="panel graph-panel">
+        <div class="graph-topbar">
+          <div class="book-pill-group">
+            <select id="bookSelector" class="book-select" title="Selecionar obra analisada"></select>
+            <button id="openUploadBtn" class="btn-upload">+ Novo Livro</button>
+          </div>
+          <div class="legend-bar" title="Sentimento predominante nas interações">
+            <span class="legend-item"><span class="legend-line" style="background:#529c81"></span>Afeto</span>
+            <span class="legend-item"><span class="legend-line" style="background:#b86575"></span>Tensão</span>
+            <span class="legend-item"><span class="legend-line" style="background:#8e9ba6"></span>Cotidiano</span>
+          </div>
+        </div>
+
+        <canvas id="networkCanvas"></canvas>
+
+        <div class="graph-controls">
+          <div class="chapter-shortcuts" id="chapterShortcuts"></div>
+          <div class="zoom-tools">
+            <button class="icon-btn" id="zoomInBtn" title="Aproximar">+</button>
+            <button class="icon-btn" id="zoomOutBtn" title="Afastar">−</button>
+            <button class="icon-btn" id="resetViewBtn" title="Centralizar grafo">⌂</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- COLUNA 2: CARACTERÍSTICAS & CONVERSAS DO ATOR SELECIONADO -->
+      <section class="panel" id="inspectorPanel">
+        <div class="inspector-header">
+          <div class="inspector-title-wrap">
+            <div class="avatar-badge" id="actorAvatar">S</div>
+            <div style="min-width:0">
+              <div class="inspector-name" id="actorTitle">O Sonhador</div>
+              <div class="inspector-role" id="actorSubtitle">Narrador protagonista • 26 anos</div>
+            </div>
+          </div>
+          <button class="chip-btn" id="clearSelectionBtn" title="Voltar ao protagonista">Protagonista</button>
+        </div>
+
+        <div class="inspector-body" id="inspectorBody">
+          <!-- Preenchido dinamicamente via JS -->
+        </div>
+      </section>
+
+      <!-- COLUNA 3: HISTOGRAMAS & LISTA DE ATORES ATIVOS -->
+      <section class="panel">
+        <div class="right-header">
+          <h2>Active Characters</h2>
+          <div class="nav-btns">
+            <button class="icon-btn" id="prevWindowBtn" title="Recuar janela temporal">←</button>
+            <button class="icon-btn" id="fullWindowBtn" title="Mostrar livro completo">⌂</button>
+          </div>
+        </div>
+
+        <div class="charts-container">
+          <div class="chart-block">
+            <div class="chart-caption">
+              <span>Factos de personagens <span style="color:#94a3b8">(escuro: introdução)</span></span>
+              <strong id="charFactsTotal" style="color:#2563eb">0</strong>
+            </div>
+            <canvas id="charChart" class="chart-canvas"></canvas>
+            <div class="chart-axis">
+              <span id="axisStart1">0%</span>
+              <span>Progresso do livro</span>
+              <span id="axisEnd1">100%</span>
+            </div>
+          </div>
+
+          <div class="chart-block">
+            <div class="chart-caption">
+              <span>Factos de interação <span style="color:#94a3b8">(escuro: introdução)</span></span>
+              <strong id="interFactsTotal" style="color:#7c3aed">0</strong>
+            </div>
+            <canvas id="interChart" class="chart-canvas"></canvas>
+            <div class="chart-axis">
+              <span id="axisStart2">0%</span>
+              <span>Progresso do livro</span>
+              <span id="axisEnd2">100%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="actors-subheader" id="activeSummaryLabel">
+          Ativos nos trechos 1–20: 11 personagens
+        </div>
+
+        <div class="actors-scroll" id="actorsList"></div>
+      </section>
+    </div>
+
+    <!-- RODAPÉ: SLIDER DE PROGRESSO -->
+    <footer class="timeline-footer">
+      <div class="timeline-status" id="timelineLabel">
+        Ativo: 0%–100% <span>• Trechos 1–20/20</span>
+      </div>
+      <div class="slider-track-wrapper" id="sliderTrack">
+        <div class="slider-rail">
+          <div class="slider-selection" id="sliderSelection">
+            <div class="slider-center-handle"></div>
+          </div>
+          <div class="slider-thumb" id="thumbStart" title="Arrastar início"></div>
+          <div class="slider-thumb" id="thumbEnd" title="Arrastar fim"></div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- MODAL PARA ANALISAR OUTRO LIVRO -->
+  <div class="modal-backdrop" id="uploadModal">
+    <div class="modal-card">
+      <h3>Analisar Novo Livro ou Texto</h3>
+      <input type="text" id="newBookTitle" class="modal-input" placeholder="Título e Autor (ex: Machado de Assis - Dom Casmurro)" />
+      <div style="display:flex; gap:8px; align-items:center;">
+        <input type="file" id="txtFileInput" accept=".txt" style="font-size:12px;" />
+      </div>
+      <textarea id="newBookText" class="modal-textarea" placeholder="Cole aqui o texto integral ou capítulos do livro para extração automática de personagens, características e diálogos..."></textarea>
+      <div class="modal-actions">
+        <button class="btn-secondary" id="closeModalBtn">Cancelar</button>
+        <button class="btn-primary" id="processBookBtn">Gerar Rede de Personagens</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // BASE DE DADOS LITERÁRIA COMPLETA: "NOITES BRANCAS" (FIÓDOR DOSTOIÉVSKI)
+    // =========================================================================
+    const BOOKS_DB = {
+      noites_brancas: {
+        title: "Fiódor Dostoiévski - Noites Brancas",
+        totalChunks: 20,
+        shortcuts: [
+          { label: "Tudo", start: 1, end: 20 },
+          { label: "1ª Noite", start: 1, end: 5 },
+          { label: "2ª Noite", start: 6, end: 8 },
+          { label: "Hist. Nástienhka", start: 9, end: 13 },
+          { label: "3ª Noite", start: 14, end: 16 },
+          { label: "4ª Noite & Manhã", start: 17, end: 20 }
+        ],
+        characters: {
+          sonhador: {
+            id: "sonhador",
+            name: "O Sonhador",
+            short: "S",
+            role: "Narrador protagonista • 26 anos",
+            bio: "Jovem solitário que vive há oito anos em São Petersburgo sem nunca ter tido um amigo ou conhecido uma mulher. Refugia-se em fantasias românticas e devaneios históricos até encontrar Nástienhka junto ao canal Fontanka.",
+            traits: [
+              "Tímido e solitário",
+              "Imaginação exaltada",
+              "Altruísta e devotado",
+              "Melancólico",
+              "Idealista romântico",
+              "Abnegado no amor"
+            ],
+            introChunk: 1,
+            chunks: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20],
+            factWeights: {1:4,2:3,3:4,4:4,5:3,6:5,7:5,8:4,9:2,10:1,11:1,12:2,13:3,14:4,15:4,16:4,17:5,18:5,19:4,20:4},
+            dialogues: [
+              {
+                chunk: 4,
+                withId: "nastienhka",
+                withName: "Nástienhka",
+                sentiment: "affection",
+                quote: "«Sou um sonhador, mal conheço a vida real, e um momento como este é tão difícil de conseguir para mim, que me seria absolutamente impossível não estar continuamente a evocá-lo nos meus sonhos.»",
+                context: "1ª Noite — Confessa a sua natureza solitária após defendê-la no cais."
+              },
+              {
+                chunk: 7,
+                withId: "nastienhka",
+                withName: "Nástienhka",
+                sentiment: "affection",
+                quote: "«Um sonhador não é um homem, fique sabendo, mas uma criatura de sexo neutro. Geralmente costuma viver fora do mundo, num canto retirado, como o caracol na sua concha.»",
+                context: "2ª Noite — Discurso sobre os recantos misteriosos de Petersburgo."
+              },
+              {
+                chunk: 13,
+                withId: "nastienhka",
+                withName: "Nástienhka",
+                sentiment: "affection",
+                quote: "«Por que não lhe escreve uma carta? A questão está na carta que lhe iria escrever! Eu mesmo me encarrego de levá-la.»",
+                context: "Fim da 2ª Noite — Ajuda Nástienhka a contactar o homem que ela ama."
+              },
+              {
+                chunk: 18,
+                withId: "nastienhka",
+                withName: "Nástienhka",
+                sentiment: "tension",
+                quote: "«Eu a amo, Nástienhka! Mas não se inquiete: não exijo nada de si; serei apenas seu amigo, seu irmão, se quiser, mas não posso deixar de amá-la.»",
+                context: "4ª Noite — Declaração de amor abnegada quando o Inquilino tarda."
+              },
+              {
+                chunk: 20,
+                withId: "matriona",
+                withName: "Matriona",
+                sentiment: "neutral",
+                quote: "«Meu Deus! Um minuto inteiro de felicidade! Será pouco para preencher toda a vida de um homem?»",
+                context: "Manhã seguinte — Reflexão final ao ler a carta de despedida de Nástienhka."
+              }
+            ]
+          },
+          nastienhka: {
+            id: "nastienhka",
+            name: "Nástienhka",
+            short: "N",
+            role: "Jovem órfã • 17 anos",
+            bio: "Morena, viva, ardente e ingénua. Vive presa literalmente pelo alfinete à saia da avó cega numa pequena casa de madeira. Aguarda ansiosamente no cais o regresso do antigo inquilino, por quem se apaixonou há um ano.",
+            traits: [
+              "Apaixonada e impulsiva",
+              "Ingénua e franca",
+              "Sensível e empática",
+              "Ansiando por liberdade",
+              "Fiel ao primeiro amor",
+              "Grata e terna"
+            ],
+            introChunk: 3,
+            chunks: [3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20],
+            factWeights: {3:3,4:4,5:4,6:4,7:3,8:4,9:5,10:5,11:5,12:5,13:4,14:4,15:4,16:4,17:5,18:5,19:5,20:2},
+            dialogues: [
+              {
+                chunk: 5,
+                withId: "sonhador",
+                withName: "O Sonhador",
+                sentiment: "affection",
+                quote: "«Venha amanhã, mas com uma condição: não me faça a corte... Isso não seria possível, de maneira nenhuma. Em troca estou pronta a ser sua amiga a partir deste momento.»",
+                context: "1ª Noite — Impõe o pacto de amizade fraterna antes de se despedirem."
+              },
+              {
+                chunk: 9,
+                withId: "avo",
+                withName: "A Avó Cega",
+                sentiment: "tension",
+                quote: "«Pegou na aba da minha saia e pregou-a com um alfinete à da sua... e assim passamos agora as duas todo o santo dia, agarradas uma à outra.»",
+                context: "2ª Noite — Relata a vigilância rigorosa da avó."
+              },
+              {
+                chunk: 12,
+                withId: "inquilino",
+                withName: "O Inquilino",
+                sentiment: "tension",
+                quote: "«Não podia continuar a viver com a vovó; se ele quisesse, estava disposta a acompanhá-lo a Moscou, pois já não podia viver sem ele!»",
+                context: "História de Nástienhka — Subida desesperada ao quarto do sótão com a trouxa de roupa."
+              },
+              {
+                chunk: 15,
+                withId: "sonhador",
+                withName: "O Sonhador",
+                sentiment: "tension",
+                quote: "«Pus-me a compará-los, aos dois. Por que é que ele não há de ser... você? Ele vale muito menos e no entanto eu gosto mais dele do que de você.»",
+                context: "3ª Noite — Confissão dolorosa sobre o dilema entre o Sonhador e o Inquilino."
+              },
+              {
+                chunk: 19,
+                withId: "inquilino",
+                withName: "O Inquilino",
+                sentiment: "affection",
+                quote: "«É ele! Meu Deus, é ele!» — lança-se nos braços do recém-chegado, mas volta atrás para beijar o Sonhador em despedida.",
+                context: "4ª Noite — O reencontro súbito no cais do canal."
+              }
+            ]
+          },
+          inquilino: {
+            id: "inquilino",
+            name: "O Inquilino",
+            short: "I",
+            role: "Antigo hóspede do sótão • Noivo",
+            bio: "Jovem reservado, pobre e de porte distinto que alugou o quarto no andar de cima da casa da avó. Emprestou livros de Walter Scott e Púchkin, levou-as à ópera e partiu para Moscou prometendo casar se melhorasse de situação.",
+            traits: [
+              "Reservado e sério",
+              "Honrado mas orgulhoso",
+              "Pobre e ambicioso",
+              "Culto (leituras e ópera)",
+              "Objeto da espera de Nástienhka"
+            ],
+            introChunk: 10,
+            chunks: [10,11,12,13,14,15,16,17,18,19,20],
+            factWeights: {10:4,11:5,12:5,13:2,14:2,15:2,16:2,17:2,18:2,19:5,20:2},
+            dialogues: [
+              {
+                chunk: 11,
+                withId: "avo",
+                withName: "A Avó Cega",
+                sentiment: "affection",
+                quote: "«Comprei um camarote para a ópera, para esta noite: cantam O Barbeiro de Sevilha; mas os amigos já não podem ir. Não gostava de ouvi-lo?»",
+                context: "História de Nástienhka — Convite diplomático que inclui a avó."
+              },
+              {
+                chunk: 12,
+                withId: "nastienhka",
+                withName: "Nástienhka",
+                sentiment: "tension",
+                quote: "«Ouve, minha querida Nástienhka: juro-te que se algum dia me encontrar em situação que possa casar-me, serás tu a minha eleita. Mas agora estou na maior pobreza.»",
+                context: "Véspera da partida para Moscou — Promessa condicional de um ano."
+              },
+              {
+                chunk: 19,
+                withId: "nastienhka",
+                withName: "Nástienhka",
+                sentiment: "affection",
+                quote: "«Nástienhka!» — chama suavemente da sombra do cais, encerrando a angústia dos três dias de silêncio.",
+                context: "4ª Noite — Regresso definitivo para cumprir a palavra."
+              }
+            ]
+          },
+          avo: {
+            id: "avo",
+            name: "A Avó Cega",
+            short: "A",
+            role: "Tutora de Nástienhka • Proprietária",
+            bio: "Senhora idosa, cega e nostálgica dos tempos em que era rica e cantava ópera. Vive da pensão e do aluguer do sótão. Para proteger a neta órfã de sedutores, prende-a com um alfinete à própria saia.",
+            traits: [
+              "Protetora e severa",
+              "Cega e vigilante",
+              "Nostálgica do passado",
+              "Amante de ópera (Rosina)",
+              "Desconfiada dos jovens"
+            ],
+            introChunk: 6,
+            chunks: [6,9,10,11,12,13,17],
+            factWeights: {6:2,9:4,10:4,11:4,12:2,13:1,17:1},
+            dialogues: [
+              {
+                chunk: 10,
+                withId: "nastienhka",
+                withName: "Nástienhka",
+                sentiment: "tension",
+                quote: "«Vê bem por todos os lados, até na capa; às vezes escondem aí as cartas de amor! Toda a cautela é pouca com livros desses.»",
+                context: "História de Nástienhka — Inspecionando os romances de Walter Scott."
+              },
+              {
+                chunk: 11,
+                withId: "inquilino",
+                withName: "O Inquilino",
+                sentiment: "affection",
+                quote: "«O Barbeiro de Sevilha! Como é que não havia de conhecê-lo? Se cantei a parte de Rosina, sobre os palcos, quando era nova!»",
+                context: "História de Nástienhka — Entusiasmo ao aceitar ir ao teatro."
+              }
+            ]
+          },
+          matriona: {
+            id: "matriona",
+            name: "Matriona",
+            short: "M",
+            role: "Criada velha do Sonhador",
+            bio: "Velha empregada taciturna e mal-humorada que trata das tarefas domésticas no quarto de paredes verdes denegridas pelo fumo. Entrega ao protagonista a carta final de Nástienhka na manhã seguinte.",
+            traits: [
+              "Taciturna e prática",
+              "Desleixada com teias de aranha",
+              "Contraste com o devaneio",
+              "Mensageira do desfecho"
+            ],
+            introChunk: 2,
+            chunks: [2,7,8,20],
+            factWeights: {2:3,7:2,8:1,20:3},
+            dialogues: [
+              {
+                chunk: 2,
+                withId: "sonhador",
+                withName: "O Sonhador",
+                sentiment: "neutral",
+                quote: "«Olhou para mim muito espantada e saiu sem dizer uma palavra; de maneira que as teias de aranha continuam incólumes, dependuradas do teto.»",
+                context: "1ª Noite — Reação silenciosa às censuras do patrão."
+              },
+              {
+                chunk: 20,
+                withId: "sonhador",
+                withName: "O Sonhador",
+                sentiment: "tension",
+                quote: "«Aqui está uma carta para o senhor, trouxe-a agora mesmo um rapazinho.»",
+                context: "Manhã — Entrega da carta em que Nástienhka pede perdão e convida-o para o casamento."
+              }
+            ]
+          },
+          fiokla: {
+            id: "fiokla",
+            name: "Fiokla",
+            short: "F",
+            role: "Criada surda da Avó",
+            bio: "Criada fiel e completamente surda da casa da avó. Serve de intermediária inadvertida nas pequenas fugas de Nástienhka e na entrega dos livros do Inquilino.",
+            traits: [
+              "Surda e leal",
+              "Intermediária dos livros",
+              "Cúmplice involuntária"
+            ],
+            introChunk: 9,
+            chunks: [9,10],
+            factWeights: {9:3,10:2},
+            dialogues: [
+              {
+                chunk: 9,
+                withId: "nastienhka",
+                withName: "Nástienhka",
+                sentiment: "neutral",
+                quote: "«Fiokla, que a viu falar, não pôde perceber o que ela dizia por causa da surdez; tirou o alfinete e, correndo, veio buscar-me.»",
+                context: "História de Nástienhka — O plano frustrado de substituição junto à avó."
+              }
+            ]
+          },
+          velho_bengala: {
+            id: "velho_bengala",
+            name: "Velho da Bengala",
+            short: "V",
+            role: "Transeunte habitual do Fontanka",
+            bio: "Senhor idoso com bengala de castão de ouro que o Sonhador cruza todos os dias à mesma hora, criando uma amizade silenciosa e imaginária.",
+            traits: [
+              "Sério e pensativo",
+              "Bengala com castão de ouro",
+              "Amizade muda de rua"
+            ],
+            introChunk: 1,
+            chunks: [1,2],
+            factWeights: {1:3,2:1},
+            dialogues: [
+              {
+                chunk: 1,
+                withId: "sonhador",
+                withName: "O Sonhador",
+                sentiment: "affection",
+                quote: "«Ficamos quase a ponto de levar a mão ao chapéu, mas felizmente refletimos a tempo e passamos com visíveis sinais de mútua satisfação.»",
+                context: "1ª Noite — A 'quase amizade' cotidiana em Petersburgo."
+              }
+            ]
+          },
+          cavalheiro_ebrio: {
+            id: "cavalheiro_ebrio",
+            name: "Cavalheiro Ébrio",
+            short: "C",
+            role: "Importuno noturno no cais",
+            bio: "Homem cambaleante que persegue Nástienhka na Primeira Noite, provocando o grito que dá coragem ao Sonhador para intervir com a sua bengala.",
+            traits: [
+              "Cambaleante e atrevido",
+              "Catalisador do encontro"
+            ],
+            introChunk: 3,
+            chunks: [3],
+            factWeights: {3:3},
+            dialogues: [
+              {
+                chunk: 3,
+                withId: "nastienhka",
+                withName: "Nástienhka",
+                sentiment: "tension",
+                quote: "«O sujeito compreendeu logo as minhas intenções, retrocedeu e começou a protestar energicamente à distância.»",
+                context: "1ª Noite — O incidente que une os dois protagonistas."
+              }
+            ]
+          },
+          casinha_rosa: {
+            id: "casinha_rosa",
+            name: "Casinha Cor-de-Rosa",
+            short: "P",
+            role: "Edifício personificado de Petersburgo",
+            bio: "Pequena casa de fachada cor-de-rosa que o Sonhador trata como uma amiga querida e cuja pintura amarela lhe causa verdadeiro desgosto.",
+            traits: [
+              "Personificada pelo Sonhador",
+              "Pintada de amarelo-canário",
+              "Símbolo da alma da cidade"
+            ],
+            introChunk: 1,
+            chunks: [1],
+            factWeights: {1:3},
+            dialogues: [
+              {
+                chunk: 1,
+                withId: "sonhador",
+                withName: "O Sonhador",
+                sentiment: "affection",
+                quote: "«Ouço um clamor lastimoso: 'Olha o que me fizeram! Pintaram-me de amarelo! Que bárbaros! Nem as colunas respeitaram!'»",
+                context: "1ª Noite — Diálogo imaginário do protagonista com a arquitetura urbana."
+              }
+            ]
+          },
+          antigo_inquilino: {
+            id: "antigo_inquilino",
+            name: "Antigo Inquilino",
+            short: "X",
+            role: "Predecessor no sótão",
+            bio: "Velhinho surdo, cego e paralítico que ocupava o quarto antes da chegada do jovem inquilino.",
+            traits: ["Idoso e silencioso", "Predecessor no sótão"],
+            introChunk: 9,
+            chunks: [9],
+            factWeights: {9:2},
+            dialogues: [
+              {
+                chunk: 9,
+                withId: "avo",
+                withName: "A Avó Cega",
+                sentiment: "neutral",
+                quote: "«Era um velhinho miúdo, surdo, encarquilhado e paralítico; depois o quarto ficou livre e tivemos de procurar novo inquilino.»",
+                context: "História de Nástienhka — Contexto da chegada do jovem inquilino."
+              }
+            ]
+          },
+          machenhka: {
+            id: "machenhka",
+            name: "Máchenhka",
+            short: "M",
+            role: "Amiga de infância de Nástienhka",
+            bio: "Única amiga da vizinhança de Nástienhka, que partiu para Pskov deixando-a completamente isolada.",
+            traits: ["Amiga da vizinhança", "Partiu para Pskov"],
+            introChunk: 9,
+            chunks: [9,11],
+            factWeights: {9:1,11:2},
+            dialogues: [
+              {
+                chunk: 11,
+                withId: "nastienhka",
+                withName: "Nástienhka",
+                sentiment: "neutral",
+                quote: "«Respondi-lhe que não tinha amigas com quem me desse, pois Máchenhka, a minha única amiga, tinha ido para Pskov.»",
+                context: "História de Nástienhka — Explicando a sua solidão ao Inquilino."
+              }
+            ]
+          }
+        },
+        interactions: [
+          { source: "sonhador", target: "nastienhka", chunk: 3, sentiment: "affection", weight: 4 },
+          { source: "sonhador", target: "nastienhka", chunk: 4, sentiment: "affection", weight: 5 },
+          { source: "sonhador", target: "nastienhka", chunk: 5, sentiment: "affection", weight: 5 },
+          { source: "sonhador", target: "nastienhka", chunk: 6, sentiment: "affection", weight: 5 },
+          { source: "sonhador", target: "nastienhka", chunk: 7, sentiment: "affection", weight: 4 },
+          { source: "sonhador", target: "nastienhka", chunk: 8, sentiment: "affection", weight: 5 },
+          { source: "sonhador", target: "nastienhka", chunk: 13, sentiment: "affection", weight: 5 },
+          { source: "sonhador", target: "nastienhka", chunk: 14, sentiment: "affection", weight: 5 },
+          { source: "sonhador", target: "nastienhka", chunk: 15, sentiment: "tension", weight: 5 },
+          { source: "sonhador", target: "nastienhka", chunk: 16, sentiment: "tension", weight: 4 },
+          { source: "sonhador", target: "nastienhka", chunk: 17, sentiment: "affection", weight: 5 },
+          { source: "sonhador", target: "nastienhka", chunk: 18, sentiment: "tension", weight: 5 },
+          { source: "sonhador", target: "nastienhka", chunk: 19, sentiment: "tension", weight: 5 },
+          { source: "sonhador", target: "nastienhka", chunk: 20, sentiment: "tension", weight: 4 },
+
+          { source: "nastienhka", target: "inquilino", chunk: 10, sentiment: "affection", weight: 4 },
+          { source: "nastienhka", target: "inquilino", chunk: 11, sentiment: "affection", weight: 5 },
+          { source: "nastienhka", target: "inquilino", chunk: 12, sentiment: "tension", weight: 5 },
+          { source: "nastienhka", target: "inquilino", chunk: 15, sentiment: "tension", weight: 3 },
+          { source: "nastienhka", target: "inquilino", chunk: 18, sentiment: "tension", weight: 3 },
+          { source: "nastienhka", target: "inquilino", chunk: 19, sentiment: "affection", weight: 5 },
+
+          { source: "nastienhka", target: "avo", chunk: 6, sentiment: "tension", weight: 3 },
+          { source: "nastienhka", target: "avo", chunk: 9, sentiment: "tension", weight: 5 },
+          { source: "nastienhka", target: "avo", chunk: 10, sentiment: "neutral", weight: 4 },
+          { source: "nastienhka", target: "avo", chunk: 11, sentiment: "affection", weight: 4 },
+          { source: "nastienhka", target: "avo", chunk: 12, sentiment: "tension", weight: 3 },
+
+          { source: "avo", target: "inquilino", chunk: 10, sentiment: "neutral", weight: 3 },
+          { source: "avo", target: "inquilino", chunk: 11, sentiment: "affection", weight: 4 },
+          { source: "avo", target: "inquilino", chunk: 12, sentiment: "neutral", weight: 2 },
+
+          { source: "sonhador", target: "inquilino", chunk: 13, sentiment: "neutral", weight: 2 },
+          { source: "sonhador", target: "inquilino", chunk: 16, sentiment: "tension", weight: 3 },
+          { source: "sonhador", target: "inquilino", chunk: 19, sentiment: "tension", weight: 3 },
+
+          { source: "sonhador", target: "matriona", chunk: 2, sentiment: "neutral", weight: 3 },
+          { source: "sonhador", target: "matriona", chunk: 7, sentiment: "neutral", weight: 2 },
+          { source: "sonhador", target: "matriona", chunk: 20, sentiment: "neutral", weight: 3 },
+
+          { source: "nastienhka", target: "fiokla", chunk: 9, sentiment: "neutral", weight: 3 },
+          { source: "avo", target: "fiokla", chunk: 9, sentiment: "neutral", weight: 2 },
+          { source: "inquilino", target: "fiokla", chunk: 10, sentiment: "neutral", weight: 2 },
+
+          { source: "sonhador", target: "velho_bengala", chunk: 1, sentiment: "affection", weight: 3 },
+          { source: "sonhador", target: "casinha_rosa", chunk: 1, sentiment: "affection", weight: 3 },
+          { source: "sonhador", target: "cavalheiro_ebrio", chunk: 3, sentiment: "tension", weight: 3 },
+          { source: "nastienhka", target: "cavalheiro_ebrio", chunk: 3, sentiment: "tension", weight: 3 },
+          { source: "avo", target: "antigo_inquilino", chunk: 9, sentiment: "neutral", weight: 2 },
+          { source: "nastienhka", target: "machenhka", chunk: 9, sentiment: "affection", weight: 2 },
+          { source: "nastienhka", target: "machenhka", chunk: 11, sentiment: "neutral", weight: 2 }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // ESTADO DA APLICAÇÃO
+    // =========================================================================
+    let currentBookKey = "noites_brancas";
+    let startChunk = 1;
+    let endChunk = 20;
+    let selectedActorId = "sonhador";
+    let dialoguePartnerFilter = "ALL";
+    let hoveredNodeId = null;
+
+    // Câmara e Física do Grafo
+    let nodes = [];
+    let edges = [];
+    let camera = { x: 0, y: 0, scale: 1 };
+    let isDraggingNode = null;
+    let isPanning = false;
+    let panStart = { x: 0, y: 0 };
+
+    const SENTIMENT_COLORS = {
+      affection: "#529c81",
+      tension: "#b86575",
+      neutral: "#8e9ba6"
+    };
+
+    // =========================================================================
+    // REFERÊNCIAS DOM
+    // =========================================================================
+    const bookSelector = document.getElementById("bookSelector");
+    const networkCanvas = document.getElementById("networkCanvas");
+    const ctx = networkCanvas.getContext("2d");
+    const charChart = document.getElementById("charChart");
+    const interChart = document.getElementById("interChart");
+    const actorsListEl = document.getElementById("actorsList");
+    const inspectorBody = document.getElementById("inspectorBody");
+
+    // =========================================================================
+    // INICIALIZAÇÃO
+    // =========================================================================
+    function init() {
+      populateBookSelector();
+      loadBook("noites_brancas");
+      setupSliderEvents();
+      setupCanvasEvents();
+      setupUIEvents();
+      window.addEventListener("resize", resizeAllCanvases);
+      resizeAllCanvases();
+      requestAnimationFrame(simulationLoop);
+    }
+
+    function populateBookSelector() {
+      bookSelector.innerHTML = "";
+      Object.keys(BOOKS_DB).forEach(key => {
+        const opt = document.createElement("option");
+        opt.value = key;
+        opt.textContent = "▼ " + BOOKS_DB[key].title;
+        bookSelector.appendChild(opt);
+      });
+      bookSelector.value = currentBookKey;
+    }
+
+    function loadBook(key) {
+      currentBookKey = key;
+      const book = BOOKS_DB[key];
+      startChunk = 1;
+      endChunk = book.totalChunks;
+      const charKeys = Object.keys(book.characters);
+      selectedActorId = charKeys[0] || null;
+      dialoguePartnerFilter = "ALL";
+      camera = { x: 0, y: 0, scale: 1 };
+
+      // Construir atalhos de capítulos
+      const shortcutsEl = document.getElementById("chapterShortcuts");
+      shortcutsEl.innerHTML = "";
+      (book.shortcuts || []).forEach(sc => {
+        const btn = document.createElement("button");
+        btn.className = "chip-btn";
+        btn.textContent = sc.label;
+        btn.onclick = () => {
+          startChunk = sc.start;
+          endChunk = sc.end;
+          updateAllViews();
+        };
+        shortcutsEl.appendChild(btn);
+      });
+
+      // Inicializar posições circulares dos nós
+      nodes = charKeys.map((cid, idx) => {
+        const angle = (idx / charKeys.length) * Math.PI * 2;
+        const radius = idx < 3 ? 65 : 145;
+        return {
+          id: cid,
+          x: Math.cos(angle) * radius,
+          y: Math.sin(angle) * radius,
+          vx: 0,
+          vy: 0,
+          radius: 8,
+          active: true,
+          factsCount: 0
+        };
+      });
+
+      updateAllViews();
+    }
+
+    // =========================================================================
+    // ATUALIZAÇÃO GLOBAL DA INTERFACE
+    // =========================================================================
+    function updateAllViews() {
+      const book = BOOKS_DB[currentBookKey];
+      const total = book.totalChunks;
+
+      // 1. Atualizar textos do rodapé e eixos
+      const pctStart = Math.round(((startChunk - 1) / total) * 100);
+      const pctEnd = Math.round((endChunk / total) * 100);
+      document.getElementById("timelineLabel").innerHTML =
+        `Ativo: ${pctStart}%–${pctEnd}% <span>• Trechos ${startChunk}–${endChunk}/${total}</span>`;
+      document.getElementById("axisStart1").textContent = pctStart + "%";
+      document.getElementById("axisEnd1").textContent = pctEnd + "%";
+      document.getElementById("axisStart2").textContent = pctStart + "%";
+      document.getElementById("axisEnd2").textContent = pctEnd + "%";
+
+      updateSliderVisuals();
+
+      // Destacar atalho ativo
+      const shortcutBtns = document.querySelectorAll("#chapterShortcuts .chip-btn");
+      (book.shortcuts || []).forEach((sc, i) => {
+        if (shortcutBtns[i]) {
+          shortcutBtns[i].classList.toggle("active", sc.start === startChunk && sc.end === endChunk);
+        }
+      });
+
+      // 2. Calcular factos ativos por personagem no intervalo [startChunk, endChunk]
+      let activeCount = 0;
+      nodes.forEach(node => {
+        const charData = book.characters[node.id];
+        let sum = 0;
+        for (let c = startChunk; c <= endChunk; c++) {
+          if (charData.factWeights[c]) sum += charData.factWeights[c];
+        }
+        node.factsCount = sum;
+        node.active = sum > 0;
+        if (node.active) activeCount++;
+        node.radius = node.active ? Math.min(18, 6 + Math.sqrt(sum) * 1.4) : 4;
+      });
+
+      // 3. Agregar arestas ativas no intervalo
+      const edgeMap = {};
+      book.interactions.forEach(inter => {
+        if (inter.chunk >= startChunk && inter.chunk <= endChunk) {
+          const pairKey = [inter.source, inter.target].sort().join("__");
+          if (!edgeMap[pairKey]) {
+            edgeMap[pairKey] = {
+              source: inter.source,
+              target: inter.target,
+              weight: 0,
+              sentiments: { affection: 0, tension: 0, neutral: 0 }
+            };
+          }
+          edgeMap[pairKey].weight += inter.weight;
+          edgeMap[pairKey].sentiments[inter.sentiment] += inter.weight;
+        }
+      });
+
+      edges = Object.values(edgeMap).map(e => {
+        let dominant = "neutral";
+        if (e.sentiments.affection >= e.sentiments.tension && e.sentiments.affection > e.sentiments.neutral) {
+          dominant = "affection";
+        } else if (e.sentiments.tension > e.sentiments.affection && e.sentiments.tension >= e.sentiments.neutral) {
+          dominant = "tension";
+        }
+        return { ...e, sentiment: dominant };
+      });
+
+      // 4. Atualizar lista direita de Atores Ativos
+      document.getElementById("activeSummaryLabel").textContent =
+        `Ativos nos trechos ${startChunk}–${endChunk}: ${activeCount} personagens`;
+
+      const sortedNodes = [...nodes]
+        .filter(n => n.active)
+        .sort((a, b) => b.factsCount - a.factsCount);
+
+      actorsListEl.innerHTML = "";
+      sortedNodes.forEach(n => {
+        const char = book.characters[n.id];
+        const row = document.createElement("div");
+        row.className = "actor-row" + (n.id === selectedActorId ? " selected" : "");
+        row.innerHTML = `
+          <div class="actor-row-left">
+            <span class="actor-dot" style="background:${n.id === selectedActorId ? '#1d4ed8' : '#3b82f6'}"></span>
+            <span class="actor-row-name">${char.name}</span>
+          </div>
+          <span class="actor-row-facts">${n.factsCount} factos</span>
+        `;
+        row.onclick = () => selectActor(n.id);
+        actorsListEl.appendChild(row);
+      });
+
+      // 5. Renderizar histogramas e painel central de características/conversas
+      renderHistograms();
+      renderActorInspector();
+    }
+
+    function selectActor(actorId) {
+      selectedActorId = actorId;
+      dialoguePartnerFilter = "ALL";
+      updateAllViews();
+    }
+
+    // =========================================================================
+    // PAINEL CENTRAL: CARACTERÍSTICAS & PRINCIPAIS CONVERSAS
+    // =========================================================================
+    function renderActorInspector() {
+      const book = BOOKS_DB[currentBookKey];
+      if (!selectedActorId || !book.characters[selectedActorId]) return;
+
+      const char = book.characters[selectedActorId];
+      document.getElementById("actorAvatar").textContent = char.short || char.name[0];
+      document.getElementById("actorTitle").textContent = char.name;
+      document.getElementById("actorSubtitle").textContent = char.role;
+
+      // Conexões diretas no intervalo atual
+      const connectedEdges = edges.filter(
+        e => e.source === selectedActorId || e.target === selectedActorId
+      );
+
+      // Filtrar conversas do personagem
+      const allDialogues = char.dialogues || [];
+      const partners = [...new Set(allDialogues.map(d => d.withName))];
+
+      const filteredDialogues = allDialogues.filter(d => {
+        if (dialoguePartnerFilter !== "ALL" && d.withName !== dialoguePartnerFilter) return false;
+        return true;
+      });
+
+      let html = `
+        <div>
+          <div class="section-label">Perfil Narrativo</div>
+          <div class="bio-box">${char.bio}</div>
+        </div>
+
+        <div>
+          <div class="section-label">Principais Características</div>
+          <div class="traits-list">
+            ${(char.traits || []).map(t => `<span class="trait-tag">${t}</span>`).join("")}
+          </div>
+        </div>
+
+        <div>
+          <div class="section-label">
+            <span>Principais Conversas & Falas (${filteredDialogues.length})</span>
+          </div>
+          ${partners.length > 1 ? `
+            <div class="filter-pills">
+              <button class="filter-pill ${dialoguePartnerFilter === 'ALL' ? 'active' : ''}" data-partner="ALL">Todas</button>
+              ${partners.map(p => `
+                <button class="filter-pill ${dialoguePartnerFilter === p ? 'active' : ''}" data-partner="${p}">Com ${p}</button>
+              `).join("")}
+            </div>
+          ` : ""}
+          <div class="dialogues-list">
+            ${filteredDialogues.length ? filteredDialogues.map(d => {
+              const inWindow = d.chunk >= startChunk && d.chunk <= endChunk;
+              return `
+                <div class="dialogue-card ${d.sentiment}" style="opacity:${inWindow ? 1 : 0.72}">
+                  <div class="dialogue-meta">
+                    <span>Diálogo com ${d.withName}</span>
+                    <span class="dialogue-chunk-badge">Trecho ${d.chunk}/${book.totalChunks}</span>
+                  </div>
+                  <div class="dialogue-quote">${d.quote}</div>
+                  <div class="dialogue-context">${d.context}</div>
+                </div>
+              `;
+            }).join("") : `<div class="bio-box" style="color:#64748b">Sem falas registadas para este filtro.</div>`}
+          </div>
+        </div>
+
+        <div>
+          <div class="section-label">Relações no Intervalo Ativo (${connectedEdges.length})</div>
+          <div class="connections-grid">
+            ${connectedEdges.length ? connectedEdges.map(e => {
+              const otherId = e.source === selectedActorId ? e.target : e.source;
+              const otherChar = book.characters[otherId];
+              const color = SENTIMENT_COLORS[e.sentiment];
+              return `
+                <div class="conn-chip" data-target-actor="${otherId}">
+                  <span class="dot" style="background:${color}"></span>
+                  <span>${otherChar.name}</span>
+                  <span style="color:#64748b;font-weight:400">(${e.weight})</span>
+                </div>
+              `;
+            }).join("") : `<span style="font-size:11px;color:#94a3b8">Nenhuma interação direta neste intervalo.</span>`}
+          </div>
+        </div>
+      `;
+
+      inspectorBody.innerHTML = html;
+
+      // Eventos dos filtros de diálogo e chips de relação
+      inspectorBody.querySelectorAll(".filter-pill").forEach(btn => {
+        btn.onclick = () => {
+          dialoguePartnerFilter = btn.getAttribute("data-partner");
+          renderActorInspector();
+        };
+      });
+
+      inspectorBody.querySelectorAll(".conn-chip").forEach(chip => {
+        chip.onclick = () => {
+          selectActor(chip.getAttribute("data-target-actor"));
+        };
+      });
+    }
+
+    // =========================================================================
+    // HISTOGRAMAS (BARRAS DE FACTOS E INTERAÇÕES)
+    // =========================================================================
+    function renderHistograms() {
+      const book = BOOKS_DB[currentBookKey];
+      const windowLen = endChunk - startChunk + 1;
+
+      const charIntro = new Array(windowLen).fill(0);
+      const charRest = new Array(windowLen).fill(0);
+      let totalCharFacts = 0;
+
+      Object.values(book.characters).forEach(ch => {
+        for (let c = startChunk; c <= endChunk; c++) {
+          const w = ch.factWeights[c] || 0;
+          if (w > 0) {
+            totalCharFacts += w;
+            if (c === ch.introChunk) charIntro[c - startChunk] += w;
+            else charRest[c - startChunk] += w;
+          }
+        }
+      });
+
+      const interIntro = new Array(windowLen).fill(0);
+      const interRest = new Array(windowLen).fill(0);
+      let totalInterFacts = 0;
+      const seenPairs = new Set();
+
+      book.interactions.forEach(inter => {
+        const pair = [inter.source, inter.target].sort().join("_");
+        const isFirst = !seenPairs.has(pair);
+        seenPairs.add(pair);
+
+        if (inter.chunk >= startChunk && inter.chunk <= endChunk) {
+          totalInterFacts += inter.weight;
+          if (isFirst) interIntro[inter.chunk - startChunk] += inter.weight;
+          else interRest[inter.chunk - startChunk] += inter.weight;
+        }
+      });
+
+      document.getElementById("charFactsTotal").textContent = totalCharFacts;
+      document.getElementById("interFactsTotal").textContent = totalInterFacts;
+
+      drawStackedBars(charChart, charIntro, charRest, "#2563eb", "#60a5fa");
+      drawStackedBars(interChart, interIntro, interRest, "#6d28d9", "#a78bfa");
+    }
+
+    function drawStackedBars(canvas, darkArr, lightArr, darkColor, lightColor) {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const c = canvas.getContext("2d");
+      c.scale(dpr, dpr);
+
+      const w = rect.width;
+      const h = rect.height;
+      c.clearRect(0, 0, w, h);
+
+      const n = darkArr.length;
+      if (n === 0) return;
+
+      let maxVal = 1;
+      for (let i = 0; i < n; i++) {
+        maxVal = Math.max(maxVal, darkArr[i] + lightArr[i]);
+      }
+
+      const gap = 2;
+      const barW = Math.max(3, (w - gap * (n - 1)) / n);
+
+      for (let i = 0; i < n; i++) {
+        const x = i * (barW + gap);
+        const darkH = (darkArr[i] / maxVal) * (h - 4);
+        const lightH = (lightArr[i] / maxVal) * (h - 4);
+
+        if (darkH > 0) {
+          c.fillStyle = darkColor;
+          c.fillRect(x, h - darkH, barW, darkH);
+        }
+        if (lightH > 0) {
+          c.fillStyle = lightColor;
+          c.fillRect(x, h - darkH - lightH, barW, lightH);
+        }
+      }
+    }
+
+    // =========================================================================
+    // SIMULAÇÃO FÍSICA & RENDERIZAÇÃO DO GRAFO (CANVAS)
+    // =========================================================================
+    function simulationLoop() {
+      stepPhysics();
+      drawNetwork();
+      requestAnimationFrame(simulationLoop);
+    }
+
+    function stepPhysics() {
+      const activeNodes = nodes.filter(n => n.active);
+      const kRepel = 3800;
+      const kSpring = 0.025;
+      const kCenter = 0.012;
+      const damping = 0.84;
+
+      // Repulsão entre nós ativos
+      for (let i = 0; i < activeNodes.length; i++) {
+        const a = activeNodes[i];
+        if (a === isDraggingNode) continue;
+
+        // Atração suave ao centro
+        a.vx -= a.x * kCenter;
+        a.vy -= a.y * kCenter;
+
+        for (let j = i + 1; j < activeNodes.length; j++) {
+          const b = activeNodes[j];
+          let dx = a.x - b.x;
+          let dy = a.y - b.y;
+          let distSq = dx * dx + dy * dy + 1;
+          let dist = Math.sqrt(distSq);
+          let force = kRepel / distSq;
+          let fx = (dx / dist) * force;
+          let fy = (dy / dist) * force;
+
+          if (a !== isDraggingNode) { a.vx += fx; a.vy += fy; }
+          if (b !== isDraggingNode) { b.vx -= fx; b.vy -= fy; }
+        }
+      }
+
+      // Molas nas arestas
+      edges.forEach(e => {
+        const a = nodes.find(n => n.id === e.source);
+        const b = nodes.find(n => n.id === e.target);
+        if (!a || !b || !a.active || !b.active) return;
+
+        let dx = b.x - a.x;
+        let dy = b.y - a.y;
+        let dist = Math.sqrt(dx * dx + dy * dy) || 1;
+        let targetDist = Math.max(70, 145 - e.weight * 3);
+        let force = (dist - targetDist) * kSpring;
+        let fx = (dx / dist) * force;
+        let fy = (dy / dist) * force;
+
+        if (a !== isDraggingNode) { a.vx += fx; a.vy += fy; }
+        if (b !== isDraggingNode) { b.vx -= fx; b.vy -= fy; }
+      });
+
+      // Integrar velocidades
+      activeNodes.forEach(n => {
+        if (n === isDraggingNode) return;
+        n.vx *= damping;
+        n.vy *= damping;
+        n.x += n.vx;
+        n.y += n.vy;
+      });
+    }
+
+    function drawNetwork() {
+      const book = BOOKS_DB[currentBookKey];
+      const dpr = window.devicePixelRatio || 1;
+      const w = networkCanvas.width / dpr;
+      const h = networkCanvas.height / dpr;
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      ctx.translate(w / 2 + camera.x, h / 2 + camera.y);
+      ctx.scale(camera.scale, camera.scale);
+
+      const focusId = hoveredNodeId || selectedActorId;
+      const connectedSet = new Set([focusId]);
+      edges.forEach(e => {
+        if (e.source === focusId) connectedSet.add(e.target);
+        if (e.target === focusId) connectedSet.add(e.source);
+      });
+
+      // Desenhar Arestas
+      edges.forEach(e => {
+        const a = nodes.find(n => n.id === e.source);
+        const b = nodes.find(n => n.id === e.target);
+        if (!a || !b || !a.active || !b.active) return;
+
+        const isHighlighted = !focusId || e.source === focusId || e.target === focusId;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.strokeStyle = SENTIMENT_COLORS[e.sentiment];
+        ctx.globalAlpha = isHighlighted ? 0.85 : 0.16;
+        ctx.lineWidth = Math.min(6, 1.5 + e.weight * 0.35);
+        ctx.stroke();
+      });
+
+      ctx.globalAlpha = 1;
+
+      // Desenhar Nós e Etiquetas
+      nodes.forEach(n => {
+        if (!n.active) return;
+        const char = book.characters[n.id];
+        const isSelected = n.id === selectedActorId;
+        const isHovered = n.id === hoveredNodeId;
+        const isDimmed = focusId && !connectedSet.has(n.id);
+
+        ctx.globalAlpha = isDimmed ? 0.3 : 1;
+
+        // Halo de seleção
+        if (isSelected || isHovered) {
+          ctx.beginPath();
+          ctx.arc(n.x, n.y, n.radius + 5, 0, Math.PI * 2);
+          ctx.fillStyle = isSelected ? "rgba(37, 99, 235, 0.22)" : "rgba(59, 130, 246, 0.15)";
+          ctx.fill();
+        }
+
+        // Círculo do nó
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2);
+        ctx.fillStyle = isSelected ? "#1d4ed8" : "#3b82f6";
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "#ffffff";
+        ctx.stroke();
+
+        // Nome do personagem ao lado do nó
+        ctx.font = (isSelected ? "700 " : "500 ") + "12.5px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+        ctx.fillStyle = isSelected ? "#0f172a" : "#1e293b";
+        ctx.textBaseline = "middle";
+        ctx.fillText(char.name, n.x + n.radius + 6, n.y);
+      });
+
+      ctx.restore();
+    }
+
+    function screenToWorld(clientX, clientY) {
+      const rect = networkCanvas.getBoundingClientRect();
+      const sx = clientX - rect.left - rect.width / 2 - camera.x;
+      const sy = clientY - rect.top - rect.height / 2 - camera.y;
+      return { x: sx / camera.scale, y: sy / camera.scale };
+    }
+
+    function findNodeAt(worldPos) {
+      for (let i = nodes.length - 1; i >= 0; i--) {
+        const n = nodes[i];
+        if (!n.active) continue;
+        const dx = worldPos.x - n.x;
+        const dy = worldPos.y - n.y;
+        if (dx * dx + dy * dy <= (n.radius + 8) * (n.radius + 8)) {
+          return n;
+        }
+      }
+      return null;
+    }
+
+    function setupCanvasEvents() {
+      networkCanvas.addEventListener("mousedown", e => {
+        const wPos = screenToWorld(e.clientX, e.clientY);
+        const hit = findNodeAt(wPos);
+        if (hit) {
+          isDraggingNode = hit;
+          selectActor(hit.id);
+        } else {
+          isPanning = true;
+          panStart = { x: e.clientX - camera.x, y: e.clientY - camera.y };
+        }
+      });
+
+      window.addEventListener("mousemove", e => {
+        if (isDraggingNode) {
+          const wPos = screenToWorld(e.clientX, e.clientY);
+          isDraggingNode.x = wPos.x;
+          isDraggingNode.y = wPos.y;
+          isDraggingNode.vx = 0;
+          isDraggingNode.vy = 0;
+        } else if (isPanning) {
+          camera.x = e.clientX - panStart.x;
+          camera.y = e.clientY - panStart.y;
+        } else {
+          const wPos = screenToWorld(e.clientX, e.clientY);
+          const hit = findNodeAt(wPos);
+          hoveredNodeId = hit ? hit.id : null;
+          networkCanvas.style.cursor = hit ? "pointer" : "grab";
+        }
+      });
+
+      window.addEventListener("mouseup", () => {
+        isDraggingNode = null;
+        isPanning = false;
+      });
+
+      networkCanvas.addEventListener("wheel", e => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.1 : 0.9;
+        camera.scale = Math.min(2.6, Math.max(0.45, camera.scale * factor));
+      }, { passive: false });
+    }
+
+    // =========================================================================
+    // CONTROLO DO SLIDER DUPLO TEMPORAL
+    // =========================================================================
+    function updateSliderVisuals() {
+      const total = BOOKS_DB[currentBookKey].totalChunks;
+      const leftPct = ((startChunk - 1) / (total - 1 || 1)) * 100;
+      const rightPct = ((endChunk - 1) / (total - 1 || 1)) * 100;
+
+      const sel = document.getElementById("sliderSelection");
+      const thumbStart = document.getElementById("thumbStart");
+      const thumbEnd = document.getElementById("thumbEnd");
+
+      sel.style.left = leftPct + "%";
+      sel.style.width = Math.max(0, rightPct - leftPct) + "%";
+      thumbStart.style.left = leftPct + "%";
+      thumbEnd.style.left = rightPct + "%";
+    }
+
+    function setupSliderEvents() {
+      const track = document.getElementById("sliderTrack");
+      const thumbStart = document.getElementById("thumbStart");
+      const thumbEnd = document.getElementById("thumbEnd");
+      const sel = document.getElementById("sliderSelection");
+
+      let dragMode = null;
+      let initialStart = 1;
+      let initialEnd = 20;
+      let initialClientX = 0;
+
+      function clientXToChunk(clientX) {
+        const rect = track.getBoundingClientRect();
+        const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+        const total = BOOKS_DB[currentBookKey].totalChunks;
+        return Math.round(ratio * (total - 1)) + 1;
+      }
+
+      thumbStart.addEventListener("mousedown", e => {
+        e.stopPropagation();
+        dragMode = "start";
+      });
+
+      thumbEnd.addEventListener("mousedown", e => {
+        e.stopPropagation();
+        dragMode = "end";
+      });
+
+      sel.addEventListener("mousedown", e => {
+        e.stopPropagation();
+        dragMode = "window";
+        initialStart = startChunk;
+        initialEnd = endChunk;
+        initialClientX = e.clientX;
+      });
+
+      track.addEventListener("mousedown", e => {
+        const clickedChunk = clientXToChunk(e.clientX);
+        if (Math.abs(clickedChunk - startChunk) < Math.abs(clickedChunk - endChunk)) {
+          startChunk = Math.min(clickedChunk, endChunk);
+        } else {
+          endChunk = Math.max(clickedChunk, startChunk);
+        }
+        updateAllViews();
+      });
+
+      window.addEventListener("mousemove", e => {
+        if (!dragMode) return;
+        const total = BOOKS_DB[currentBookKey].totalChunks;
+
+        if (dragMode === "start") {
+          startChunk = Math.min(clientXToChunk(e.clientX), endChunk);
+          updateAllViews();
+        } else if (dragMode === "end") {
+          endChunk = Math.max(clientXToChunk(e.clientX), startChunk);
+          updateAllViews();
+        } else if (dragMode === "window") {
+          const rect = track.getBoundingClientRect();
+          const deltaChunks = Math.round(((e.clientX - initialClientX) / rect.width) * (total - 1));
+          const span = initialEnd - initialStart;
+          let nextStart = initialStart + deltaChunks;
+          if (nextStart < 1) nextStart = 1;
+          if (nextStart + span > total) nextStart = total - span;
+          startChunk = nextStart;
+          endChunk = nextStart + span;
+          updateAllViews();
+        }
+      });
+
+      window.addEventListener("mouseup", () => {
+        dragMode = null;
+      });
+    }
+
+    // =========================================================================
+    // EVENTOS DE BOTÕES & ANALISADOR AUTOMÁTICO DE NOVOS TEXTOS
+    // =========================================================================
+    function setupUIEvents() {
+      bookSelector.onchange = () => loadBook(bookSelector.value);
+
+      document.getElementById("zoomInBtn").onclick = () => {
+        camera.scale = Math.min(2.6, camera.scale * 1.2);
+      };
+      document.getElementById("zoomOutBtn").onclick = () => {
+        camera.scale = Math.max(0.45, camera.scale * 0.82);
+      };
+      document.getElementById("resetViewBtn").onclick = () => {
+        camera = { x: 0, y: 0, scale: 1 };
+      };
+      document.getElementById("clearSelectionBtn").onclick = () => {
+        const firstKey = Object.keys(BOOKS_DB[currentBookKey].characters)[0];
+        if (firstKey) selectActor(firstKey);
+      };
+
+      document.getElementById("prevWindowBtn").onclick = () => {
+        const span = endChunk - startChunk;
+        startChunk = Math.max(1, startChunk - Math.max(1, Math.floor(span / 2)));
+        endChunk = startChunk + span;
+        updateAllViews();
+      };
+      document.getElementById("fullWindowBtn").onclick = () => {
+        startChunk = 1;
+        endChunk = BOOKS_DB[currentBookKey].totalChunks;
+        updateAllViews();
+      };
+
+      // Modal Upload
+      const modal = document.getElementById("uploadModal");
+      document.getElementById("openUploadBtn").onclick = () => modal.classList.add("open");
+      document.getElementById("closeModalBtn").onclick = () => modal.classList.remove("open");
+
+      document.getElementById("txtFileInput").onchange = e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        if (!document.getElementById("newBookTitle").value) {
+          document.getElementById("newBookTitle").value = file.name.replace(/\.txt$/i, "");
+        }
+        const reader = new FileReader();
+        reader.onload = ev => {
+          document.getElementById("newBookText").value = ev.target.result;
+        };
+        reader.readAsText(file);
+      };
+
+      document.getElementById("processBookBtn").onclick = () => {
+        const title = document.getElementById("newBookTitle").value.trim() || "Obra Personalizada";
+        const rawText = document.getElementById("newBookText").value.trim();
+        if (rawText.length < 40) {
+          alert("Insira um texto mais longo para extrair personagens e diálogos.");
+          return;
+        }
+        const parsedBook = parseCustomBookText(title, rawText);
+        const newKey = "custom_" + Date.now();
+        BOOKS_DB[newKey] = parsedBook;
+        populateBookSelector();
+        loadBook(newKey);
+        modal.classList.remove("open");
+      };
+    }
+
+    function parseCustomBookText(title, text) {
+      const totalChunks = 16;
+      const chunkSize = Math.ceil(text.length / totalChunks);
+      const chunks = [];
+      for (let i = 0; i < totalChunks; i++) {
+        chunks.push(text.slice(i * chunkSize, (i + 1) * chunkSize));
+      }
+
+      // Detetar nomes próprios frequentes
+      const stopWords = new Set(["O","A","Os","As","Um","Uma","De","Do","Da","Em","No","Na","Por","Para","Com","Que","Se","Mas","Como","Não","Sim","Eu","Ele","Ela","Nós","Eles","Elas","Quando","Onde","Porque","Meu","Minha","Seu","Sua","Capítulo","Parte"]);
+      const freq = {};
+      const matches = text.match(/\b[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]{2,}\b/g) || [];
+      matches.forEach(w => {
+        if (!stopWords.has(w)) freq[w] = (freq[w] || 0) + 1;
+      });
+
+      const topNames = Object.entries(freq)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 10)
+        .map(entry => entry[0]);
+
+      const characters = {};
+      const interactions = [];
+
+      topNames.forEach((name, idx) => {
+        const id = "char_" + idx;
+        const factWeights = {};
+        let introChunk = 1;
+        let foundIntro = false;
+        const dialogues = [];
+
+        chunks.forEach((chunkText, cIdx) => {
+          const cNum = cIdx + 1;
+          const count = (chunkText.match(new RegExp("\\b" + name + "\\b", "g")) || []).length;
+          if (count > 0) {
+            if (!foundIntro) { introChunk = cNum; foundIntro = true; }
+            factWeights[cNum] = Math.min(6, count);
+
+            // Extrair frases com travessão ou aspas perto do nome
+            const sentences = chunkText.split(/(?<=[.!?])\s+/);
+            for (const s of sentences) {
+              if (s.includes(name) && (s.includes("—") || s.includes("«") || s.includes("\"") || s.length > 45) && dialogues.length < 4) {
+                const partner = topNames.find(other => other !== name && s.includes(other)) || "Narrativa";
+                dialogues.push({
+                  chunk: cNum,
+                  withName: partner,
+                  sentiment: s.includes("!") || s.includes("?") ? "tension" : "affection",
+                  quote: "«" + s.trim().slice(0, 190) + (s.length > 190 ? "..." : "") + "»",
+                  context: `Excerto extraído do trecho ${cNum}/${totalChunks}`
+                });
+              }
+            }
+          }
+        });
+
+        characters[id] = {
+          id,
+          name,
+          short: name[0],
+          role: `Personagem identificada (${freq[name]} menções)`,
+          bio: `Personagem extraída automaticamente da análise textual de "${title}", com presença ativa a partir do trecho ${introChunk}.`,
+          traits: [`${freq[name]} ocorrências`, `Introdução: Trecho ${introChunk}`, idx < 3 ? "Núcleo Central" : "Secundário"],
+          introChunk,
+          factWeights,
+          dialogues
+        };
+      });
+
+      // Co-ocorrência por trecho para gerar arestas
+      const charIds = Object.keys(characters);
+      for (let c = 1; c <= totalChunks; c++) {
+        for (let i = 0; i < charIds.length; i++) {
+          for (let j = i + 1; j < charIds.length; j++) {
+            const wA = characters[charIds[i]].factWeights[c] || 0;
+            const wB = characters[charIds[j]].factWeights[c] || 0;
+            if (wA > 0 && wB > 0) {
+              interactions.push({
+                source: charIds[i],
+                target: charIds[j],
+                chunk: c,
+                sentiment: (i + j + c) % 3 === 0 ? "tension" : "affection",
+                weight: Math.min(5, Math.round((wA + wB) / 2))
+              });
+            }
+          }
+        }
+      }
+
+      return {
+        title,
+        totalChunks,
+        shortcuts: [
+          { label: "Tudo", start: 1, end: totalChunks },
+          { label: "1ª Metade", start: 1, end: Math.floor(totalChunks / 2) },
+          { label: "2ª Metade", start: Math.floor(totalChunks / 2) + 1, end: totalChunks }
+        ],
+        characters,
+        interactions
+      };
+    }
+
+    function resizeAllCanvases() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = networkCanvas.getBoundingClientRect();
+      networkCanvas.width = rect.width * dpr;
+      networkCanvas.height = rect.height * dpr;
+      renderHistograms();
+    }
+
+    init();
+  </script>
+</body>
+</html>
 
