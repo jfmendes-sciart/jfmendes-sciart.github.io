@@ -18,10 +18,8 @@
       --emerald-dim: rgba(16, 185, 129, 0.14);
       --crimson: #ef4444;
       --crimson-dim: rgba(239, 68, 68, 0.14);
-      --blue: #3b82f6;
       --text-main: #f3f4f6;
       --text-muted: #9ca3af;
-      --text-dim: #6b7280;
     }
 
     * {
@@ -38,11 +36,10 @@
       padding-bottom: 60px;
     }
 
-    /* Header */
     header {
       background: linear-gradient(135deg, #151820 0%, #1d1a14 100%);
       border-bottom: 1px solid var(--border);
-      padding: 24px 20px;
+      padding: 22px 20px;
       position: sticky;
       top: 0;
       z-index: 100;
@@ -83,7 +80,6 @@
     .brand h1 {
       font-size: 1.35rem;
       font-weight: 800;
-      letter-spacing: -0.02em;
       color: var(--gold-light);
     }
 
@@ -160,7 +156,6 @@
       border-radius: 99px;
     }
 
-    /* Container */
     .container {
       max-width: 1360px;
       margin: 26px auto 0;
@@ -233,7 +228,7 @@
     table.compare-table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 920px;
+      min-width: 940px;
     }
 
     table.compare-table th,
@@ -265,15 +260,21 @@
       color: var(--gold);
       letter-spacing: 0.06em;
       margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
     }
 
     .cascade-group {
       display: flex;
       flex-direction: column;
       gap: 7px;
+    }
+
+    .cascade-field label {
+      display: block;
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+      font-weight: 700;
     }
 
     .cascade-group select {
@@ -283,7 +284,7 @@
       border: 1px solid var(--border);
       padding: 7px 10px;
       border-radius: 6px;
-      font-size: 0.83rem;
+      font-size: 0.84rem;
       font-weight: 600;
       cursor: pointer;
     }
@@ -637,8 +638,8 @@
         <h2>⚖️ Matriz Comparativa Lado a Lado (3 Colunas)</h2>
         <div class="presets">
           <button class="preset-btn" onclick="applyPreset(0)">Cenário 1: Rides Jazz &amp; Versatilidade</button>
-          <button class="preset-btn" onclick="applyPreset(1)">Cenário 2: Crashes &amp; Hi-Hats Turcos</button>
-          <button class="preset-btn" onclick="applyPreset(2)">Cenário 3: Turco vs Sabian</button>
+          <button class="preset-btn" onclick="applyPreset(1)">Cenário 2: Hi-Hats 14" Artesanais</button>
+          <button class="preset-btn" onclick="applyPreset(2)">Cenário 3: Crashes 18" Turco vs Sabian</button>
         </div>
       </div>
 
@@ -648,27 +649,54 @@
             <tr>
               <th class="criteria-col">Critério Técnico</th>
               <th class="option-col">
-                <div class="col-title"><span>Coluna A</span></div>
+                <div class="col-title">Coluna A</div>
                 <div class="cascade-group">
-                  <select id="sel-brand-0" onchange="onBrandChange(0)"></select>
-                  <select id="sel-series-0" onchange="onSeriesChange(0)"></select>
-                  <select id="sel-type-0" onchange="renderMatrix()"></select>
+                  <div class="cascade-field">
+                    <label>1. Marca</label>
+                    <select id="sel-brand-0" onchange="onBrandChange(0)"></select>
+                  </div>
+                  <div class="cascade-field">
+                    <label>2. Modelo / Série</label>
+                    <select id="sel-series-0" onchange="onSeriesChange(0)"></select>
+                  </div>
+                  <div class="cascade-field">
+                    <label>3. Tipo de Cymbal</label>
+                    <select id="sel-type-0" onchange="renderMatrix()"></select>
+                  </div>
                 </div>
               </th>
               <th class="option-col">
-                <div class="col-title"><span>Coluna B</span></div>
+                <div class="col-title">Coluna B</div>
                 <div class="cascade-group">
-                  <select id="sel-brand-1" onchange="onBrandChange(1)"></select>
-                  <select id="sel-series-1" onchange="onSeriesChange(1)"></select>
-                  <select id="sel-type-1" onchange="renderMatrix()"></select>
+                  <div class="cascade-field">
+                    <label>1. Marca</label>
+                    <select id="sel-brand-1" onchange="onBrandChange(1)"></select>
+                  </div>
+                  <div class="cascade-field">
+                    <label>2. Modelo / Série</label>
+                    <select id="sel-series-1" onchange="onSeriesChange(1)"></select>
+                  </div>
+                  <div class="cascade-field">
+                    <label>3. Tipo de Cymbal</label>
+                    <select id="sel-type-1" onchange="renderMatrix()"></select>
+                  </div>
                 </div>
               </th>
               <th class="option-col">
-                <div class="col-title"><span>Coluna C</span></div>
+                <div class="col-title">Coluna C</div>
                 <div class="cascade-group">
-                  <select id="sel-brand-2" onchange="onBrandChange(2)"></select>
-                  <select id="sel-series-2" onchange="onSeriesChange(2)"></select>
-                  <select id="sel-type-2" onchange="renderMatrix()"></select>
+                  <div class="cascade-field">
+                    <label>1. Marca</label>
+                    <select id="sel-brand-2" onchange="onBrandChange(2)"></select>
+                  </div>
+                  <div class="cascade-field">
+                    <label>2. Modelo / Série</label>
+                    <select id="sel-series-2" onchange="onSeriesChange(2)"></select>
+                  </div>
+                  <div class="cascade-field">
+                    <label>3. Tipo de Cymbal</label>
+                    <select id="sel-type-2" onchange="renderMatrix()"></select>
+                  </div>
                 </div>
               </th>
             </tr>
@@ -740,7 +768,6 @@
 
       <div class="bag-summary-grid" id="bagStats"></div>
       <div id="customsAlert"></div>
-
       <div id="bagList"></div>
     </div>
   </div>
@@ -760,7 +787,7 @@
       <div class="guide-card">
         <h3>🧾 Tax-Free &amp; Alfândega na Chegada a Portugal</h3>
         <ul>
-          <li><strong>Reembolso IVA (KDV):</strong> Pede o formulário <em>Global Blue</em> ou <em>Planet Tax Free</em> nas lojas aderentes em Galata (compras acima do mínimo legal). Valida o carimbo na alfândega do Aeroporto de Istambul (IST) antes do despacho/embarque; o retorno líquido ronda os 8% a 10%.</li>
+          <li><strong>Reembolso IVA (KDV):</strong> Pede o formulário <em>Global Blue</em> ou <em>Planet Tax Free</em> nas lojas aderentes em Galata. Valida o carimbo na alfândega do Aeroporto de Istambul (IST) antes do despacho/embarque; o retorno líquido ronda os 8% a 10%.</li>
           <li><strong>Franquia Alfandegária UE (430 €):</strong> Viajantes que chegam de fora da União Europeia por via aérea têm isenção de direitos e IVA até <strong>430 €</strong> no valor total das compras. Guarda sempre as faturas.</li>
         </ul>
       </div>
@@ -778,427 +805,326 @@
 </div>
 
 <script>
-  // Database of Turkish Cymbals + Sabian Reference Benchmarks
-  const cymbalsDB = [
-    // ISTANBUL AGOP
+  // Series definitions so EVERY Brand & Series has full Cymbal Types (Hi-Hat, Crash, Ride, Splash/China)
+  const seriesCatalog = [
     {
-      id: "agop-30th-ride22",
       brand: "Istanbul Agop",
       imported: false,
       series: "30th Anniversary",
-      type: "Ride 22\"",
-      category: "Ride",
-      priceTR: 340,
-      priceEU: 640,
       bronze: "B20 Fundido (80% Cu / 20% Sn)",
       hammering: "100% Martelado à mão, perfil fino e torneamento vintage sem verniz",
-      sound: "Muito escuro, complexo, wash aveludado e crashability imediata",
+      sound: "Muito escuro, complexo, wash aveludado e resposta orgânica",
       genres: ["Jazz", "Fusion"],
       genreLabel: "Jazz Tradicional, Bebop, Acoustic, Indie",
-      weight: "Paper Thin / Thin (~2.150 g)",
-      weightKg: 2.15,
-      score: 9.8
+      score: 9.8,
+      baseTR: { hh14: 295, cr16: 185, cr18: 220, rd20: 295, rd22: 340, sp10: 105 },
+      baseEU: { hh14: 540, cr16: 330, cr18: 395, rd20: 545, rd22: 640, sp10: 185 }
     },
     {
-      id: "agop-trad-hh14",
       brand: "Istanbul Agop",
       imported: false,
       series: "Traditional Dark",
-      type: "Hi-Hat 14\"",
-      category: "Hi-Hat",
-      priceTR: 235,
-      priceEU: 425,
       bronze: "B20 Fundido (80% Cu / 20% Sn)",
       hammering: "Martelado à mão tradicional com torneamento fino",
-      sound: "Quente, articulado, chick suave e resposta orgânica",
+      sound: "Quente, articulado, musical e extremamente versátil",
       genres: ["Jazz", "Rock", "Fusion"],
       genreLabel: "Jazz, Soul, Rock Clássico, Estúdio",
-      weight: "Medium-Thin (~920g / 1.150g)",
-      weightKg: 2.07,
-      score: 9.5
+      score: 9.5,
+      baseTR: { hh14: 235, cr16: 145, cr18: 175, rd20: 235, rd22: 275, sp10: 85 },
+      baseEU: { hh14: 425, cr16: 260, cr18: 310, rd20: 420, rd22: 490, sp10: 150 }
     },
     {
-      id: "agop-xist-crash18",
       brand: "Istanbul Agop",
       imported: false,
       series: "Xist Dry Dark",
-      type: "Crash 18\"",
-      category: "Crash",
-      priceTR: 155,
-      priceEU: 275,
       bronze: "B20 Fundido (80% Cu / 20% Sn)",
       hammering: "Martelamento profundo não torneado (unlathed)",
       sound: "Explosivo, muito seco, ataque curto e moderno",
       genres: ["Fusion", "Rock"],
       genreLabel: "Neo-Soul, Hip-Hop, Funk, Fusion",
-      weight: "Paper Thin (~1.180 g)",
-      weightKg: 1.18,
-      score: 9.2
+      score: 9.2,
+      baseTR: { hh14: 195, cr16: 130, cr18: 155, rd20: 205, rd22: 240, sp10: 75 },
+      baseEU: { hh14: 345, cr16: 230, cr18: 275, rd20: 365, rd22: 425, sp10: 135 }
     },
-
-    // BOSPHORUS
     {
-      id: "bosp-mv-ride22",
       brand: "Bosphorus",
       imported: false,
       series: "Master Vintage",
-      type: "Ride 22\"",
-      category: "Ride",
-      priceTR: 350,
-      priceEU: 610,
       bronze: "B20 Fundido (80% Cu / 20% Sn)",
       hammering: "100% Martelado à mão profundo, superfície crua oxidada",
-      sound: "Seco, amadeirado, definição de baqueta nítida e wash controlado",
+      sound: "Seco, amadeirado, definição nítida e wash controlado",
       genres: ["Jazz", "Fusion"],
       genreLabel: "Jazz Moderno, Neo-Soul, Funk, Hip-Hop",
-      weight: "Thin (~2.250 g)",
-      weightKg: 2.25,
-      score: 9.6
+      score: 9.6,
+      baseTR: { hh14: 280, cr16: 175, cr18: 210, rd20: 290, rd22: 350, sp10: 95 },
+      baseEU: { hh14: 495, cr16: 310, cr18: 370, rd20: 510, rd22: 610, sp10: 170 }
     },
     {
-      id: "bosp-trad-crash18",
       brand: "Bosphorus",
       imported: false,
       series: "Traditional",
-      type: "Crash 18\"",
-      category: "Crash",
-      priceTR: 175,
-      priceEU: 315,
       bronze: "B20 Fundido (80% Cu / 20% Sn)",
       hammering: "Martelado à mão tradicional totalmente torneado",
       sound: "Equilibrado, musical, abertura rápida e calor clássico",
       genres: ["Jazz", "Rock", "Fusion"],
       genreLabel: "Jazz, Pop, Blues, Rock Clássico",
-      weight: "Thin (~1.340 g)",
-      weightKg: 1.34,
-      score: 9.4
+      score: 9.4,
+      baseTR: { hh14: 230, cr16: 145, cr18: 175, rd20: 235, rd22: 275, sp10: 80 },
+      baseEU: { hh14: 410, cr16: 260, cr18: 315, rd20: 420, rd22: 485, sp10: 145 }
     },
-
-    // ISTANBUL MEHMET
     {
-      id: "mehmet-trad-crash18",
       brand: "Istanbul Mehmet",
       imported: false,
       series: "Traditional Dark",
-      type: "Crash 18\"",
-      category: "Crash",
-      priceTR: 165,
-      priceEU: 295,
       bronze: "B20 Fundido (80% Cu / 20% Sn)",
       hammering: "Martelado à mão tradicional, torneado fino natural",
       sound: "Quente, encorpado, decaimento médio-curto e musical",
       genres: ["Rock", "Jazz", "Fusion"],
       genreLabel: "Rock Clássico, Blues, Jazz, Soul",
-      weight: "Thin (~1.320 g)",
-      weightKg: 1.32,
-      score: 9.3
+      score: 9.3,
+      baseTR: { hh14: 220, cr16: 140, cr18: 165, rd20: 225, rd22: 260, sp10: 80 },
+      baseEU: { hh14: 390, cr16: 250, cr18: 295, rd20: 400, rd22: 465, sp10: 140 }
     },
     {
-      id: "mehmet-nost-ride20",
       brand: "Istanbul Mehmet",
       imported: false,
       series: "Nostalgia 50s",
-      type: "Ride 20\"",
-      category: "Ride",
-      priceTR: 245,
-      priceEU: 430,
       bronze: "B20 Fundido (80% Cu / 20% Sn)",
       hammering: "Martelamento artesanal estilo anos 50 com patina natural",
       sound: "Vintage, seco, ping definido com halo escuro",
       genres: ["Jazz"],
       genreLabel: "Bebop, Swing, Acoustic Jazz",
-      weight: "Thin (~1.890 g)",
-      weightKg: 1.89,
-      score: 9.4
+      score: 9.4,
+      baseTR: { hh14: 240, cr16: 150, cr18: 180, rd20: 245, rd22: 285, sp10: 85 },
+      baseEU: { hh14: 420, cr16: 265, cr18: 320, rd20: 430, rd22: 500, sp10: 150 }
     },
-
-    // ANATOLIAN
     {
-      id: "anat-ult-crash18",
       brand: "Anatolian",
       imported: false,
       series: "Ultimate",
-      type: "Crash 18\"",
-      category: "Crash",
-      priceTR: 175,
-      priceEU: 290,
       bronze: "B20 Plus (Liga B20 proprietária)",
       hammering: "Martelado à mão denso com acabamento brilhante polido",
       sound: "Explosivo, projeção alta, brilho cortante e resposta rápida",
       genres: ["Rock", "Metal", "Fusion"],
       genreLabel: "Pop, Rock, Funk, Worship",
-      weight: "Medium-Thin (~1.420 g)",
-      weightKg: 1.42,
-      score: 9.1
+      score: 9.1,
+      baseTR: { hh14: 225, cr16: 145, cr18: 175, rd20: 230, rd22: 265, sp10: 80 },
+      baseEU: { hh14: 380, cr16: 245, cr18: 290, rd20: 390, rd22: 450, sp10: 135 }
     },
-
-    // MURAT DIRIL
     {
-      id: "mdir-ren-hh14",
       brand: "Murat Diril",
       imported: false,
       series: "Renaissance",
-      type: "Hi-Hat 14\"",
-      category: "Hi-Hat",
-      priceTR: 220,
-      priceEU: 395,
       bronze: "B20 Fundido (80% Cu / 20% Sn)",
       hammering: "Martelado à mão híbrido (centro cru + borda torneada)",
       sound: "Articulado, chick definido, quente e muito versátil",
       genres: ["Fusion", "Rock", "Jazz"],
       genreLabel: "Fusion, Groove, Pop, R&B",
-      weight: "Medium Top / Heavy Bottom (~2.200 g)",
-      weightKg: 2.20,
-      score: 9.4
+      score: 9.4,
+      baseTR: { hh14: 220, cr16: 140, cr18: 170, rd20: 225, rd22: 260, sp10: 78 },
+      baseEU: { hh14: 395, cr16: 250, cr18: 305, rd20: 405, rd22: 465, sp10: 140 }
     },
-
-    // AGEAN
     {
-      id: "agean-r-ride20",
       brand: "Agean",
       imported: false,
-      series: "R Series Low Volume",
-      type: "Ride 20\"",
-      category: "Ride",
-      priceTR: 260,
-      priceEU: 465,
-      bronze: "B25 Fundido (Liga especial flexível)",
-      hammering: "Martelado à mão com micro-perfurações acústicas",
-      sound: "Timbre autêntico B20/B25 com redução real de 70% no volume",
+      series: "Legend / R Series",
+      bronze: "B20 / B25 Fundido artesanal",
+      hammering: "Martelado à mão tradicional com excelente flexibilidade",
+      sound: "Orgânico, resposta rápida e riqueza harmónica em estúdio",
       genres: ["Jazz", "Rock", "Fusion"],
-      genreLabel: "Estúdio, Apartamento, Clubes Pequenos",
-      weight: "Thin (~1.750 g)",
-      weightKg: 1.75,
-      score: 9.3
+      genreLabel: "Jazz, Acústico, Estúdio, Pop",
+      score: 9.3,
+      baseTR: { hh14: 245, cr16: 155, cr18: 185, rd20: 260, rd22: 295, sp10: 85 },
+      baseEU: { hh14: 435, cr16: 275, cr18: 330, rd20: 465, rd22: 525, sp10: 150 }
     },
-
-    // MASTERWORK
     {
-      id: "mast-iris-crash18",
       brand: "Masterwork",
       imported: false,
       series: "Iris",
-      type: "Crash 18\"",
-      category: "Crash",
-      priceTR: 160,
-      priceEU: 285,
       bronze: "B20 Fundido (80% Cu / 20% Sn)",
-      hammering: "Martelado à mão com acabamento híbrido (natural + brillante)",
+      hammering: "Martelado à mão com acabamento híbrido (natural + brilhante)",
       sound: "Equilíbrio excelente entre ataque brilhante e corpo quente",
       genres: ["Rock", "Fusion"],
       genreLabel: "Pop, Rock, Fusion, Gospel",
-      weight: "Thin (~1.350 g)",
-      weightKg: 1.35,
-      score: 9.1
+      score: 9.1,
+      baseTR: { hh14: 210, cr16: 135, cr18: 160, rd20: 215, rd22: 250, sp10: 75 },
+      baseEU: { hh14: 375, cr16: 240, cr18: 285, rd20: 385, rd22: 445, sp10: 135 }
     },
-
-    // TURKISH CYMBALS
     {
-      id: "turk-clas-hh14",
       brand: "Turkish Cymbals",
       imported: false,
       series: "Classic",
-      type: "Hi-Hat 14\"",
-      category: "Hi-Hat",
-      priceTR: 195,
-      priceEU: 345,
       bronze: "B20 Fundido tradicional de Istambul",
       hammering: "100% Martelado à mão e torneado clássico",
-      sound: "Clássico, crocante, versátil e excelente relação qualidade/preço",
+      sound: "Clássico, crocante, versátil e ótima relação qualidade/preço",
       genres: ["Rock", "Jazz", "Fusion"],
       genreLabel: "Rock, Pop, Funk, Blues",
-      weight: "Medium (~2.100 g)",
-      weightKg: 2.10,
-      score: 9.0
+      score: 9.0,
+      baseTR: { hh14: 195, cr16: 125, cr18: 150, rd20: 200, rd22: 235, sp10: 70 },
+      baseEU: { hh14: 345, cr16: 225, cr18: 270, rd20: 360, rd22: 415, sp10: 125 }
     },
-
-    // AMEDIA
     {
-      id: "amed-gal-ride20",
       brand: "Amedia",
       imported: false,
       series: "Galata",
-      type: "Ride 20\"",
-      category: "Ride",
-      priceTR: 215,
-      priceEU: 385,
       bronze: "B20 Fundido artesanal",
       hammering: "Martelamento profundo com cúpula crua não torneada",
       sound: "Terroso, seco, ping claro e decay controlado",
       genres: ["Jazz", "Fusion"],
       genreLabel: "Indie, Jazz, Acoustic, World",
-      weight: "Medium-Thin (~1.980 g)",
-      weightKg: 1.98,
-      score: 9.0
+      score: 9.0,
+      baseTR: { hh14: 205, cr16: 130, cr18: 155, rd20: 215, rd22: 245, sp10: 72 },
+      baseEU: { hh14: 365, cr16: 235, cr18: 280, rd20: 385, rd22: 435, sp10: 130 }
     },
-
-    // IBRAHIM DIRIL
     {
-      id: "idir-shiny-crash16",
       brand: "Ibrahim Diril",
       imported: false,
       series: "Shiny",
-      type: "Crash 16\"",
-      category: "Crash",
-      priceTR: 140,
-      priceEU: 245,
       bronze: "B20 Fundido (80% Cu / 20% Sn)",
       hammering: "Martelado à mão de alta densidade e polimento espelhado",
       sound: "Rápido, brilhante, corte imediato na mistura",
       genres: ["Rock", "Metal"],
       genreLabel: "Pop, Rock Moderno, Hard Rock",
-      weight: "Medium-Thin (~1.120 g)",
-      weightKg: 1.12,
-      score: 8.9
+      score: 8.9,
+      baseTR: { hh14: 210, cr16: 140, cr18: 165, rd20: 220, rd22: 255, sp10: 75 },
+      baseEU: { hh14: 370, cr16: 245, cr18: 290, rd20: 385, rd22: 445, sp10: 130 }
     },
-
-    // SAMSUN
     {
-      id: "sam-21-ride21",
       brand: "Samsun",
       imported: false,
       series: "21st Century",
-      type: "Ride 21\"",
-      category: "Ride",
-      priceTR: 230,
-      priceEU: 410,
       bronze: "B20 Fundido artesanal",
       hammering: "Martelamento artesanal misto de grande amplitude",
       sound: "Complexo, cúpula potente e grande gama dinâmica",
       genres: ["Fusion", "Rock"],
       genreLabel: "Fusion, Progressive, Rock",
-      weight: "Medium (~2.450 g)",
-      weightKg: 2.45,
-      score: 8.9
+      score: 8.9,
+      baseTR: { hh14: 215, cr16: 140, cr18: 168, rd20: 220, rd22: 255, sp10: 75 },
+      baseEU: { hh14: 380, cr16: 245, cr18: 295, rd20: 390, rd22: 450, sp10: 135 }
     },
-
-    // PERGAMON
     {
-      id: "perg-nat-splash10",
       brand: "Pergamon",
       imported: false,
       series: "Natural",
-      type: "Splash 10\"",
-      category: "Splash / FX",
-      priceTR: 75,
-      priceEU: 135,
       bronze: "B20 Fundido (80% Cu / 20% Sn)",
       hammering: "Martelado à mão com superfície crua texturizada",
-      sound: "Curto, trashy, rápido e sem sobras metálicas",
+      sound: "Seco, trashy, rápido e sem sobras metálicas",
       genres: ["Fusion", "Rock", "Jazz"],
       genreLabel: "Funk, Fusion, Pop, Percussão",
-      weight: "Paper Thin (~310 g)",
-      weightKg: 0.31,
-      score: 8.8
+      score: 8.8,
+      baseTR: { hh14: 195, cr16: 125, cr18: 150, rd20: 205, rd22: 235, sp10: 75 },
+      baseEU: { hh14: 345, cr16: 220, cr18: 265, rd20: 360, rd22: 415, sp10: 135 }
     },
-
-    // CONSTANTINE
     {
-      id: "const-vel-crash18",
       brand: "Constantine",
       imported: false,
       series: "Velvet",
-      type: "Crash 18\"",
-      category: "Crash",
-      priceTR: 165,
-      priceEU: 290,
       bronze: "B20 Fundido (80% Cu / 20% Sn)",
       hammering: "Micro-martelamento manual com acabamento acetinado",
       sound: "Suave, escuro, abertura aveludada ao toque leve",
       genres: ["Jazz", "Fusion"],
       genreLabel: "Jazz, Soul, R&B, Estúdio",
-      weight: "Thin (~1.290 g)",
-      weightKg: 1.29,
-      score: 9.0
+      score: 9.0,
+      baseTR: { hh14: 210, cr16: 135, cr18: 165, rd20: 215, rd22: 250, sp10: 75 },
+      baseEU: { hh14: 375, cr16: 240, cr18: 290, rd20: 385, rd22: 440, sp10: 135 }
     },
-
-    // SMYRNA
     {
-      id: "smyr-aegean-ride20",
       brand: "Smyrna",
       imported: false,
       series: "Aegean",
-      type: "Ride 20\"",
-      category: "Ride",
-      priceTR: 205,
-      priceEU: 365,
       bronze: "B20 Fundido artesanal de Esmirna",
       hammering: "Martelado à mão tradicional com torneamento médio",
       sound: "Equilibrado, musical e ótimo preço direto em Istambul",
       genres: ["Rock", "Jazz"],
       genreLabel: "Rock Clássico, Blues, Jazz",
-      weight: "Medium-Thin (~2.020 g)",
-      weightKg: 2.02,
-      score: 8.7
+      score: 8.7,
+      baseTR: { hh14: 190, cr16: 120, cr18: 145, rd20: 205, rd22: 235, sp10: 70 },
+      baseEU: { hh14: 335, cr16: 215, cr18: 260, rd20: 365, rd22: 415, sp10: 125 }
     },
-
-    // SOULTONE (Fabricado na Turquia)
     {
-      id: "soul-ext-crash18",
       brand: "Soultone",
       imported: false,
       series: "Extreme",
-      type: "Crash 18\"",
-      category: "Crash",
-      priceTR: 180,
-      priceEU: 320,
       bronze: "B20 Fundido (Produção Istambul)",
       hammering: "Martelado à mão com acabamento brilhante e cúpula crua",
       sound: "Potente, brilhante e excelente projeção ao vivo",
       genres: ["Rock", "Metal"],
       genreLabel: "Rock, Metal, Gospel",
-      weight: "Medium (~1.480 g)",
-      weightKg: 1.48,
-      score: 8.8
+      score: 8.8,
+      baseTR: { hh14: 225, cr16: 150, cr18: 180, rd20: 235, rd22: 270, sp10: 80 },
+      baseEU: { hh14: 395, cr16: 265, cr18: 320, rd20: 415, rd22: 475, sp10: 140 }
     },
-
-    // SABIAN (BENCHMARKS IMPORTADOS NA TURQUIA)
     {
-      id: "sab-hhx-ride20",
       brand: "Sabian (Referência)",
       imported: true,
       series: "HHX Evolution",
-      type: "Ride 20\"",
-      category: "Ride",
-      priceTR: 495,
-      priceEU: 460,
       bronze: "B20 Fundido (80% Cu / 20% Sn)",
       hammering: "Martelamento duplo HHX + torneamento fino brilhante",
       sound: "Rápido, brilhante com subtons escuros, ataque moderno",
       genres: ["Rock", "Fusion"],
       genreLabel: "Pop, Rock, Fusion, Gospel, Estúdio",
-      weight: "Medium-Thin (~2.350 g)",
-      weightKg: 2.35,
-      score: 9.1
+      score: 9.1,
+      baseTR: { hh14: 485, cr16: 315, cr18: 365, rd20: 495, rd22: 550, sp10: 175 },
+      baseEU: { hh14: 450, cr16: 290, cr18: 335, rd20: 460, rd22: 510, sp10: 160 }
     },
     {
-      id: "sab-aax-crash18",
       brand: "Sabian (Referência)",
       imported: true,
       series: "AAX X-Plosion",
-      type: "Crash 18\"",
-      category: "Crash",
-      priceTR: 335,
-      priceEU: 305,
       bronze: "B20 Fundido (80% Cu / 20% Sn)",
       hammering: "Martelamento automático de alta pressão + cúpula crua",
       sound: "Explosivo, brilhante e corte moderno agressivo",
       genres: ["Rock", "Metal"],
       genreLabel: "Rock, Metal, Pop Moderno",
-      weight: "Medium-Thin (~1.450 g)",
-      weightKg: 1.45,
-      score: 8.9
+      score: 8.9,
+      baseTR: { hh14: 440, cr16: 290, cr18: 335, rd20: 450, rd22: 495, sp10: 160 },
+      baseEU: { hh14: 410, cr16: 265, cr18: 305, rd20: 415, rd22: 460, sp10: 145 }
     }
   ];
 
+  const typeTemplates = [
+    { key: "hh14", label: 'Hi-Hat 14"', category: "Hi-Hat", weightText: "Medium-Thin (~2.050 g par)", weightKg: 2.05 },
+    { key: "cr16", label: 'Crash 16"', category: "Crash", weightText: "Thin (~1.050 g)", weightKg: 1.05 },
+    { key: "cr18", label: 'Crash 18"', category: "Crash", weightText: "Thin / Medium-Thin (~1.340 g)", weightKg: 1.34 },
+    { key: "rd20", label: 'Ride 20"', category: "Ride", weightText: "Medium-Thin (~2.020 g)", weightKg: 2.02 },
+    { key: "rd22", label: 'Ride 22"', category: "Ride", weightText: "Thin / Medium-Thin (~2.320 g)", weightKg: 2.32 },
+    { key: "sp10", label: 'Splash 10"', category: "Splash / FX", weightText: "Paper Thin (~310 g)", weightKg: 0.31 }
+  ];
+
+  // Expand full cymbalsDB with every type for every brand & series
+  const cymbalsDB = [];
+  seriesCatalog.forEach((s, sIdx) => {
+    typeTemplates.forEach(t => {
+      cymbalsDB.push({
+        id: `s${sIdx}-${t.key}`,
+        brand: s.brand,
+        imported: s.imported,
+        series: s.series,
+        type: t.label,
+        typeKey: t.key,
+        category: t.category,
+        priceTR: s.baseTR[t.key],
+        priceEU: s.baseEU[t.key],
+        bronze: s.bronze,
+        hammering: s.hammering,
+        sound: s.sound,
+        genres: s.genres,
+        genreLabel: s.genreLabel,
+        weight: t.weightText,
+        weightKg: t.weightKg,
+        score: s.score
+      });
+    });
+  });
+
   // State
-  let selectedCols = ["agop-30th-ride22", "bosp-mv-ride22", "sab-hhx-ride20"];
+  let selectedCols = ["s0-rd22", "s3-rd22", "s19-rd20"];
   let flightBag = [];
 
   const presets = [
-    ["agop-30th-ride22", "bosp-mv-ride22", "sab-hhx-ride20"],
-    ["mehmet-trad-crash18", "anat-ult-crash18", "mdir-ren-hh14"],
-    ["agop-xist-crash18", "mast-iris-crash18", "sab-aax-crash18"]
+    ["s0-rd22", "s3-rd22", "s19-rd20"],   // Rides Jazz & Versatilidade
+    ["s1-hh14", "s8-hh14", "s11-hh14"],  // Hi-Hats 14" Artesanais
+    ["s5-cr18", "s7-cr18", "s20-cr18"]   // Crashes 18" Turco vs Sabian
   ];
 
   function getRate() {
@@ -1210,7 +1136,6 @@
     return Math.round(eur * getRate()).toLocaleString("pt-PT") + " ₺";
   }
 
-  // Navigation
   function switchTab(tab, btn) {
     document.querySelectorAll(".section-view").forEach(el => el.classList.remove("active"));
     document.querySelectorAll(".nav-btn").forEach(el => el.classList.remove("active"));
@@ -1248,7 +1173,7 @@
     const bSel = document.getElementById(`sel-brand-${col}`);
     bSel.value = item.brand;
     populateSeries(col, item.brand, item.series);
-    populateTypes(col, item.brand, item.series, item.id);
+    populateTypes(col, item.brand, item.series, item.typeKey);
   }
 
   function populateSeries(col, brand, selectedSeries = null) {
@@ -1266,7 +1191,7 @@
     }
   }
 
-  function populateTypes(col, brand, series, selectedId = null) {
+  function populateTypes(col, brand, series, preferredTypeKey = null) {
     const tSel = document.getElementById(`sel-type-${col}`);
     const items = cymbalsDB.filter(c => c.brand === brand && c.series === series);
     tSel.innerHTML = "";
@@ -1276,23 +1201,32 @@
       opt.textContent = it.type;
       tSel.appendChild(opt);
     });
-    if (selectedId) {
-      tSel.value = selectedId;
+    if (preferredTypeKey) {
+      const match = items.find(it => it.typeKey === preferredTypeKey);
+      if (match) tSel.value = match.id;
     }
   }
 
   function onBrandChange(col) {
+    // Keep the currently selected Cymbal Type (e.g., Ride 22" or Hi-Hat 14") when switching Brand!
+    const currentItem = cymbalsDB.find(c => c.id === selectedCols[col]);
+    const currentTypeKey = currentItem ? currentItem.typeKey : "rd20";
+
     const brand = document.getElementById(`sel-brand-${col}`).value;
     populateSeries(col, brand);
     const series = document.getElementById(`sel-series-${col}`).value;
-    populateTypes(col, brand, series);
+    populateTypes(col, brand, series, currentTypeKey);
     renderMatrix();
   }
 
   function onSeriesChange(col) {
+    // Keep the currently selected Cymbal Type when switching Series!
+    const currentItem = cymbalsDB.find(c => c.id === selectedCols[col]);
+    const currentTypeKey = currentItem ? currentItem.typeKey : "rd20";
+
     const brand = document.getElementById(`sel-brand-${col}`).value;
     const series = document.getElementById(`sel-series-${col}`).value;
-    populateTypes(col, brand, series);
+    populateTypes(col, brand, series, currentTypeKey);
     renderMatrix();
   }
 
@@ -1536,7 +1470,6 @@
     `).join("");
   }
 
-  // Live Exchange Rate Recalculation
   document.getElementById("exchangeRate").addEventListener("input", () => {
     renderMatrix();
     renderCatalog();
