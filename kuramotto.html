@@ -655,6 +655,8 @@
  */
 
 // Intrinsic parameters from Table 1 (rescaled in dimensionless units where Delta_1 = 1)
+// Dimensional periods: tau_1 = 25.1 h, tau_2 = 23.3 h => omega_bar_1 = 19.3, omega_bar_2 = 20.8
+// Scale factor: 1 hour = (25.1 * 19.3) / (2 * Math.PI) dimensionless time units
 const OMEGA_1 = 19.3;
 const OMEGA_2 = 20.8;
 const DELTA_1 = 1.0;
@@ -769,7 +771,7 @@ function applyScenario(sc) {
     state.K12 = 2.5; state.K21 = 0.25;
     state.K13 = 1.0; state.K24 = 0.2;
     state.protocolDay = 0.0;
-    state.psi = [0.0, 0.46, 0.02, 0.48];
+    state.psi = [0.0, 0.466, 0.0, 0.466];
   } else if (sc === 'll') {
     state.lesionRight = false;
     state.gammaB = -0.5;
@@ -797,14 +799,14 @@ function applyScenario(sc) {
   } else if (sc === 'protocol') {
     state.lesionRight = false;
     state.protocolDay = 0.0;
-    state.psi = [0.0, 0.46, 0.03, 0.49];
+    state.psi = [0.0, 0.466, 0.02, 0.486];
     syncProtocolCouplings();
   }
 
   if (!state.lesionRight) {
-    state.rho = [0.86, 0.64, 0.86, 0.64];
+    state.rho = [0.88, 0.65, 0.88, 0.65];
   } else {
-    state.rho[0] = 0.83; state.rho[1] = 0.61;
+    state.rho[0] = 0.835; state.rho[1] = 0.612;
     state.rho[2] = 0.0; state.rho[3] = 0.0;
   }
 
@@ -820,8 +822,8 @@ function toggleLesion() {
   } else {
     state.rho[2] = state.rho[0];
     state.rho[3] = state.rho[1];
-    state.psi[2] = state.psi[0] + (state.K13 < 0 ? Math.PI : 0.05);
-    state.psi[3] = state.psi[1] + (state.K24 < 0 ? Math.PI : 0.05);
+    state.psi[2] = state.psi[0] + (state.K13 < 0 ? Math.PI : 0.02);
+    state.psi[3] = state.psi[1] + (state.K24 < 0 ? Math.PI : 0.02);
   }
   updateButtonHighlights();
 }
@@ -833,13 +835,13 @@ function togglePlay() {
 
 function resetPhases() {
   const splitBias = (state.K12 < 0 || state.K13 < 0);
-  state.rho[0] = 0.85; state.rho[1] = 0.63;
+  state.rho[0] = 0.86; state.rho[1] = 0.64;
   state.psi[0] = 0.0;
-  state.psi[1] = splitBias ? 3.65 : 0.47;
+  state.psi[1] = splitBias ? 3.67 : 0.466;
   if (!state.lesionRight) {
-    state.rho[2] = 0.85; state.rho[3] = 0.63;
-    state.psi[2] = splitBias ? Math.PI + 0.04 : 0.04;
-    state.psi[3] = state.psi[1] + (splitBias ? Math.PI : 0.04);
+    state.rho[2] = 0.86; state.rho[3] = 0.64;
+    state.psi[2] = splitBias ? Math.PI + 0.02 : 0.02;
+    state.psi[3] = state.psi[1] + (splitBias ? Math.PI : 0.02);
   } else {
     state.rho[2] = 0.0; state.rho[3] = 0.0;
   }
@@ -1287,17 +1289,17 @@ function drawNetworkPanel() {
     ctx.fillStyle = color;
     ctx.font = '600 9.5px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(label, cpx + nx * 8, cpy + ny * 8 + 3);
+    ctx.fillText(label, cpx + nx * 12, cpy + ny * 12 + 3);
     ctx.restore();
   };
 
   // Ipsilateral Left: 1 <-> 2
-  drawCouplingArrow(leftX - 8, coreY - nodeR, leftX - 8, shellY + nodeR, state.K12, `K12=${state.K12.toFixed(1)}`, 14, false);
-  drawCouplingArrow(leftX + 8, shellY + nodeR, leftX + 8, coreY - nodeR, state.K21, `K21=${state.K21.toFixed(2)}`, 14, false);
+  drawCouplingArrow(leftX - 8, coreY - nodeR, leftX - 8, shellY + nodeR, state.K12, `K12=${state.K12.toFixed(1)}`, 22, false);
+  drawCouplingArrow(leftX + 8, shellY + nodeR, leftX + 8, coreY - nodeR, state.K21, `K21=${state.K21.toFixed(2)}`, 22, false);
 
   // Ipsilateral Right: 3 <-> 4
-  drawCouplingArrow(rightX - 8, coreY - nodeR, rightX - 8, shellY + nodeR, state.K12, `K34`, 14, state.lesionRight);
-  drawCouplingArrow(rightX + 8, shellY + nodeR, rightX + 8, coreY - nodeR, state.K21, `K43`, 14, state.lesionRight);
+  drawCouplingArrow(rightX - 8, coreY - nodeR, rightX - 8, shellY + nodeR, state.K12, `K34`, 22, state.lesionRight);
+  drawCouplingArrow(rightX + 8, shellY + nodeR, rightX + 8, coreY - nodeR, state.K21, `K43`, 22, state.lesionRight);
 
   // Contralateral Shells: 2 <-> 4
   drawCouplingArrow(leftX + nodeR, shellY - 6, rightX - nodeR, shellY - 6, state.K24, `K24=${state.K24.toFixed(2)}`, 12, state.lesionRight);
@@ -1547,6 +1549,7 @@ function drawPhaseCirclePanel() {
 /**
  * PANEL 3: Downstream Behavioral Shell Outputs g2(t) and g4(t) (Fig. 3)
  * Eq. (21): g_{2(4)}(t) = 1 + sin(psi_{2(4)}(t))
+ * Smooth 48-hour circadian projection (~2 cycles per 48 h window)
  */
 function drawOutputsPanel() {
   const { ctx, w, h } = prepareCanvas(document.getElementById('cv-output'));
@@ -1595,28 +1598,30 @@ function drawOutputsPanel() {
     ctx.fillText(`${hr}h`, px, padT + plotH + 14);
   });
 
-  const omega2 = Math.max(2.0, state.dpsi[1]);
-  const omega4 = state.lesionRight ? omega2 : Math.max(2.0, state.dpsi[3]);
+  // Dimensional angular frequency in rad/hour: omega_rad_per_hour = omega_dim * TIME_TO_HOURS
+  const omega2_h = Math.max(1.0, state.dpsi[1]) * TIME_TO_HOURS;
+  const omega4_h = state.lesionRight ? omega2_h : Math.max(1.0, state.dpsi[3]) * TIME_TO_HOURS;
+
+  // Phase reference anchored smoothly so the waveform represents the 48h circadian profile
   const p2_0 = state.psi[1];
   const p4_0 = state.psi[3];
-  const samples = 200;
+  const samples = 240;
 
   // Combined downstream drive (g2 + g4)/2 or g2 if lesioned
   ctx.save();
   ctx.beginPath();
   for (let i = 0; i <= samples; i++) {
     const hr = (i / samples) * 48.0;
-    const tDim = hr / TIME_TO_HOURS;
-    const g2 = 1.0 + Math.sin(p2_0 + omega2 * tDim);
-    const g4 = state.lesionRight ? 0.0 : (1.0 + Math.sin(p4_0 + omega4 * tDim));
+    const g2 = 1.0 + Math.sin(p2_0 + omega2_h * hr);
+    const g4 = state.lesionRight ? 0.0 : (1.0 + Math.sin(p4_0 + omega4_h * hr));
     const comb = state.lesionRight ? g2 : 0.5 * (g2 + g4);
     const px = padL + (i / samples) * plotW;
     const py = padT + plotH - (comb / 2.2) * plotH;
     if (i === 0) ctx.moveTo(px, py);
     else ctx.lineTo(px, py);
   }
-  ctx.strokeStyle = 'rgba(56, 217, 169, 0.55)';
-  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = 'rgba(56, 217, 169, 0.50)';
+  ctx.lineWidth = 2.6;
   ctx.stroke();
   ctx.restore();
 
@@ -1625,15 +1630,14 @@ function drawOutputsPanel() {
   ctx.beginPath();
   for (let i = 0; i <= samples; i++) {
     const hr = (i / samples) * 48.0;
-    const tDim = hr / TIME_TO_HOURS;
-    const g2 = 1.0 + Math.sin(p2_0 + omega2 * tDim);
+    const g2 = 1.0 + Math.sin(p2_0 + omega2_h * hr);
     const px = padL + (i / samples) * plotW;
     const py = padT + plotH - (g2 / 2.2) * plotH;
     if (i === 0) ctx.moveTo(px, py);
     else ctx.lineTo(px, py);
   }
   ctx.strokeStyle = '#ffd166';
-  ctx.lineWidth = 2.2;
+  ctx.lineWidth = 2.3;
   ctx.stroke();
   ctx.restore();
 
@@ -1644,20 +1648,19 @@ function drawOutputsPanel() {
     ctx.beginPath();
     for (let i = 0; i <= samples; i++) {
       const hr = (i / samples) * 48.0;
-      const tDim = hr / TIME_TO_HOURS;
-      const g4 = 1.0 + Math.sin(p4_0 + omega4 * tDim);
+      const g4 = 1.0 + Math.sin(p4_0 + omega4_h * hr);
       const px = padL + (i / samples) * plotW;
       const py = padT + plotH - (g4 / 2.2) * plotH;
       if (i === 0) ctx.moveTo(px, py);
       else ctx.lineTo(px, py);
     }
     ctx.strokeStyle = '#4dabf7';
-    ctx.lineWidth = 2.2;
+    ctx.lineWidth = 2.3;
     ctx.stroke();
     ctx.restore();
   }
 
-  const tauH = (2 * Math.PI) / (omega2 * TIME_TO_HOURS);
+  const tauH = (2 * Math.PI) / omega2_h;
   const lrDeg = state.lesionRight ? 0 : (Math.abs(wrapAngle(p4_0 - p2_0)) * 180) / Math.PI;
   const isSplit = !state.lesionRight && lrDeg > 110;
 
