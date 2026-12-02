@@ -1,1 +1,1008 @@
+<!DOCTYPE html>
+<html lang="pt-PT" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RhythmPro — Metrónomo de Estúdio para Bateria</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        studio: {
+                            bg: '#0b0d10',
+                            panel: '#14171d',
+                            border: '#232832',
+                            accent: '#ff5500',
+                            cyan: '#00e5ff',
+                            muted: '#64748b'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0b0d10;
+            color: #f1f5f9;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Estilo personalizado para o slider de BPM e Volume */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 8px;
+            border-radius: 4px;
+            background: #232832;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 22px;
+            width: 22px;
+            border-radius: 50%;
+            background: #ff5500;
+            margin-top: -7px;
+            box-shadow: 0 0 12px rgba(255, 85, 0, 0.6);
+            border: 2px solid #ffffff;
+            transition: transform 0.1s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.12);
+        }
+
+        .volume-slider::-webkit-slider-thumb {
+            height: 16px;
+            width: 16px;
+            margin-top: -4px;
+            background: #00e5ff;
+            box-shadow: 0 0 8px rgba(0, 229, 255, 0.5);
+        }
+
+        /* Animações LED dos Tempos */
+        .beat-led {
+            transition: all 0.05s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .beat-active-accent {
+            background-color: #ff5500 !important;
+            border-color: #ff884d !important;
+            color: #ffffff !important;
+            box-shadow: 0 0 28px rgba(255, 85, 0, 0.75), inset 0 0 10px rgba(255,255,255,0.4);
+            transform: scale(1.04);
+        }
+
+        .beat-active-normal {
+            background-color: #00e5ff !important;
+            border-color: #80f2ff !important;
+            color: #0b0d10 !important;
+            box-shadow: 0 0 24px rgba(0, 229, 255, 0.65), inset 0 0 8px rgba(255,255,255,0.5);
+            transform: scale(1.03);
+        }
+
+        .beat-active-soft {
+            background-color: #38bdf8 !important;
+            border-color: #7dd3fc !important;
+            color: #0b0d10 !important;
+            box-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+        }
+
+        .beat-active-mute {
+            border-color: #475569 !important;
+            background-color: #1e293b !important;
+            transform: scale(0.98);
+        }
+
+        /* Subdivisão LED */
+        .sub-dot-active {
+            background-color: #00e5ff !important;
+            box-shadow: 0 0 10px #00e5ff;
+            transform: scale(1.25);
+        }
+
+        /* Indicador de modo Silêncio (Gap) */
+        .gap-muted-banner {
+            animation: pulse-opacity 1s infinite alternate;
+        }
+
+        @keyframes pulse-opacity {
+            from { opacity: 0.5; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-4 md:p-6">
+
+    <!-- Cabeçalho Compacto -->
+    <header class="max-w-5xl w-full mx-auto flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-studio-border">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-orange-500 to-amber-600 flex items-center justify-center shadow-lg shadow-orange-500/20">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3L4 21h16L12 3z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 18l5-9" />
+                    <circle cx="12" cy="18" r="1.5" fill="currentColor" />
+                </svg>
+            </div>
+            <div>
+                <h1 class="font-bold text-lg tracking-tight text-white flex items-center gap-2">
+                    RHYTHM<span class="text-studio-accent">PRO</span>
+                    <span class="text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-studio-panel border border-studio-border text-slate-400">Studio Edition</span>
+                </h1>
+                <p class="text-xs text-slate-400">Motor de Áudio de Alta Precisão para Bateria</p>
+            </div>
+        </div>
+
+        <!-- Volume Geral & Atalhos -->
+        <div class="flex items-center gap-5">
+            <div class="hidden sm:flex items-center gap-2 text-xs text-slate-400">
+                <kbd class="px-2 py-1 bg-studio-panel border border-studio-border rounded font-mono text-slate-300">Espaço</kbd>
+                <span>Iniciar/Parar</span>
+                <kbd class="px-2 py-1 bg-studio-panel border border-studio-border rounded font-mono text-slate-300 ml-2">T</kbd>
+                <span>Tap</span>
+            </div>
+
+            <div class="flex items-center gap-2 bg-studio-panel px-3 py-2 rounded-xl border border-studio-border">
+                <button id="muteMasterBtn" class="text-slate-300 hover:text-white transition" title="Silenciar Áudio">
+                    <svg id="volIcon" class="w-5 h-5 text-studio-cyan" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" />
+                    </svg>
+                </button>
+                <input type="range" id="masterVolume" min="0" max="1" step="0.01" value="0.85" class="volume-slider w-20 md:w-24">
+            </div>
+        </div>
+    </header>
+
+    <!-- Painel Principal -->
+    <main class="max-w-5xl w-full mx-auto my-auto py-5 flex flex-col gap-5">
+
+        <!-- 1. GRELHA SUPERIOR: Compasso, Subdivisão e Timbre do Clique -->
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            
+            <!-- Caixa 1: Fórmula de Compasso -->
+            <div class="bg-studio-panel border border-studio-border rounded-2xl p-4 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Compasso</span>
+                    <span id="timeSigBadge" class="text-xs font-mono text-studio-accent font-bold">4 / 4</span>
+                </div>
+                
+                <div class="flex items-center justify-center gap-3 my-1">
+                    <div class="flex flex-col items-center">
+                        <button id="beatsUp" class="p-1 text-slate-400 hover:text-white">▲</button>
+                        <span id="beatsDisplay" class="font-mono text-3xl font-bold text-white">4</span>
+                        <button id="beatsDown" class="p-1 text-slate-400 hover:text-white">▼</button>
+                    </div>
+                    <span class="text-2xl text-slate-600 font-light">/</span>
+                    <div class="flex flex-col items-center">
+                        <button id="noteValUp" class="p-1 text-slate-400 hover:text-white">▲</button>
+                        <span id="noteValDisplay" class="font-mono text-3xl font-bold text-white">4</span>
+                        <button id="noteValDown" class="p-1 text-slate-400 hover:text-white">▼</button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-4 gap-1.5 mt-3">
+                    <button class="ts-preset py-1 text-xs font-mono rounded bg-[#1c2029] hover:bg-[#282e3b] border border-studio-border text-slate-300" data-beats="3" data-val="4">3/4</button>
+                    <button class="ts-preset py-1 text-xs font-mono rounded bg-[#1c2029] hover:bg-[#282e3b] border border-studio-accent text-white" data-beats="4" data-val="4">4/4</button>
+                    <button class="ts-preset py-1 text-xs font-mono rounded bg-[#1c2029] hover:bg-[#282e3b] border border-studio-border text-slate-300" data-beats="5" data-val="4">5/4</button>
+                    <button class="ts-preset py-1 text-xs font-mono rounded bg-[#1c2029] hover:bg-[#282e3b] border border-studio-border text-slate-300" data-beats="6" data-val="8">6/8</button>
+                </div>
+            </div>
+
+            <!-- Caixa 2: Subdivisões -->
+            <div class="bg-studio-panel border border-studio-border rounded-2xl p-4 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Subdivisões</span>
+                    <span id="subNameDisplay" class="text-xs font-medium text-studio-cyan">Semínima</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 my-auto">
+                    <button class="sub-btn active flex items-center justify-between px-3 py-2.5 rounded-xl border border-studio-cyan bg-cyan-950/30 text-white text-xs font-medium transition" data-sub="1" data-name="Semínima">
+                        <span>1 / Tempo</span>
+                        <span class="font-mono text-base font-bold">♩</span>
+                    </button>
+                    <button class="sub-btn flex items-center justify-between px-3 py-2.5 rounded-xl border border-studio-border bg-[#1c2029] hover:border-slate-500 text-slate-300 text-xs font-medium transition" data-sub="2" data-name="Colcheias">
+                        <span>2 / Tempo</span>
+                        <span class="font-mono text-base font-bold">♫</span>
+                    </button>
+                    <button class="sub-btn flex items-center justify-between px-3 py-2.5 rounded-xl border border-studio-border bg-[#1c2029] hover:border-slate-500 text-slate-300 text-xs font-medium transition" data-sub="3" data-name="Tercinas">
+                        <span>3 / Tempo</span>
+                        <span class="font-mono text-xs font-bold">3-plet</span>
+                    </button>
+                    <button class="sub-btn flex items-center justify-between px-3 py-2.5 rounded-xl border border-studio-border bg-[#1c2029] hover:border-slate-500 text-slate-300 text-xs font-medium transition" data-sub="4" data-name="Semicolcheias">
+                        <span>4 / Tempo</span>
+                        <span class="font-mono text-base font-bold">♬</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Caixa 3: Timbre do Clique -->
+            <div class="bg-studio-panel border border-studio-border rounded-2xl p-4 flex flex-col justify-between">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Som do Clique</span>
+                    <span class="text-[11px] text-slate-500">Sintetizador</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2 my-auto">
+                    <button class="sound-btn active px-3 py-2.5 rounded-xl border border-studio-accent bg-orange-950/30 text-white text-xs font-semibold text-left transition" data-sound="woodblock">
+                        <div>Clave / Madeira</div>
+                        <div class="text-[10px] text-slate-400 font-normal">Estúdio Clássico</div>
+                    </button>
+                    <button class="sound-btn px-3 py-2.5 rounded-xl border border-studio-border bg-[#1c2029] hover:border-slate-500 text-slate-300 text-xs font-semibold text-left transition" data-sound="digital">
+                        <div>Beep Digital</div>
+                        <div class="text-[10px] text-slate-400 font-normal">Corte Agudo</div>
+                    </button>
+                    <button class="sound-btn px-3 py-2.5 rounded-xl border border-studio-border bg-[#1c2029] hover:border-slate-500 text-slate-300 text-xs font-semibold text-left transition" data-sound="cowbell">
+                        <div>Cowbell 808</div>
+                        <div class="text-[10px] text-slate-400 font-normal">Alta Presença</div>
+                    </button>
+                    <button class="sound-btn px-3 py-2.5 rounded-xl border border-studio-border bg-[#1c2029] hover:border-slate-500 text-slate-300 text-xs font-semibold text-left transition" data-sound="stick">
+                        <div>Baquetas</div>
+                        <div class="text-[10px] text-slate-400 font-normal">Acústico Seco</div>
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- 2. VISOR VISUAL DE TEMPOS (PADS LED INTERATIVOS) -->
+        <section class="bg-studio-panel border border-studio-border rounded-2xl p-5 shadow-xl">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Visor de Compasso</span>
+                    <span class="text-[11px] text-slate-500 hidden sm:inline">(Clica num tempo para mudar o acento)</span>
+                </div>
+                <div class="flex items-center gap-3 text-[11px] font-medium">
+                    <span class="flex items-center gap-1 text-orange-400"><span class="w-2 h-2 rounded-full bg-studio-accent"></span> Acento</span>
+                    <span class="flex items-center gap-1 text-cyan-400"><span class="w-2 h-2 rounded-full bg-studio-cyan"></span> Normal</span>
+                    <span class="flex items-center gap-1 text-slate-400"><span class="w-2 h-2 rounded-full bg-slate-600"></span> Mudo</span>
+                </div>
+            </div>
+
+            <!-- Grelha Dinâmica de Pads LED -->
+            <div id="beatsGrid" class="grid grid-cols-4 gap-3 md:gap-4 min-h-[105px] md:min-h-[125px]">
+                <!-- Gerado via JS -->
+            </div>
+
+            <!-- Barra de Subdivisão Visual -->
+            <div class="mt-4 pt-3 border-t border-studio-border/60 flex items-center justify-between">
+                <span class="text-[11px] font-mono uppercase text-slate-500">Subdivisão</span>
+                <div id="subdivisionDots" class="flex items-center gap-3">
+                    <!-- Pontos de subdivisão gerados via JS -->
+                </div>
+                <span id="barCounterDisplay" class="text-xs font-mono text-slate-400">Compasso: <strong class="text-white">1</strong></span>
+            </div>
+        </section>
+
+        <!-- 3. SECÇÃO CENTRAL: CONTROLO DE BPM & PLAY/PAUSE -->
+        <section class="bg-studio-panel border border-studio-border rounded-2xl p-6 shadow-xl">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                
+                <!-- Mostrador Gigante de BPM -->
+                <div class="lg:col-span-5 flex flex-col items-center lg:items-start justify-center border-b lg:border-b-0 lg:border-r border-studio-border pb-5 lg:pb-0 lg:pr-6">
+                    <div class="flex items-baseline gap-3">
+                        <span id="bpmDisplay" class="font-mono text-7xl md:text-8xl font-extrabold tracking-tighter text-white leading-none">120</span>
+                        <div class="flex flex-col">
+                            <span class="text-sm font-bold tracking-widest text-studio-accent">BPM</span>
+                            <span id="tempoMarking" class="text-xs font-medium text-slate-400 mt-0.5">Allegro</span>
+                        </div>
+                    </div>
+
+                    <!-- Banner de Estado do Treino Silencioso -->
+                    <div id="gapStatusBanner" class="hidden mt-3 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-mono gap-muted-banner">
+                        MODO SILÊNCIO ATIVO — MANTÉM O TEMPO!
+                    </div>
+                </div>
+
+                <!-- Botões de Ajuste Fino + Slider -->
+                <div class="lg:col-span-4 flex flex-col gap-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <button onclick="changeBpm(-5)" class="flex-1 py-2.5 rounded-xl bg-[#1c2029] hover:bg-[#262c38] active:scale-95 border border-studio-border font-mono text-sm font-bold text-slate-300 transition">-5</button>
+                        <button onclick="changeBpm(-1)" class="flex-1 py-2.5 rounded-xl bg-[#1c2029] hover:bg-[#262c38] active:scale-95 border border-studio-border font-mono text-lg font-bold text-white transition">-1</button>
+                        <button onclick="changeBpm(1)" class="flex-1 py-2.5 rounded-xl bg-[#1c2029] hover:bg-[#262c38] active:scale-95 border border-studio-border font-mono text-lg font-bold text-white transition">+1</button>
+                        <button onclick="changeBpm(5)" class="flex-1 py-2.5 rounded-xl bg-[#1c2029] hover:bg-[#262c38] active:scale-95 border border-studio-border font-mono text-sm font-bold text-slate-300 transition">+5</button>
+                    </div>
+
+                    <div class="px-1">
+                        <input type="range" id="bpmSlider" min="30" max="260" value="120" class="w-full">
+                        <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-1">
+                            <span>30</span>
+                            <span>100</span>
+                            <span>180</span>
+                            <span>260</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botões Principais: START/STOP e TAP TEMPO -->
+                <div class="lg:col-span-3 flex sm:flex-row lg:flex-col gap-3">
+                    <button id="playStopBtn" class="flex-1 py-4 px-6 rounded-2xl bg-studio-accent hover:bg-orange-600 active:scale-[0.98] text-white font-bold text-lg tracking-wide shadow-lg shadow-orange-600/30 flex items-center justify-center gap-3 transition cursor-pointer">
+                        <svg id="playIcon" class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M8 5v14l11-7z"/>
+                        </svg>
+                        <span id="playBtnText">INICIAR</span>
+                    </button>
+
+                    <button id="tapTempoBtn" class="py-3.5 px-5 rounded-2xl bg-[#1c2029] hover:bg-[#252b37] active:bg-studio-cyan active:text-black border border-studio-border text-slate-200 font-semibold text-sm tracking-wider uppercase transition cursor-pointer flex items-center justify-center gap-2">
+                        <span>TAP TEMPO</span>
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 4. FERRAMENTAS AVANÇADAS DE ESTUDO PARA BATERIA -->
+        <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            
+            <!-- Ferramenta 1: Treino de Silêncio (Gap Click) -->
+            <div class="bg-studio-panel border border-studio-border rounded-2xl p-4">
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-white flex items-center gap-2">
+                            Treino de Relógio Interno (Gap Click)
+                        </h3>
+                        <p class="text-[11px] text-slate-400">Alterna compassos com som e compassos em silêncio</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="gapToggle" class="sr-only peer">
+                        <div class="w-11 h-6 bg-[#232832] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-slate-400 after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-studio-accent peer-checked:after:bg-white"></div>
+                    </label>
+                </div>
+
+                <div id="gapControls" class="grid grid-cols-2 gap-3 pt-2 border-t border-studio-border/60 opacity-50 pointer-events-none transition">
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-1">Compassos a Tocar</label>
+                        <select id="gapPlayBars" class="w-full bg-[#1c2029] border border-studio-border rounded-lg px-2.5 py-1.5 text-xs font-mono text-white">
+                            <option value="1">1 Compasso</option>
+                            <option value="2">2 Compassos</option>
+                            <option value="3" selected>3 Compassos</option>
+                            <option value="4">4 Compassos</option>
+                            <option value="8">8 Compassos</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-1">Compassos em Silêncio</label>
+                        <select id="gapMuteBars" class="w-full bg-[#1c2029] border border-studio-border rounded-lg px-2.5 py-1.5 text-xs font-mono text-white">
+                            <option value="1" selected>1 Compasso</option>
+                            <option value="2">2 Compassos</option>
+                            <option value="4">4 Compassos</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Ferramenta 2: Acelerador Progressivo (Speed Trainer) -->
+            <div class="bg-studio-panel border border-studio-border rounded-2xl p-4">
+                <div class="flex items-center justify-between mb-3">
+                    <div>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-white flex items-center gap-2">
+                            Acelerador Progressivo (Speed Trainer)
+                        </h3>
+                        <p class="text-[11px] text-slate-400">Aumenta o BPM automaticamente para ganhar velocidade</p>
+                    </div>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="trainerToggle" class="sr-only peer">
+                        <div class="w-11 h-6 bg-[#232832] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-slate-400 after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-studio-cyan peer-checked:after:bg-black"></div>
+                    </label>
+                </div>
+
+                <div id="trainerControls" class="grid grid-cols-3 gap-2 pt-2 border-t border-studio-border/60 opacity-50 pointer-events-none transition">
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-1">Subir (+BPM)</label>
+                        <select id="trainerStep" class="w-full bg-[#1c2029] border border-studio-border rounded-lg px-2 py-1.5 text-xs font-mono text-white">
+                            <option value="1">+1 BPM</option>
+                            <option value="2" selected>+2 BPM</option>
+                            <option value="5">+5 BPM</option>
+                            <option value="10">+10 BPM</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-1">A cada</label>
+                        <select id="trainerBars" class="w-full bg-[#1c2029] border border-studio-border rounded-lg px-2 py-1.5 text-xs font-mono text-white">
+                            <option value="2">2 Compassos</option>
+                            <option value="4" selected>4 Compassos</option>
+                            <option value="8">8 Compassos</option>
+                            <option value="16">16 Compassos</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] text-slate-400 mb-1">Limite BPM</label>
+                        <input type="number" id="trainerMaxBpm" value="160" min="40" max="260" class="w-full bg-[#1c2029] border border-studio-border rounded-lg px-2 py-1.5 text-xs font-mono text-white">
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="max-w-5xl w-full mx-auto pt-3 border-t border-studio-border/50 flex flex-wrap justify-between items-center text-[11px] text-slate-500">
+        <span>RhythmPro Web Audio Engine • Latência Zero</span>
+        <span>Dica: Usa as setas <strong class="text-slate-400">↑ / ↓</strong> do teclado para ajustar o andamento</span>
+    </footer>
+
+    <script>
+        // ==========================================
+        // MOTOR DE ÁUDIO DE ALTA PRECISÃO (WEB AUDIO API)
+        // ==========================================
+        let audioCtx = null;
+        let isPlaying = false;
+        let bpm = 120;
+        let beatsPerBar = 4;
+        let noteValue = 4;
+        let subdivision = 1; // 1 = semínima, 2 = colcheia, 3 = tercina, 4 = semicolcheia
+        let soundType = 'woodblock';
+        let masterVolume = 0.85;
+        let isMasterMuted = false;
+
+        // Estados de acento por tempo: 3 = Acento, 2 = Normal, 1 = Suave, 0 = Mudo
+        let beatAccents = [3, 2, 2, 2];
+
+        // Variáveis do Scheduler (Lookahead)
+        let currentSubBeat = 0;
+        let totalBarsElapsed = 0;
+        let nextNoteTime = 0.0;
+        const lookahead = 25.0; // ms
+        const scheduleAheadTime = 0.1; // segundos
+        let timerID = null;
+
+        // Variáveis das Ferramentas de Treino
+        let gapEnabled = false;
+        let gapPlayBars = 3;
+        let gapMuteBars = 1;
+
+        let trainerEnabled = false;
+        let trainerStep = 2;
+        let trainerBars = 4;
+        let trainerMaxBpm = 160;
+
+        // ==========================================
+        // SÍNTESE DE SONS DE PERCUSSÃO / METRÓNOMO
+        // ==========================================
+        function playClickSound(time, accentLevel, isSubdivision) {
+            if (isMasterMuted || masterVolume <= 0) return;
+
+            // Verifica modo Gap Click (Silêncio)
+            if (gapEnabled) {
+                const cycleLength = gapPlayBars + gapMuteBars;
+                const posInCycle = totalBarsElapsed % cycleLength;
+                if (posInCycle >= gapPlayBars) {
+                    return; // Está num compasso de silêncio
+                }
+            }
+
+            if (!isSubdivision && accentLevel === 0) return; // Tempo silenciado pelo utilizador
+
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+
+            // Calcula ganho baseado no nível de acento
+            let vol = masterVolume;
+            if (isSubdivision) {
+                vol *= 0.35;
+            } else if (accentLevel === 3) {
+                vol *= 1.0; // Acento forte
+            } else if (accentLevel === 2) {
+                vol *= 0.7; // Tempo normal
+            } else if (accentLevel === 1) {
+                vol *= 0.3; // Nota fantasma / suave
+            }
+
+            if (soundType === 'woodblock') {
+                // Som clássico de madeira / clave
+                osc.type = 'sine';
+                const freq = isSubdivision ? 650 : (accentLevel === 3 ? 1150 : 850);
+                osc.frequency.setValueAtTime(freq, time);
+                osc.frequency.exponentialRampToValueAtTime(freq * 0.5, time + 0.045);
+
+                gainNode.gain.setValueAtTime(vol, time);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, time + 0.05);
+
+                osc.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                osc.start(time);
+                osc.stop(time + 0.055);
+
+            } else if (soundType === 'digital') {
+                // Beep digital agudo para cortar mixes altos
+                osc.type = 'triangle';
+                const freq = isSubdivision ? 880 : (accentLevel === 3 ? 1760 : 1320);
+                osc.frequency.setValueAtTime(freq, time);
+
+                gainNode.gain.setValueAtTime(vol * 0.85, time);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, time + 0.04);
+
+                osc.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                osc.start(time);
+                osc.stop(time + 0.045);
+
+            } else if (soundType === 'cowbell') {
+                // Cowbell estilo 808 (dois osciladores quadrados)
+                const osc2 = audioCtx.createOscillator();
+                osc.type = 'square';
+                osc2.type = 'square';
+
+                const mult = isSubdivision ? 0.85 : (accentLevel === 3 ? 1.15 : 1.0);
+                osc.frequency.setValueAtTime(540 * mult, time);
+                osc2.frequency.setValueAtTime(800 * mult, time);
+
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.setValueAtTime(750 * mult, time);
+
+                gainNode.gain.setValueAtTime(vol * 0.6, time);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, time + 0.07);
+
+                osc.connect(filter);
+                osc2.connect(filter);
+                filter.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+
+                osc.start(time);
+                osc2.start(time);
+                osc.stop(time + 0.075);
+                osc2.stop(time + 0.075);
+
+            } else if (soundType === 'stick') {
+                // Som seco de baquetas (Ruído filtrado + clique)
+                const bufferSize = audioCtx.sampleRate * 0.03;
+                const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = Math.random() * 2 - 1;
+                }
+
+                const noise = audioCtx.createBufferSource();
+                noise.buffer = buffer;
+
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.setValueAtTime(isSubdivision ? 1400 : (accentLevel === 3 ? 2400 : 1800), time);
+                filter.Q.setValueAtTime(3.0, time);
+
+                gainNode.gain.setValueAtTime(vol * 1.3, time);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, time + 0.03);
+
+                noise.connect(filter);
+                filter.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                noise.start(time);
+            }
+        }
+
+        // ==========================================
+        // AGENDAMENTO RÍTMICO (SCHEDULER)
+        // ==========================================
+        function nextNote() {
+            // Ajusta duração caso o denominador seja 8 (compassos compostos/rápidos)
+            let beatDuration = 60.0 / bpm;
+            if (noteValue === 8) {
+                beatDuration = (60.0 / bpm) / 2;
+            }
+            const subBeatDuration = beatDuration / subdivision;
+            nextNoteTime += subBeatDuration;
+
+            currentSubBeat++;
+            const totalSubBeatsPerBar = beatsPerBar * subdivision;
+
+            if (currentSubBeat >= totalSubBeatsPerBar) {
+                currentSubBeat = 0;
+                totalBarsElapsed++;
+
+                // Lógica do Speed Trainer (Acelerador)
+                if (trainerEnabled && totalBarsElapsed > 0 && (totalBarsElapsed % trainerBars === 0)) {
+                    if (bpm < trainerMaxBpm) {
+                        const nextBpm = Math.min(trainerMaxBpm, bpm + trainerStep);
+                        setBpm(nextBpm);
+                    }
+                }
+            }
+        }
+
+        function scheduleNote(subBeatIndex, time) {
+            const beatIndex = Math.floor(subBeatIndex / subdivision);
+            const subIndex = subBeatIndex % subdivision;
+            const isMainBeat = (subIndex === 0);
+            const accent = beatAccents[beatIndex] ?? 2;
+
+            // Toca o áudio no momento exato
+            playClickSound(time, accent, !isMainBeat);
+
+            // Agenda a atualização visual sincronizada
+            const drawDelay = Math.max(0, (time - audioCtx.currentTime) * 1000);
+            const currentBarSnapshot = totalBarsElapsed;
+
+            setTimeout(() => {
+                if (!isPlaying) return;
+                updateVisualIndicators(beatIndex, subIndex, accent, currentBarSnapshot);
+            }, drawDelay);
+        }
+
+        function scheduler() {
+            while (nextNoteTime < audioCtx.currentTime + scheduleAheadTime) {
+                scheduleNote(currentSubBeat, nextNoteTime);
+                nextNote();
+            }
+            timerID = setTimeout(scheduler, lookahead);
+        }
+
+        // ==========================================
+        // INTERFACE VISUAL E ATUALIZAÇÕES
+        // ==========================================
+        function renderBeatsGrid() {
+            const grid = document.getElementById('beatsGrid');
+            grid.innerHTML = '';
+
+            // Ajusta colunas da grelha de forma responsiva
+            const cols = beatsPerBar <= 4 ? beatsPerBar : (beatsPerBar <= 6 ? beatsPerBar : Math.ceil(beatsPerBar / 2));
+            grid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+
+            for (let i = 0; i < beatsPerBar; i++) {
+                const level = beatAccents[i];
+                const pad = document.createElement('button');
+                pad.id = `beat-pad-${i}`;
+                pad.className = 'beat-led relative rounded-2xl border-2 flex flex-col items-center justify-center p-3 cursor-pointer select-none focus:outline-none';
+                
+                // Estilo base consoante o nível de acento
+                applyPadBaseStyle(pad, level);
+
+                const levelLabel = level === 3 ? 'ACENTO' : (level === 2 ? 'NORMAL' : (level === 1 ? 'SUAVE' : 'MUDO'));
+                const barsHtml = `
+                    <div class="flex gap-1 mt-2">
+                        <span class="w-3 h-1 rounded-full ${level >= 1 ? 'bg-current opacity-80' : 'bg-slate-700'}"></span>
+                        <span class="w-3 h-1 rounded-full ${level >= 2 ? 'bg-current opacity-80' : 'bg-slate-700'}"></span>
+                        <span class="w-3 h-1 rounded-full ${level >= 3 ? 'bg-current opacity-80' : 'bg-slate-700'}"></span>
+                    </div>
+                `;
+
+                pad.innerHTML = `
+                    <span class="font-mono text-3xl md:text-4xl font-extrabold">${i + 1}</span>
+                    <span class="text-[10px] font-mono tracking-wider mt-1 opacity-75">${levelLabel}</span>
+                    ${barsHtml}
+                `;
+
+                pad.addEventListener('click', () => {
+                    // Alterna ciclo: 3 (Acento) -> 2 (Normal) -> 1 (Suave) -> 0 (Mudo)
+                    beatAccents[i] = (beatAccents[i] + 3) % 4;
+                    renderBeatsGrid();
+                });
+
+                grid.appendChild(pad);
+            }
+        }
+
+        function applyPadBaseStyle(pad, level) {
+            pad.classList.remove('beat-active-accent', 'beat-active-normal', 'beat-active-soft', 'beat-active-mute');
+            if (level === 3) {
+                pad.className = 'beat-led relative rounded-2xl border-2 border-orange-500/40 bg-[#1c191a] text-orange-400 flex flex-col items-center justify-center p-3 cursor-pointer';
+            } else if (level === 2) {
+                pad.className = 'beat-led relative rounded-2xl border-2 border-studio-border bg-[#171b22] text-slate-200 flex flex-col items-center justify-center p-3 cursor-pointer';
+            } else if (level === 1) {
+                pad.className = 'beat-led relative rounded-2xl border-2 border-slate-800 bg-[#13161c] text-slate-400 flex flex-col items-center justify-center p-3 cursor-pointer';
+            } else {
+                pad.className = 'beat-led relative rounded-2xl border-2 border-dashed border-slate-800 bg-[#0f1115] text-slate-600 flex flex-col items-center justify-center p-3 cursor-pointer';
+            }
+        }
+
+        function renderSubdivisionDots() {
+            const container = document.getElementById('subdivisionDots');
+            container.innerHTML = '';
+            for (let s = 0; s < subdivision; s++) {
+                const dot = document.createElement('span');
+                dot.id = `sub-dot-${s}`;
+                dot.className = 'w-2.5 h-2.5 rounded-full bg-slate-700 transition-all duration-75';
+                container.appendChild(dot);
+            }
+        }
+
+        function updateVisualIndicators(beatIndex, subIndex, accent, barNumber) {
+            // Atualiza contador de compassos e banner de silêncio
+            document.getElementById('barCounterDisplay').innerHTML = `Compasso: <strong class="text-white">${barNumber + 1}</strong>`;
+            
+            const gapBanner = document.getElementById('gapStatusBanner');
+            if (gapEnabled) {
+                const cycleLength = gapPlayBars + gapMuteBars;
+                const isMutedBar = (barNumber % cycleLength) >= gapPlayBars;
+                gapBanner.classList.toggle('hidden', !isMutedBar);
+            } else {
+                gapBanner.classList.add('hidden');
+            }
+
+            // Limpa e ilumina o pad do tempo atual
+            for (let i = 0; i < beatsPerBar; i++) {
+                const pad = document.getElementById(`beat-pad-${i}`);
+                if (!pad) continue;
+                applyPadBaseStyle(pad, beatAccents[i]);
+
+                if (i === beatIndex) {
+                    if (accent === 3) pad.classList.add('beat-active-accent');
+                    else if (accent === 2) pad.classList.add('beat-active-normal');
+                    else if (accent === 1) pad.classList.add('beat-active-soft');
+                    else pad.classList.add('beat-active-mute');
+                }
+            }
+
+            // Ilumina ponto de subdivisão
+            for (let s = 0; s < subdivision; s++) {
+                const dot = document.getElementById(`sub-dot-${s}`);
+                if (dot) {
+                    dot.classList.toggle('sub-dot-active', s === subIndex);
+                }
+            }
+        }
+
+        function clearVisualIndicators() {
+            for (let i = 0; i < beatsPerBar; i++) {
+                const pad = document.getElementById(`beat-pad-${i}`);
+                if (pad) applyPadBaseStyle(pad, beatAccents[i]);
+            }
+            for (let s = 0; s < subdivision; s++) {
+                const dot = document.getElementById(`sub-dot-${s}`);
+                if (dot) dot.classList.remove('sub-dot-active');
+            }
+            document.getElementById('gapStatusBanner').classList.add('hidden');
+        }
+
+        // ==========================================
+        // CONTROLOS E INTERAÇÕES
+        // ==========================================
+        function togglePlay() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            isPlaying = !isPlaying;
+            const btn = document.getElementById('playStopBtn');
+            const btnText = document.getElementById('playBtnText');
+            const playIcon = document.getElementById('playIcon');
+
+            if (isPlaying) {
+                currentSubBeat = 0;
+                totalBarsElapsed = 0;
+                nextNoteTime = audioCtx.currentTime + 0.05;
+                scheduler();
+
+                btn.classList.remove('bg-studio-accent', 'hover:bg-orange-600');
+                btn.classList.add('bg-rose-600', 'hover:bg-rose-700');
+                btnText.textContent = 'PARAR';
+                playIcon.innerHTML = '<rect x="6" y="6" width="12" height="12" rx="1"/>';
+            } else {
+                clearTimeout(timerID);
+                clearVisualIndicators();
+
+                btn.classList.remove('bg-rose-600', 'hover:bg-rose-700');
+                btn.classList.add('bg-studio-accent', 'hover:bg-orange-600');
+                btnText.textContent = 'INICIAR';
+                playIcon.innerHTML = '<path d="M8 5v14l11-7z"/>';
+            }
+        }
+
+        function getTempoMarking(bpmVal) {
+            if (bpmVal < 60) return 'Largo';
+            if (bpmVal < 76) return 'Adagio';
+            if (bpmVal < 108) return 'Andante';
+            if (bpmVal < 120) return 'Moderato';
+            if (bpmVal < 156) return 'Allegro';
+            if (bpmVal < 176) return 'Vivace';
+            return 'Presto';
+        }
+
+        function setBpm(newBpm) {
+            bpm = Math.max(30, Math.min(260, Math.round(newBpm)));
+            document.getElementById('bpmDisplay').textContent = bpm;
+            document.getElementById('bpmSlider').value = bpm;
+            document.getElementById('tempoMarking').textContent = getTempoMarking(bpm);
+        }
+
+        function changeBpm(delta) {
+            setBpm(bpm + delta);
+        }
+
+        function updateTimeSignature(newBeats, newVal) {
+            beatsPerBar = Math.max(1, Math.min(12, newBeats));
+            noteValue = newVal;
+
+            // Ajusta array de acentos mantendo os existentes
+            const updatedAccents = [];
+            for (let i = 0; i < beatsPerBar; i++) {
+                if (i < beatAccents.length) {
+                    updatedAccents.push(beatAccents[i]);
+                } else {
+                    // Em 6/8 ou 9/8, acentua o 4º e 7º tempo suavemente
+                    if (noteValue === 8 && i % 3 === 0) updatedAccents.push(3);
+                    else updatedAccents.push(i === 0 ? 3 : 2);
+                }
+            }
+            beatAccents = updatedAccents;
+
+            document.getElementById('beatsDisplay').textContent = beatsPerBar;
+            document.getElementById('noteValDisplay').textContent = noteValue;
+            document.getElementById('timeSigBadge').textContent = `${beatsPerBar} / ${noteValue}`;
+
+            // Atualiza destaque dos presets
+            document.querySelectorAll('.ts-preset').forEach(btn => {
+                const isMatch = parseInt(btn.dataset.beats) === beatsPerBar && parseInt(btn.dataset.val) === noteValue;
+                btn.classList.toggle('border-studio-accent', isMatch);
+                btn.classList.toggle('text-white', isMatch);
+                btn.classList.toggle('border-studio-border', !isMatch);
+            });
+
+            currentSubBeat = 0;
+            renderBeatsGrid();
+        }
+
+        // Tap Tempo
+        let tapTimes = [];
+        function handleTapTempo() {
+            const now = performance.now();
+            if (tapTimes.length > 0 && now - tapTimes[tapTimes.length - 1] > 2000) {
+                tapTimes = [];
+            }
+            tapTimes.push(now);
+            if (tapTimes.length > 5) tapTimes.shift();
+
+            if (tapTimes.length >= 2) {
+                let intervals = [];
+                for (let i = 1; i < tapTimes.length; i++) {
+                    intervals.push(tapTimes[i] - tapTimes[i - 1]);
+                }
+                const avgInterval = intervals.reduce((a, b) => a + b, 0) / intervals.length;
+                const calculatedBpm = 60000 / avgInterval;
+                setBpm(calculatedBpm);
+            }
+        }
+
+        // ==========================================
+        // EVENT LISTENERS
+        // ==========================================
+        document.getElementById('playStopBtn').addEventListener('click', togglePlay);
+        document.getElementById('tapTempoBtn').addEventListener('click', handleTapTempo);
+
+        document.getElementById('bpmSlider').addEventListener('input', (e) => {
+            setBpm(parseInt(e.target.value));
+        });
+
+        // Volume
+        document.getElementById('masterVolume').addEventListener('input', (e) => {
+            masterVolume = parseFloat(e.target.value);
+            if (masterVolume > 0 && isMasterMuted) {
+                isMasterMuted = false;
+                document.getElementById('volIcon').classList.replace('text-rose-500', 'text-studio-cyan');
+            }
+        });
+
+        document.getElementById('muteMasterBtn').addEventListener('click', () => {
+            isMasterMuted = !isMasterMuted;
+            const icon = document.getElementById('volIcon');
+            if (isMasterMuted) {
+                icon.classList.replace('text-studio-cyan', 'text-rose-500');
+            } else {
+                icon.classList.replace('text-rose-500', 'text-studio-cyan');
+            }
+        });
+
+        // Compasso
+        document.getElementById('beatsUp').addEventListener('click', () => updateTimeSignature(beatsPerBar + 1, noteValue));
+        document.getElementById('beatsDown').addEventListener('click', () => updateTimeSignature(beatsPerBar - 1, noteValue));
+        
+        const validNoteVals = [2, 4, 8, 16];
+        document.getElementById('noteValUp').addEventListener('click', () => {
+            const idx = validNoteVals.indexOf(noteValue);
+            const next = validNoteVals[(idx + 1) % validNoteVals.length];
+            updateTimeSignature(beatsPerBar, next);
+        });
+        document.getElementById('noteValDown').addEventListener('click', () => {
+            const idx = validNoteVals.indexOf(noteValue);
+            const prev = validNoteVals[(idx - 1 + validNoteVals.length) % validNoteVals.length];
+            updateTimeSignature(beatsPerBar, prev);
+        });
+
+        document.querySelectorAll('.ts-preset').forEach(btn => {
+            btn.addEventListener('click', () => {
+                updateTimeSignature(parseInt(btn.dataset.beats), parseInt(btn.dataset.val));
+            });
+        });
+
+        // Subdivisões
+        document.querySelectorAll('.sub-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                subdivision = parseInt(btn.dataset.sub);
+                document.getElementById('subNameDisplay').textContent = btn.dataset.name;
+
+                document.querySelectorAll('.sub-btn').forEach(b => {
+                    b.classList.remove('border-studio-cyan', 'bg-cyan-950/30', 'text-white');
+                    b.classList.add('border-studio-border', 'bg-[#1c2029]', 'text-slate-300');
+                });
+                btn.classList.remove('border-studio-border', 'bg-[#1c2029]', 'text-slate-300');
+                btn.classList.add('border-studio-cyan', 'bg-cyan-950/30', 'text-white');
+
+                currentSubBeat = 0;
+                renderSubdivisionDots();
+            });
+        });
+
+        // Timbre do Som
+        document.querySelectorAll('.sound-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                soundType = btn.dataset.sound;
+
+                document.querySelectorAll('.sound-btn').forEach(b => {
+                    b.classList.remove('border-studio-accent', 'bg-orange-950/30', 'text-white');
+                    b.classList.add('border-studio-border', 'bg-[#1c2029]', 'text-slate-300');
+                });
+                btn.classList.remove('border-studio-border', 'bg-[#1c2029]', 'text-slate-300');
+                btn.classList.add('border-studio-accent', 'bg-orange-950/30', 'text-white');
+            });
+        });
+
+        // Ferramenta: Gap Click
+        document.getElementById('gapToggle').addEventListener('change', (e) => {
+            gapEnabled = e.target.checked;
+            const controls = document.getElementById('gapControls');
+            controls.classList.toggle('opacity-50', !gapEnabled);
+            controls.classList.toggle('pointer-events-none', !gapEnabled);
+            totalBarsElapsed = 0;
+        });
+
+        document.getElementById('gapPlayBars').addEventListener('change', (e) => gapPlayBars = parseInt(e.target.value));
+        document.getElementById('gapMuteBars').addEventListener('change', (e) => gapMuteBars = parseInt(e.target.value));
+
+        // Ferramenta: Speed Trainer
+        document.getElementById('trainerToggle').addEventListener('change', (e) => {
+            trainerEnabled = e.target.checked;
+            const controls = document.getElementById('trainerControls');
+            controls.classList.toggle('opacity-50', !trainerEnabled);
+            controls.classList.toggle('pointer-events-none', !trainerEnabled);
+            totalBarsElapsed = 0;
+        });
+
+        document.getElementById('trainerStep').addEventListener('change', (e) => trainerStep = parseInt(e.target.value));
+        document.getElementById('trainerBars').addEventListener('change', (e) => trainerBars = parseInt(e.target.value));
+        document.getElementById('trainerMaxBpm').addEventListener('change', (e) => trainerMaxBpm = parseInt(e.target.value));
+
+        // Atalhos de Teclado
+        document.addEventListener('keydown', (e) => {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+
+            if (e.code === 'Space') {
+                e.preventDefault();
+                togglePlay();
+            } else if (e.key.toLowerCase() === 't') {
+                handleTapTempo();
+            } else if (e.code === 'ArrowUp') {
+                e.preventDefault();
+                changeBpm(1);
+            } else if (e.code === 'ArrowDown') {
+                e.preventDefault();
+                changeBpm(-1);
+            }
+        });
+
+        // Inicialização
+        renderBeatsGrid();
+        renderSubdivisionDots();
+    </script>
+</body>
+</html>
 
