@@ -1,1 +1,1059 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratório de Esparsidade e Dinâmica de Pesos em CNNs</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-app: #0f172a;
+      --bg-panel: #1e293b;
+      --bg-card: #0b1120;
+      --border: #334155;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --purple: #a855f7;
+    }
 
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Header */
+    header {
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .title-group h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: -0.01em;
+    }
+
+    .title-group p {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .presets span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-right: 0.25rem;
+    }
+
+    .btn-preset {
+      background-color: var(--bg-panel);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-preset:hover {
+      border-color: var(--accent);
+      background-color: rgba(56, 189, 248, 0.1);
+    }
+
+    /* Layout Principal */
+    .main-container {
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      flex: 1;
+    }
+
+    @media (max-width: 1024px) {
+      .main-container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Sidebar */
+    aside {
+      background-color: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      overflow-y: auto;
+    }
+
+    .control-section {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      padding-bottom: 1.1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .control-section:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .section-title {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+    }
+
+    .control-value {
+      font-family: 'Fira Code', monospace;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      padding: 0.1rem 0.45rem;
+      border-radius: 4px;
+      font-size: 0.78rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    select {
+      width: 100%;
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 0.5rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      outline: none;
+    }
+
+    select:focus {
+      border-color: var(--accent);
+    }
+
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      background: var(--bg-card);
+      padding: 0.6rem 0.75rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .formula-box {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.75rem;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .formula-box code {
+      color: #e2e8f0;
+      font-family: 'Fira Code', monospace;
+      display: block;
+      margin-top: 0.35rem;
+      background: rgba(255,255,255,0.04);
+      padding: 0.35rem;
+      border-radius: 4px;
+    }
+
+    /* Dashboard Area */
+    main {
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    /* KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 0.9rem;
+    }
+
+    .kpi-card {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.9rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .kpi-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .kpi-value {
+      font-size: 1.35rem;
+      font-weight: 700;
+      font-family: 'Fira Code', monospace;
+    }
+
+    .kpi-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      width: fit-content;
+    }
+
+    .badge-high { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .badge-low { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .badge-untrainable { background: rgba(239, 68, 68, 0.18); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.4); }
+
+    /* Charts Grid */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+
+    @media (max-width: 1280px) {
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .chart-card {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+
+    .chart-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .chart-subtitle {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      height: 245px;
+      width: 100%;
+    }
+
+    /* Matrix Visualization (Extensão Fig. 1) */
+    .matrix-container {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      gap: 1rem;
+      height: 245px;
+      background-color: var(--bg-card);
+      border-radius: 6px;
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+    }
+
+    .matrix-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .matrix-box span {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    canvas#matrixInit, canvas#matrixFinal {
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      image-rendering: pixelated;
+      width: 155px;
+      height: 155px;
+    }
+
+    .matrix-legend {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      max-width: 185px;
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="title-group">
+      <h1>Simulador de Esparsidade & Dinâmica de Pesos em CNNs</h1>
+      <p>Extensão do modelo de Jesus et al. (2020) — Regimes de Treinabilidade, Poda e Propagação em Profundidade</p>
+    </div>
+    <div class="presets">
+      <span>Cenários rápidos:</span>
+      <button class="btn-preset" onclick="applyPreset('dense')">Rede Densa Base (0%)</button>
+      <button class="btn-preset" onclick="applyPreset('safe70')">Poda Segura (70%)</button>
+      <button class="btn-preset" onclick="applyPreset('optimal90')">Ponto Ótimo (90% Ticket)</button>
+      <button class="btn-preset" onclick="applyPreset('noRescale')">Sem Reescalonamento (χ ≪ 1)</button>
+      <button class="btn-preset" onclick="applyPreset('diverge')">Divergência (Untrainable)</button>
+    </div>
+  </header>
+
+  <div class="main-container">
+    <!-- Painel de Controlo -->
+    <aside>
+      <div class="control-section">
+        <div class="section-title">1. Arquitetura da CNN</div>
+        
+        <div class="control-group">
+          <div class="control-header">
+            <label for="depthSlider">Profundidade (Camadas L)</label>
+            <span class="control-value" id="depthVal">8</span>
+          </div>
+          <input type="range" id="depthSlider" min="2" max="20" step="1" value="8" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="widthSlider">Largura Base (Canais C)</label>
+            <span class="control-value" id="widthVal">128</span>
+          </div>
+          <input type="range" id="widthSlider" min="16" max="512" step="16" value="128" />
+        </div>
+      </div>
+
+      <div class="control-section">
+        <div class="section-title">2. Simplificação & Poda</div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="sparsitySlider">Esparsidade (Pesos a Zero)</label>
+            <span class="control-value" id="sparsityVal">70%</span>
+          </div>
+          <input type="range" id="sparsitySlider" min="0" max="99" step="1" value="70" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="strategySelect">Estratégia de Poda</label>
+          </div>
+          <select id="strategySelect">
+            <option value="random">Máscara Aleatória na Inicialização</option>
+            <option value="snip" selected>Magnitude Inicial (Caudas |w_i|)</option>
+            <option value="lth">Winning Ticket (Lottery Ticket)</option>
+            <option value="post">Poda Pós-Treino + Fine-Tuning</option>
+          </select>
+        </div>
+
+        <div class="toggle-row">
+          <label for="rescaleToggle">Reescalonar Variância 1/(1−s)</label>
+          <input type="checkbox" id="rescaleToggle" checked />
+        </div>
+      </div>
+
+      <div class="control-section">
+        <div class="section-title">3. Dinâmica de Otimização</div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="lrSlider">Learning Rate (η)</label>
+            <span class="control-value" id="lrVal">0.05</span>
+          </div>
+          <input type="range" id="lrSlider" min="0.005" max="0.20" step="0.005" value="0.05" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="epochSlider">Épocas de Treino (t)</label>
+            <span class="control-value" id="epochVal">400</span>
+          </div>
+          <input type="range" id="epochSlider" min="100" max="1000" step="50" value="400" />
+        </div>
+      </div>
+
+      <div class="formula-box">
+        <strong>Condição de Criticalidade (He Esparso):</strong>
+        Para manter a variância das ativações ReLU estável ao longo de <em>L</em> camadas com densidade <em>d = 1 − s</em>:
+        <code>Var(w) = 2 / ((1 - s) · C_in · k²)</code>
+        Quando desativado, o sinal atenua-se por <code>χ^L = (1 - s)^L</code>.
+      </div>
+    </aside>
+
+    <!-- Área Principal de Gráficos -->
+    <main>
+      <!-- KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Regime de Operação</span>
+          <div id="regimeBadge" class="badge badge-high">High Trainability</div>
+          <span class="kpi-sub" id="regimeDesc">Convergência estável perto de w(0)</span>
+        </div>
+
+        <div class="kpi-card">
+          <span class="kpi-label">Test Accuracy Estimada</span>
+          <span class="kpi-value" id="kpiAcc" style="color: var(--success);">92.4%</span>
+          <span class="kpi-sub" id="kpiAccDelta">Δ vs. Rede Densa: -0.3%</span>
+        </div>
+
+        <div class="kpi-card">
+          <span class="kpi-label">Parâmetros Ativos (Não-Nulos)</span>
+          <span class="kpi-value" id="kpiParams" style="color: var(--accent);">354.2k</span>
+          <span class="kpi-sub" id="kpiRatio">Largura efetiva: 38.4 canais</span>
+        </div>
+
+        <div class="kpi-card">
+          <span class="kpi-label">Desvio Médio (RMSD Final)</span>
+          <span class="kpi-value" id="kpiRmsd" style="color: var(--purple);">0.048</span>
+          <span class="kpi-sub" id="kpiSlope">Declive modal c_opt: 0.99</span>
+        </div>
+      </div>
+
+      <!-- 4 Painéis Gráficos -->
+      <div class="charts-grid">
+        <!-- Gráfico 1: Loss & Accuracy -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <span class="chart-title">Evolução da Perda (Train/Test) & Precisão</span>
+            <span class="chart-subtitle">Extensão Fig. 2(a,b)</span>
+          </div>
+          <div class="canvas-wrapper">
+            <canvas id="lossChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Gráfico 2: RMSD & c_opt -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <span class="chart-title">Desvio dos Pesos (RMSD) & Declive c_opt</span>
+            <span class="chart-subtitle">Extensão Fig. 5 & Apêndice A</span>
+          </div>
+          <div class="canvas-wrapper">
+            <canvas id="rmsdChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Gráfico 3: Perfil Camada a Camada -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <span class="chart-title">Mobilidade Relativa & Fluxo de Gradiente por Camada</span>
+            <span class="chart-subtitle">Decomposição l = 1 … L</span>
+          </div>
+          <div class="canvas-wrapper">
+            <canvas id="layerChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Gráfico 4: Persistência da Marca Inicial -->
+        <div class="chart-card">
+          <div class="chart-header">
+            <span class="chart-title">Persistência da Estrutura Inicial nos Filtros</span>
+            <span class="chart-subtitle">Extensão Fig. 1 (Marca "a" + Máscara de Poda)</span>
+          </div>
+          <div class="matrix-container">
+            <div class="matrix-box">
+              <canvas id="matrixInit" width="64" height="64"></canvas>
+              <span>Inicialização t = 0</span>
+            </div>
+            <div class="matrix-box">
+              <canvas id="matrixFinal" width="64" height="64"></canvas>
+              <span>Pós-Treino t = T</span>
+            </div>
+            <div class="matrix-legend" id="matrixNote">
+              Os pixéis pretos representam pesos colocados a zero pela poda. A preservação da letra <strong>"a"</strong> indica que os pesos sobreviventes operam na vizinhança da inicialização sem divergir.
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Referências DOM
+    const depthSlider = document.getElementById('depthSlider');
+    const widthSlider = document.getElementById('widthSlider');
+    const sparsitySlider = document.getElementById('sparsitySlider');
+    const strategySelect = document.getElementById('strategySelect');
+    const rescaleToggle = document.getElementById('rescaleToggle');
+    const lrSlider = document.getElementById('lrSlider');
+    const epochSlider = document.getElementById('epochSlider');
+
+    // Instâncias Chart.js
+    let lossChart, rmsdChart, layerChart;
+
+    // Configuração comum Chart.js
+    Chart.defaults.color = '#94a3b8';
+    Chart.defaults.borderColor = 'rgba(51, 65, 85, 0.5)';
+    Chart.defaults.font.size = 11;
+
+    function initCharts() {
+      const ctxLoss = document.getElementById('lossChart').getContext('2d');
+      lossChart = new Chart(ctxLoss, {
+        type: 'line',
+        data: {
+          labels: [],
+          datasets: [
+            {
+              label: 'Train Loss',
+              data: [],
+              borderColor: '#38bdf8',
+              backgroundColor: 'rgba(56, 189, 248, 0.1)',
+              borderWidth: 2,
+              pointRadius: 0,
+              tension: 0.25,
+              yAxisID: 'y'
+            },
+            {
+              label: 'Test Loss',
+              data: [],
+              borderColor: '#f59e0b',
+              borderWidth: 2,
+              borderDash: [4, 4],
+              pointRadius: 0,
+              tension: 0.25,
+              yAxisID: 'y'
+            },
+            {
+              label: 'Test Accuracy (%)',
+              data: [],
+              borderColor: '#10b981',
+              borderWidth: 2,
+              pointRadius: 0,
+              tension: 0.25,
+              yAxisID: 'y1'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: { legend: { position: 'top', labels: { boxWidth: 12 } } },
+          scales: {
+            x: { title: { display: true, text: 'Épocas' } },
+            y: {
+              type: 'logarithmic',
+              position: 'left',
+              title: { display: true, text: 'Loss (log)' },
+              min: 0.01,
+              max: 25
+            },
+            y1: {
+              type: 'linear',
+              position: 'right',
+              title: { display: true, text: 'Accuracy (%)' },
+              min: 0,
+              max: 100,
+              grid: { drawOnChartArea: false }
+            }
+          }
+        }
+      });
+
+      const ctxRmsd = document.getElementById('rmsdChart').getContext('2d');
+      rmsdChart = new Chart(ctxRmsd, {
+        type: 'line',
+        data: {
+          labels: [],
+          datasets: [
+            {
+              label: 'RMSD (Pesos Ativos)',
+              data: [],
+              borderColor: '#a855f7',
+              backgroundColor: 'rgba(168, 85, 247, 0.12)',
+              fill: true,
+              borderWidth: 2,
+              pointRadius: 0,
+              tension: 0.25,
+              yAxisID: 'y'
+            },
+            {
+              label: 'Declive Modal c_opt',
+              data: [],
+              borderColor: '#38bdf8',
+              borderWidth: 2,
+              pointRadius: 0,
+              tension: 0.2,
+              yAxisID: 'y1'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: { legend: { position: 'top', labels: { boxWidth: 12 } } },
+          scales: {
+            x: { title: { display: true, text: 'Épocas' } },
+            y: {
+              type: 'linear',
+              position: 'left',
+              title: { display: true, text: 'RMSD' },
+              min: 0,
+              max: 0.8
+            },
+            y1: {
+              type: 'linear',
+              position: 'right',
+              title: { display: true, text: 'c_opt (Apêndice A)' },
+              min: -0.5,
+              max: 1.5,
+              grid: { drawOnChartArea: false }
+            }
+          }
+        }
+      });
+
+      const ctxLayer = document.getElementById('layerChart').getContext('2d');
+      layerChart = new Chart(ctxLayer, {
+        type: 'bar',
+        data: {
+          labels: [],
+          datasets: [
+            {
+              label: 'Desvio Relativo Δ_l',
+              data: [],
+              backgroundColor: 'rgba(56, 189, 248, 0.75)',
+              borderRadius: 4
+            },
+            {
+              label: 'Norma do Gradiente (Propagação)',
+              data: [],
+              backgroundColor: 'rgba(16, 185, 129, 0.75)',
+              borderRadius: 4
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'top', labels: { boxWidth: 12 } } },
+          scales: {
+            x: { title: { display: true, text: 'Índice da Camada Convolucional (l)' } },
+            y: {
+              beginAtZero: true,
+              max: 1.4,
+              title: { display: true, text: 'Magnitude Normalizada' }
+            }
+          }
+        }
+      });
+    }
+
+    // Modelo Matemático de Simulação
+    function runSimulation() {
+      const L = parseInt(depthSlider.value);
+      const C = parseInt(widthSlider.value);
+      const s = parseInt(sparsitySlider.value) / 100;
+      const d = Math.max(0.01, 1 - s);
+      const strategy = strategySelect.value;
+      const rescale = rescaleToggle.checked;
+      const lr = parseFloat(lrSlider.value);
+      const maxEpochs = parseInt(epochSlider.value);
+
+      // Atualizar labels dos controlos
+      document.getElementById('depthVal').textContent = L;
+      document.getElementById('widthVal').textContent = C;
+      document.getElementById('sparsityVal').textContent = Math.round(s * 100) + '%';
+      document.getElementById('lrVal').textContent = lr.toFixed(3);
+      document.getElementById('epochVal').textContent = maxEpochs;
+
+      // Eficiência da estratégia de poda (multiplicador de capacidade efetiva)
+      const strategyBonus = {
+        random: 0.75,
+        snip: 1.15,
+        lth: 1.45,
+        post: 1.60
+      }[strategy];
+
+      // Largura efetiva equivalente e parâmetro de propagação chi
+      const effectiveWidth = C * Math.pow(d, 0.65) * strategyBonus;
+      const chi = rescale ? 1.0 : Math.max(0.15, Math.pow(d, 0.55));
+      const signalSurvival = Math.pow(chi, L - 1);
+
+      // Cálculo de parâmetros totais aproximados da CNN (filtros 3x3)
+      const totalParams = L * C * C * 9;
+      const activeParams = totalParams * d;
+
+      // Determinação do regime (High Trainability, Low Trainability, Untrainable)
+      // Fator de instabilidade numérica (LR alto + rede estreita/esparsa + profundidade)
+      const instabilityScore = (lr / 0.05) * (130 / Math.max(12, effectiveWidth)) * (1 + 0.06 * L);
+      let divergenceEpoch = Infinity;
+      let regime = 'high';
+
+      if (signalSurvival < 0.08 || effectiveWidth < 22) {
+        regime = 'low';
+      } else if (instabilityScore > 2.35) {
+        regime = 'untrainable';
+        // Época onde ocorre o salto abrupto da Fig. 2(c)
+        divergenceEpoch = Math.max(60, Math.round(maxEpochs * (2.35 / instabilityScore) * 0.75));
+      }
+
+      // Baseline da rede densa para comparação
+      const denseAcc = Math.min(95.2, 87.5 + 1.8 * Math.log2(C / 16) + 0.25 * Math.min(L, 12));
+
+      // Gerar séries temporais ao longo das épocas
+      const steps = 40;
+      const epochsArr = [];
+      const trainLossArr = [];
+      const testLossArr = [];
+      const testAccArr = [];
+      const rmsdArr = [];
+      const cOptArr = [];
+
+      for (let i = 0; i <= steps; i++) {
+        const t = Math.round((i / steps) * maxEpochs);
+        epochsArr.push(t);
+
+        if (regime === 'low') {
+          // Regime de baixa treinabilidade / sinal dissipado
+          const decay = Math.exp(-0.008 * t * signalSurvival);
+          const tLoss = 1.6 + 0.8 * decay;
+          const vLoss = 1.75 + 0.75 * decay;
+          const acc = Math.max(10, 18 + 38 * (1 - decay) * Math.min(1, signalSurvival * 4));
+          const rmsd = 0.35 * (1 - Math.exp(-0.005 * t)) * (rescale ? 1.2 : 0.25);
+          const cOpt = 1.0 - 0.55 * (1 - Math.exp(-0.004 * t));
+
+          trainLossArr.push(tLoss);
+          testLossArr.push(vLoss);
+          testAccArr.push(acc);
+          rmsdArr.push(rmsd);
+          cOptArr.push(cOpt);
+        } else if (regime === 'untrainable' && t >= divergenceEpoch) {
+          // Salto abrupto de divergência (Fig. 1b / Fig. 2a)
+          const dt = t - divergenceEpoch;
+          const jump = 1 - Math.exp(-0.08 * dt);
+          const tLoss = 0.04 + 14.5 * jump;
+          const vLoss = 0.65 + 15.2 * jump;
+          const acc = Math.max(10, (denseAcc - 4) * (1 - 0.88 * jump));
+          const rmsd = 0.14 + 0.52 * jump;
+          const cOpt = Math.max(-0.2, 0.96 - 1.05 * jump + 0.08 * Math.sin(dt));
+
+          trainLossArr.push(tLoss);
+          testLossArr.push(vLoss);
+          testAccArr.push(acc);
+          rmsdArr.push(rmsd);
+          cOptArr.push(cOpt);
+        } else {
+          // Regime saudável (High Trainability) ou fase pré-divergência
+          const speed = lr * 18 * Math.min(1.3, signalSurvival + 0.3);
+          const progress = 1 - Math.exp(-speed * (t / 40));
+          const floorTrain = 0.015 + (0.12 / Math.max(10, effectiveWidth));
+          const tLoss = floorTrain + (2.3 - floorTrain) * (1 - progress);
+
+          // Ligeiro overfitting tardio + efeito regularizador da esparsidade moderada
+          const regBonus = (s >= 0.4 && s <= 0.85) ? 0.06 : 0;
+          const overfit = Math.max(0, (t - 120) / 1000) * (0.28 * (1 - s * 0.5));
+          const vLoss = (0.26 - regBonus) + (2.15 * (1 - progress)) + overfit;
+
+          // Precisão de teste
+          const capacityPenalty = Math.max(0, (35 - effectiveWidth) * 0.45);
+          const peakAcc = Math.min(96.0, denseAcc + (regBonus * 12) - capacityPenalty);
+          const acc = 10 + (peakAcc - 10) * Math.pow(progress, 0.75);
+
+          // RMSD cresce inversamente com a largura efetiva e escala com L
+          const targetRmsd = Math.min(0.28, (0.55 / Math.sqrt(effectiveWidth)) * (1 + 0.03 * L));
+          const rmsd = targetRmsd * Math.pow(progress, 0.6);
+
+          // c_opt permanece próximo de 1 (assinatura da Fig. A.1)
+          const cOpt = 1.0 - (0.04 * (s * s)) * progress;
+
+          trainLossArr.push(tLoss);
+          testLossArr.push(vLoss);
+          testAccArr.push(acc);
+          rmsdArr.push(rmsd);
+          cOptArr.push(cOpt);
+        }
+      }
+
+      // Atualizar gráficos temporais
+      lossChart.data.labels = epochsArr;
+      lossChart.data.datasets[0].data = trainLossArr;
+      lossChart.data.datasets[1].data = testLossArr;
+      lossChart.data.datasets[2].data = testAccArr;
+      lossChart.update('none');
+
+      rmsdChart.data.labels = epochsArr;
+      rmsdChart.data.datasets[0].data = rmsdArr;
+      rmsdChart.data.datasets[1].data = cOptArr;
+      rmsdChart.update('none');
+
+      // Atualizar gráfico camada a camada (l = 1 ... L)
+      const layerLabels = [];
+      const layerMobility = [];
+      const layerGradNorm = [];
+
+      for (let l = 1; l <= L; l++) {
+        layerLabels.push('L' + l);
+        const depthFromEnd = L - l;
+        // Propagação do gradiente da saída até à camada l
+        const gradNorm = Math.min(1.35, Math.pow(chi, depthFromEnd) * (regime === 'untrainable' ? 1.3 : 1.0));
+        // Mobilidade relativa: primeiras camadas trabalham mais para extrair features se o gradiente lá chegar
+        const featureFactor = 1.15 - 0.45 * ((l - 1) / Math.max(1, L - 1));
+        const mobility = Math.min(1.35, gradNorm * featureFactor * (0.45 + 0.65 * s));
+
+        layerGradNorm.push(Number(gradNorm.toFixed(3)));
+        layerMobility.push(Number(mobility.toFixed(3)));
+      }
+
+      layerChart.data.labels = layerLabels;
+      layerChart.data.datasets[0].data = layerMobility;
+      layerChart.data.datasets[1].data = layerGradNorm;
+      layerChart.update('none');
+
+      // Atualizar KPIs
+      const finalAcc = testAccArr[testAccArr.length - 1];
+      const finalRmsd = rmsdArr[rmsdArr.length - 1];
+      const finalCopt = cOptArr[cOptArr.length - 1];
+      const accDiff = finalAcc - denseAcc;
+
+      const badge = document.getElementById('regimeBadge');
+      const regimeDesc = document.getElementById('regimeDesc');
+      if (regime === 'high') {
+        badge.className = 'badge badge-high';
+        badge.textContent = 'High Trainability';
+        regimeDesc.textContent = 'Convergência estável perto de w(0)';
+      } else if (regime === 'low') {
+        badge.className = 'badge badge-low';
+        badge.textContent = 'Low Trainability';
+        regimeDesc.textContent = rescale ? 'Capacidade insuficiente (rede muito estreita)' : 'Dissipação de gradiente (χ ≪ 1)';
+      } else {
+        badge.className = 'badge badge-untrainable';
+        badge.textContent = 'Untrainable (Divergência)';
+        regimeDesc.textContent = `Colapso numérico na época ~${divergenceEpoch}`;
+      }
+
+      const kpiAcc = document.getElementById('kpiAcc');
+      kpiAcc.textContent = finalAcc.toFixed(1) + '%';
+      kpiAcc.style.color = finalAcc > 85 ? 'var(--success)' : (finalAcc > 60 ? 'var(--warning)' : 'var(--danger)');
+      document.getElementById('kpiAccDelta').textContent = `Δ vs. Rede Densa: ${accDiff >= 0 ? '+' : ''}${accDiff.toFixed(1)}%`;
+
+      document.getElementById('kpiParams').textContent = activeParams >= 1e6
+        ? (activeParams / 1e6).toFixed(2) + 'M'
+        : (activeParams / 1e3).toFixed(1) + 'k';
+      document.getElementById('kpiRatio').textContent = `Largura efetiva: ${effectiveWidth.toFixed(1)} canais`;
+
+      document.getElementById('kpiRmsd').textContent = finalRmsd.toFixed(3);
+      document.getElementById('kpiSlope').textContent = `Declive modal c_opt: ${finalCopt.toFixed(2)}`;
+
+      // Renderizar matrizes visuais (Extensão Fig. 1)
+      drawWeightMatrices(s, finalRmsd, regime);
+    }
+
+    // Desenho da matriz de pesos com a marca "a" e máscara de esparsidade
+    function drawWeightMatrices(sparsity, finalRmsd, regime) {
+      const size = 64;
+      const cInit = document.getElementById('matrixInit').getContext('2d');
+      const cFinal = document.getElementById('matrixFinal').getContext('2d');
+
+      // Criar máscara da letra "a" num canvas auxiliar
+      const maskCanvas = document.createElement('canvas');
+      maskCanvas.width = size;
+      maskCanvas.height = size;
+      const mCtx = maskCanvas.getContext('2d');
+      mCtx.fillStyle = '#000';
+      mCtx.fillRect(0, 0, size, size);
+      mCtx.fillStyle = '#fff';
+      mCtx.font = 'bold 54px Georgia, serif';
+      mCtx.textAlign = 'center';
+      mCtx.textBaseline = 'middle';
+      mCtx.fillText('a', size / 2, size / 2 + 2);
+      const letterData = mCtx.getImageData(0, 0, size, size).data;
+
+      const imgInit = cInit.createImageData(size, size);
+      const imgFinal = cFinal.createImageData(size, size);
+
+      // Gerador pseudo-aleatório determinístico para consistência visual
+      let seed = 42;
+      function rand() {
+        seed = (seed * 1664525 + 1013904223) % 4294967296;
+        return seed / 4294967296;
+      }
+
+      // Fator de destruição da marca baseado no RMSD e regime
+      const noiseLevel = regime === 'untrainable' ? 1.0 : Math.min(0.95, finalRmsd * 2.2);
+
+      for (let i = 0; i < size * size; i++) {
+        const idx = i * 4;
+        const inLetter = letterData[idx] > 128;
+        const rWeight = rand();
+        const rPrune = rand();
+
+        // Peso inicial: mais intenso dentro da letra "a"
+        let w0 = inLetter ? (0.45 + 0.55 * rWeight) : (0.05 + 0.15 * rWeight);
+
+        // Aplicar poda (colocar a zero se rPrune < sparsity)
+        const isPruned = rPrune < sparsity;
+        if (isPruned) {
+          w0 = 0;
+        }
+
+        // Peso final: perturbado pelo treino (se não foi podado)
+        let wf = 0;
+        if (!isPruned) {
+          const randomPerturb = rand();
+          wf = w0 * (1 - noiseLevel) + randomPerturb * noiseLevel;
+        }
+
+        // Mapear para escala de cores (roxo/ciano sobre fundo escuro)
+        imgInit.data[idx] = Math.round(w0 * 140);
+        imgInit.data[idx + 1] = Math.round(w0 * 210);
+        imgInit.data[idx + 2] = Math.round(w0 * 255);
+        imgInit.data[idx + 3] = 255;
+
+        imgFinal.data[idx] = Math.round(wf * (regime === 'untrainable' ? 245 : 168));
+        imgFinal.data[idx + 1] = Math.round(wf * (regime === 'untrainable' ? 90 : 190));
+        imgFinal.data[idx + 2] = Math.round(wf * 255);
+        imgFinal.data[idx + 3] = 255;
+      }
+
+      cInit.putImageData(imgInit, 0, 0);
+      cFinal.putImageData(imgFinal, 0, 0);
+
+      const note = document.getElementById('matrixNote');
+      if (regime === 'untrainable') {
+        note.innerHTML = `<span style="color:#f87171;"><strong>Marca destruída!</strong></span> Tal como na Fig. 1(b) do artigo, a divergência apagou a estrutura inicial dos pesos sobreviventes.`;
+      } else if (sparsity > 0.92) {
+        note.innerHTML = `Com <strong>${Math.round(sparsity*100)}%</strong> de zeros, poucos pesos restam ativos; cada ligação sofre grande desvio para compensar a poda.`;
+      } else {
+        note.innerHTML = `Os pixéis pretos são pesos a zero (${Math.round(sparsity*100)}%). A letra <strong>"a"</strong> permanece visível pós-treino, confirmando estabilidade na vizinhança inicial.`;
+      }
+    }
+
+    // Cenários pré-definidos
+    function applyPreset(name) {
+      if (name === 'dense') {
+        depthSlider.value = 8;
+        widthSlider.value = 128;
+        sparsitySlider.value = 0;
+        strategySelect.value = 'snip';
+        rescaleToggle.checked = true;
+        lrSlider.value = 0.05;
+        epochSlider.value = 400;
+      } else if (name === 'safe70') {
+        depthSlider.value = 8;
+        widthSlider.value = 128;
+        sparsitySlider.value = 70;
+        strategySelect.value = 'snip';
+        rescaleToggle.checked = true;
+        lrSlider.value = 0.05;
+        epochSlider.value = 400;
+      } else if (name === 'optimal90') {
+        depthSlider.value = 10;
+        widthSlider.value = 256;
+        sparsitySlider.value = 90;
+        strategySelect.value = 'lth';
+        rescaleToggle.checked = true;
+        lrSlider.value = 0.04;
+        epochSlider.value = 500;
+      } else if (name === 'noRescale') {
+        depthSlider.value = 14;
+        widthSlider.value = 128;
+        sparsitySlider.value = 80;
+        strategySelect.value = 'random';
+        rescaleToggle.checked = false;
+        lrSlider.value = 0.05;
+        epochSlider.value = 400;
+      } else if (name === 'diverge') {
+        depthSlider.value = 12;
+        widthSlider.value = 64;
+        sparsitySlider.value = 85;
+        strategySelect.value = 'random';
+        rescaleToggle.checked = true;
+        lrSlider.value = 0.16;
+        epochSlider.value = 600;
+      }
+      runSimulation();
+    }
+
+    // Event Listeners
+    [depthSlider, widthSlider, sparsitySlider, strategySelect, rescaleToggle, lrSlider, epochSlider].forEach(el => {
+      el.addEventListener('input', runSimulation);
+    });
+
+    // Inicializar
+    initCharts();
+    runSimulation();
+  </script>
+</body>
+</html>
