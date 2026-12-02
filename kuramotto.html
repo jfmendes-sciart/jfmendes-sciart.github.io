@@ -393,8 +393,8 @@
   .legend-inline {
     display: flex;
     align-items: center;
-    gap: 8px;
-    font-size: 10.5px;
+    gap: 7px;
+    font-size: 10px;
     color: var(--text-dim);
   }
 
@@ -600,8 +600,10 @@
             <span class="card-badge">Fig. 2</span>
           </div>
           <div class="legend-inline">
-            <span><i class="dot" style="background:#ffd166"></i>Lobo Esq (1,2)</span>
-            <span><i class="dot" style="background:#4dabf7"></i>Lobo Dir (3,4)</span>
+            <span><i class="dot" style="background:#ff9f1c"></i>C1</span>
+            <span><i class="dot" style="background:#2ec4b6"></i>S1</span>
+            <span><i class="dot" style="background:#3a86ff"></i>C2</span>
+            <span><i class="dot" style="background:#c77dff"></i>S2</span>
           </div>
         </div>
         <div class="canvas-wrap">
@@ -617,9 +619,9 @@
             <span class="card-badge">Fig. 3</span>
           </div>
           <div class="legend-inline">
-            <span><i class="dot" style="background:#ffd166"></i>g<sub>2</sub>(t) Esq</span>
-            <span><i class="dot" style="background:#4dabf7"></i>g<sub>4</sub>(t) Dir</span>
-            <span><i class="dot" style="background:#38d9a9"></i>Soma</span>
+            <span><i class="dot" style="background:#2ec4b6"></i>g<sub>2</sub>(t) Shell 1</span>
+            <span><i class="dot" style="background:#c77dff"></i>g<sub>4</sub>(t) Shell 2</span>
+            <span><i class="dot" style="background:#ffd166"></i>Soma</span>
           </div>
         </div>
         <div class="canvas-wrap">
@@ -655,13 +657,19 @@
  */
 
 // Intrinsic parameters from Table 1 (rescaled in dimensionless units where Delta_1 = 1)
-// Dimensional periods: tau_1 = 25.1 h, tau_2 = 23.3 h => omega_bar_1 = 19.3, omega_bar_2 = 20.8
-// Scale factor: 1 hour = (25.1 * 19.3) / (2 * Math.PI) dimensionless time units
 const OMEGA_1 = 19.3;
 const OMEGA_2 = 20.8;
 const DELTA_1 = 1.0;
 const DELTA_2 = 1.7;
 const TIME_TO_HOURS = (2 * Math.PI) / (25.1 * 19.3); // ~0.01297 h per dimensionless unit
+
+// Distinct color identity for each of the 4 compartments (Core 1, Shell 1, Core 2, Shell 2)
+const POP_COLORS = [
+  { hex: '#ff9f1c', rgb: [255, 159, 28],  short: 'Core 1',  full: '1: Core 1 (Esq)' },
+  { hex: '#2ec4b6', rgb: [46, 196, 182],  short: 'Shell 1', full: '2: Shell 1 (Esq)' },
+  { hex: '#3a86ff', rgb: [58, 134, 255],  short: 'Core 2',  full: '3: Core 2 (Dir)' },
+  { hex: '#c77dff', rgb: [199, 125, 255], short: 'Shell 2', full: '4: Shell 2 (Dir)' }
+];
 
 // Cotransporter protocol constants (Eqs. 35-37)
 const Z0 = 0.7;
@@ -691,33 +699,14 @@ const state = {
 
   // Dynamic 8D state: [rho1, psi1, rho2, psi2, rho3, psi3, rho4, psi4]
   rho: [0.88, 0.65, 0.88, 0.65],
-  psi: [0.0, 0.466, 0.01, 0.476],
+  psi: [0.0, 0.466, 0.0, 0.466],
   dpsi: [19.3, 19.3, 19.3, 19.3],
-  tSim: 0.0,
-
-  // Microscopic sub-oscillators for visual richness on phase circle
-  subOsc: []
+  tSim: 0.0
 };
-
-function initSubOscillators() {
-  state.subOsc = [];
-  for (let p = 0; p < 4; p++) {
-    const arr = [];
-    for (let i = 0; i < 28; i++) {
-      const u1 = ((i * 73 + p * 19) % 100) / 100;
-      const u2 = ((i * 37 + p * 53) % 100) / 100;
-      arr.push({
-        jitterPhase: (u1 - 0.5) * 2.0,
-        radialOffset: 0.86 + u2 * 0.14
-      });
-    }
-    state.subOsc.push(arr);
-  }
-}
 
 // Compute Cotransporter Ratio Z(t) and transition times tc1, t1, tc2, t2, tc3 (Eqs. 27-34)
 function getCotransporterData(day, tauZB) {
-  const tauZ0 = tauZB * 1.2; // 60d when tauZB=50d
+  const tauZ0 = tauZB * 1.2;
   const tc1 = -tauZB * Math.log((ZB - ZC) / (ZB - Z0));
   const t1 = tc1 + 30.0;
   const Z_t1 = ZB - (ZB - Z0) * Math.exp(-t1 / tauZB);
@@ -739,12 +728,10 @@ function getCotransporterData(day, tauZB) {
     lightOn = true;
   }
 
-  // Eq. (24): K_nm(t) = K_nm^(m) * tanh[sigma * (Z_c - Z(t))]
   const sw = Math.tanh(SIGMA_SW * (ZC - Z));
   return { Z, sw, lightOn, tc1, t1, tc2, t2, tc3, Z_t1, Z_t2 };
 }
 
-// Apply protocol couplings when protocolMode is active
 function syncProtocolCouplings() {
   if (!state.protocolMode) return;
   const info = getCotransporterData(state.protocolDay, state.tauZB);
@@ -756,7 +743,6 @@ function syncProtocolCouplings() {
   updateSlidersFromState();
 }
 
-// Scenario presets from Table 1 & Table 2
 function applyScenario(sc) {
   state.scenario = sc;
   document.getElementById('scenario-select').value = sc;
@@ -1095,7 +1081,6 @@ function stepRK4(dt) {
     state.rho[3] = Math.max(0.01, Math.min(0.999, y[6]));
     state.psi[3] = y[7];
 
-    // Tiny symmetry-breaking thermal noise when inhibitory couplings turn on
     if (state.K13 < 0 && Math.abs(wrapAngle(state.psi[2] - state.psi[0])) < 0.005) {
       state.psi[2] += 0.008;
       state.psi[3] += 0.008;
@@ -1184,6 +1169,7 @@ function drawRoundedRect(ctx, x, y, w, h, r) {
 
 /**
  * PANEL 1: Two-Lobe SCN Anatomical Schematic (Fig. 1)
+ * Distinct color per compartment: Core 1 (#ff9f1c), Shell 1 (#2ec4b6), Core 2 (#3a86ff), Shell 2 (#c77dff)
  */
 function drawNetworkPanel() {
   const { ctx, w, h } = prepareCanvas(document.getElementById('cv-network'));
@@ -1205,7 +1191,7 @@ function drawNetworkPanel() {
   const rightX = cx + lobeOffset;
   const shellY = h * 0.30;
   const coreY = h * 0.68;
-  const nodeR = Math.min(w, h) * 0.085;
+  const nodeR = Math.min(w, h) * 0.088;
 
   // Draw Lobe Outer Envelopes
   const drawLobeBoundary = (lx, label, disabled) => {
@@ -1222,7 +1208,7 @@ function drawNetworkPanel() {
     // Ventral core shaded sub-region
     ctx.beginPath();
     ctx.ellipse(lx, coreY - 4, nodeR * 1.65, h * 0.19, 0, 0, Math.PI * 2);
-    ctx.fillStyle = disabled ? 'rgba(255, 107, 107, 0.04)' : 'rgba(77, 171, 247, 0.07)';
+    ctx.fillStyle = disabled ? 'rgba(255, 107, 107, 0.04)' : 'rgba(77, 171, 247, 0.06)';
     ctx.fill();
     ctx.stroke();
 
@@ -1251,7 +1237,7 @@ function drawNetworkPanel() {
     if (disabled) return;
     const isPos = kVal >= 0;
     const color = Math.abs(kVal) < 0.01 ? '#5a6e94' : (isPos ? '#38d9a9' : '#ff6b6b');
-    const alpha = Math.min(0.95, 0.35 + Math.abs(kVal) * 0.25);
+    const alpha = Math.min(0.95, 0.38 + Math.abs(kVal) * 0.25);
 
     const mx = (x1 + x2) * 0.5;
     const my = (y1 + y2) * 0.5;
@@ -1273,7 +1259,6 @@ function drawNetworkPanel() {
     ctx.quadraticCurveTo(cpx, cpy, x2, y2);
     ctx.stroke();
 
-    // Arrowhead at (x2, y2)
     const ang = Math.atan2(y2 - cpy, x2 - cpx);
     const headLen = 6.5;
     ctx.fillStyle = color;
@@ -1284,28 +1269,27 @@ function drawNetworkPanel() {
     ctx.closePath();
     ctx.fill();
 
-    // Label
     ctx.globalAlpha = 0.95;
     ctx.fillStyle = color;
     ctx.font = '600 9.5px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(label, cpx + nx * 12, cpy + ny * 12 + 3);
+    ctx.fillText(label, cpx + nx * 13, cpy + ny * 13 + 3);
     ctx.restore();
   };
 
-  // Ipsilateral Left: 1 <-> 2
+  // Ipsilateral Left: Core 1 <-> Shell 1
   drawCouplingArrow(leftX - 8, coreY - nodeR, leftX - 8, shellY + nodeR, state.K12, `K12=${state.K12.toFixed(1)}`, 22, false);
   drawCouplingArrow(leftX + 8, shellY + nodeR, leftX + 8, coreY - nodeR, state.K21, `K21=${state.K21.toFixed(2)}`, 22, false);
 
-  // Ipsilateral Right: 3 <-> 4
+  // Ipsilateral Right: Core 2 <-> Shell 2
   drawCouplingArrow(rightX - 8, coreY - nodeR, rightX - 8, shellY + nodeR, state.K12, `K34`, 22, state.lesionRight);
   drawCouplingArrow(rightX + 8, shellY + nodeR, rightX + 8, coreY - nodeR, state.K21, `K43`, 22, state.lesionRight);
 
-  // Contralateral Shells: 2 <-> 4
+  // Contralateral Shells: Shell 1 <-> Shell 2
   drawCouplingArrow(leftX + nodeR, shellY - 6, rightX - nodeR, shellY - 6, state.K24, `K24=${state.K24.toFixed(2)}`, 12, state.lesionRight);
   drawCouplingArrow(rightX - nodeR, shellY + 6, leftX + nodeR, shellY + 6, state.K24, `K42`, 12, state.lesionRight);
 
-  // Contralateral Cores: 1 <-> 3
+  // Contralateral Cores: Core 1 <-> Core 2
   drawCouplingArrow(leftX + nodeR, coreY - 6, rightX - nodeR, coreY - 6, state.K13, `K13=${state.K13.toFixed(2)}`, 12, state.lesionRight);
   drawCouplingArrow(rightX - nodeR, coreY + 6, leftX + nodeR, coreY + 6, state.K13, `K31`, 12, state.lesionRight);
 
@@ -1342,23 +1326,25 @@ function drawNetworkPanel() {
     }
   }
 
-  // Draw the 4 Oscillator Populations with real-time phase wave & synchronization ring
+  // Draw the 4 Oscillator Populations, each with its own unique color
   const nodes = [
-    { id: 0, x: leftX,  y: coreY,  name: '1: Core',  kIntra: state.K11, off: false },
-    { id: 1, x: leftX,  y: shellY, name: '2: Shell', kIntra: state.K22, off: false },
-    { id: 2, x: rightX, y: coreY,  name: '3: Core',  kIntra: state.K11, off: state.lesionRight },
-    { id: 3, x: rightX, y: shellY, name: '4: Shell', kIntra: state.K22, off: state.lesionRight }
+    { id: 0, x: leftX,  y: coreY,  name: '1: Core 1',  off: false },
+    { id: 1, x: leftX,  y: shellY, name: '2: Shell 1', off: false },
+    { id: 2, x: rightX, y: coreY,  name: '3: Core 2',  off: state.lesionRight },
+    { id: 3, x: rightX, y: shellY, name: '4: Shell 2', off: state.lesionRight }
   ];
 
   nodes.forEach((n) => {
+    const col = POP_COLORS[n.id];
+    const [cr, cg, cb] = col.rgb;
     const r = state.rho[n.id];
     const p = state.psi[n.id];
     const activity = 0.5 + 0.5 * Math.sin(p);
 
     ctx.save();
     if (!n.off) {
-      ctx.strokeStyle = 'rgba(56, 217, 169, 0.55)';
-      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = `rgba(${cr}, ${cg}, ${cb}, 0.65)`;
+      ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.arc(n.x, n.y - nodeR - 6, 7, 0.3 * Math.PI, 2.1 * Math.PI);
       ctx.stroke();
@@ -1371,15 +1357,15 @@ function drawNetworkPanel() {
       ctx.strokeStyle = '#ff6b6b';
       ctx.setLineDash([3, 3]);
     } else {
-      const glow = Math.round(45 + activity * 175);
-      ctx.fillStyle = (n.id < 2)
-        ? `rgba(255, ${Math.round(140 + activity * 70)}, 60, ${0.28 + activity * 0.55})`
-        : `rgba(60, ${glow}, 255, ${0.28 + activity * 0.55})`;
-      ctx.strokeStyle = (n.id < 2) ? '#ffd166' : '#4dabf7';
+      ctx.fillStyle = `rgba(${cr}, ${cg}, ${cb}, ${0.26 + activity * 0.44})`;
+      ctx.strokeStyle = col.hex;
+      ctx.shadowColor = col.hex;
+      ctx.shadowBlur = 8 * activity;
     }
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 2.4;
     ctx.fill();
     ctx.stroke();
+    ctx.shadowBlur = 0;
     ctx.setLineDash([]);
 
     if (!n.off) {
@@ -1395,7 +1381,7 @@ function drawNetworkPanel() {
     ctx.font = '700 10.5px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(n.name, n.x, n.y - 2);
-    ctx.fillStyle = '#d0ddf7';
+    ctx.fillStyle = '#e6eefc';
     ctx.font = '600 9.5px sans-serif';
     ctx.fillText(n.off ? '\u03C1 = 0' : `\u03C1=${r.toFixed(2)}`, n.x, n.y + 10);
     ctx.restore();
@@ -1404,12 +1390,13 @@ function drawNetworkPanel() {
 
 /**
  * PANEL 2: Unit Phase Circle & Group Vectors psi_1..psi_4 (Fig. 2)
+ * Single macroscopic point per population matching the exact color of each ball in Panel 1
  */
 function drawPhaseCirclePanel() {
   const { ctx, w, h } = prepareCanvas(document.getElementById('cv-phases'));
   ctx.clearRect(0, 0, w, h);
 
-  const cx = w * 0.44;
+  const cx = w * 0.43;
   const cy = h * 0.52;
   const R = Math.min(w * 0.36, h * 0.38);
 
@@ -1444,26 +1431,6 @@ function drawPhaseCirclePanel() {
   ctx.fillText('+\u03C0/2', cx, cy - R - 5);
   ctx.fillText('\u2212\u03C0/2', cx, cy + R + 12);
 
-  // Draw individual sub-oscillators around the perimeter
-  const popColors = ['#ffb703', '#ffd166', '#339af0', '#74c0fc'];
-  for (let p = 0; p < 4; p++) {
-    if (state.lesionRight && p >= 2) continue;
-    const rho = state.rho[p];
-    const meanPsi = state.psi[p] - refAngle;
-    const spread = (1.0 - rho) * 2.2;
-
-    ctx.fillStyle = popColors[p];
-    state.subOsc[p].forEach((osc) => {
-      const theta = meanPsi + osc.jitterPhase * spread;
-      const rr = R * osc.radialOffset;
-      const px = cx + rr * Math.cos(theta);
-      const py = cy - rr * Math.sin(theta);
-      ctx.beginPath();
-      ctx.arc(px, py, 2.2, 0, Math.PI * 2);
-      ctx.fill();
-    });
-  }
-
   // Draw Phase Angle Arc alpha = psi_2 - psi_1
   const a1 = state.psi[0] - refAngle;
   const a2 = state.psi[1] - refAngle;
@@ -1480,24 +1447,25 @@ function drawPhaseCirclePanel() {
   ctx.fillText(`\u03B1=${((alphaDiff * 180) / Math.PI).toFixed(0)}\u00B0`, cx + R * 0.46 * Math.cos(midA), cy - R * 0.46 * Math.sin(midA));
   ctx.restore();
 
-  // Draw Group Phase Vectors (Fig. 2 style)
+  // Draw Group Phase Vectors & Single Population Point per Compartment (matching Panel 1 colors)
   const vecSpecs = [
-    { idx: 0, color: '#f59f00', dashed: false },
-    { idx: 1, color: '#ffd166', dashed: true },
-    { idx: 2, color: '#228be6', dashed: false },
-    { idx: 3, color: '#74c0fc', dashed: true }
+    { idx: 0, dashed: false },
+    { idx: 1, dashed: true },
+    { idx: 2, dashed: false },
+    { idx: 3, dashed: true }
   ];
 
   vecSpecs.forEach((v) => {
     if (state.lesionRight && v.idx >= 2) return;
+    const col = POP_COLORS[v.idx];
     const rho = state.rho[v.idx];
     const ang = state.psi[v.idx] - refAngle;
     const vx = cx + R * rho * Math.cos(ang);
     const vy = cy - R * rho * Math.sin(ang);
 
     ctx.save();
-    ctx.strokeStyle = v.color;
-    ctx.fillStyle = v.color;
+    ctx.strokeStyle = col.hex;
+    ctx.fillStyle = col.hex;
     ctx.lineWidth = 2.6;
     if (v.dashed) ctx.setLineDash([5, 3]);
     ctx.beginPath();
@@ -1506,39 +1474,45 @@ function drawPhaseCirclePanel() {
     ctx.stroke();
     ctx.setLineDash([]);
 
-    const screenAng = Math.atan2(vy - cy, vx - cx);
+    // Single glowing point representing the population order parameter rho_n * e^(i*psi_n)
     ctx.beginPath();
-    ctx.moveTo(vx, vy);
-    ctx.lineTo(vx - 8 * Math.cos(screenAng - 0.38), vy - 8 * Math.sin(screenAng - 0.38));
-    ctx.lineTo(vx - 8 * Math.cos(screenAng + 0.38), vy - 8 * Math.sin(screenAng + 0.38));
-    ctx.closePath();
+    ctx.arc(vx, vy, 5.2, 0, Math.PI * 2);
+    ctx.fillStyle = col.hex;
+    ctx.shadowColor = col.hex;
+    ctx.shadowBlur = 10;
     ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = '#ffffff';
+    ctx.stroke();
 
-    const lx = cx + (R * rho + 14) * Math.cos(ang);
-    const ly = cy - (R * rho + 14) * Math.sin(ang);
-    ctx.font = '700 10px sans-serif';
+    // Label near point
+    const lx = cx + (R * rho + 15) * Math.cos(ang);
+    const ly = cy - (R * rho + 15) * Math.sin(ang);
+    ctx.fillStyle = col.hex;
+    ctx.font = '700 10.5px sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText(`\u03C8${v.idx + 1}`, lx, ly + 3);
     ctx.restore();
   });
 
-  // Right-side summary readout box inside canvas
-  const boxX = w - 118;
+  // Right-side summary readout box inside canvas with matching colors
+  const boxX = w - 122;
   const boxY = 10;
   ctx.fillStyle = 'rgba(19, 30, 54, 0.85)';
   ctx.strokeStyle = '#2e4370';
   ctx.lineWidth = 1;
-  drawRoundedRect(ctx, boxX, boxY, 110, 82, 5);
+  drawRoundedRect(ctx, boxX, boxY, 114, 82, 5);
   ctx.fill();
   ctx.stroke();
 
   ctx.font = '600 10px sans-serif';
   ctx.textAlign = 'left';
   const rows = [
-    { txt: `\u03C11 (Core L): ${state.rho[0].toFixed(2)}`, col: '#f59f00' },
-    { txt: `\u03C12 (Shell L): ${state.rho[1].toFixed(2)}`, col: '#ffd166' },
-    { txt: state.lesionRight ? '\u03C13 (Core R): OFF' : `\u03C13 (Core R): ${state.rho[2].toFixed(2)}`, col: '#4dabf7' },
-    { txt: state.lesionRight ? '\u03C14 (Shell R): OFF' : `\u03C14 (Shell R): ${state.rho[3].toFixed(2)}`, col: '#74c0fc' }
+    { txt: `\u03C11 (Core 1): ${state.rho[0].toFixed(2)}`,  col: POP_COLORS[0].hex },
+    { txt: `\u03C12 (Shell 1): ${state.rho[1].toFixed(2)}`, col: POP_COLORS[1].hex },
+    { txt: state.lesionRight ? '\u03C13 (Core 2): OFF'  : `\u03C13 (Core 2): ${state.rho[2].toFixed(2)}`,  col: POP_COLORS[2].hex },
+    { txt: state.lesionRight ? '\u03C14 (Shell 2): OFF' : `\u03C14 (Shell 2): ${state.rho[3].toFixed(2)}`, col: POP_COLORS[3].hex }
   ];
   rows.forEach((rw, i) => {
     ctx.fillStyle = rw.col;
@@ -1548,8 +1522,7 @@ function drawPhaseCirclePanel() {
 
 /**
  * PANEL 3: Downstream Behavioral Shell Outputs g2(t) and g4(t) (Fig. 3)
- * Eq. (21): g_{2(4)}(t) = 1 + sin(psi_{2(4)}(t))
- * Smooth 48-hour circadian projection (~2 cycles per 48 h window)
+ * Colored to match Shell 1 (#2ec4b6) and Shell 2 (#c77dff)
  */
 function drawOutputsPanel() {
   const { ctx, w, h } = prepareCanvas(document.getElementById('cv-output'));
@@ -1598,11 +1571,9 @@ function drawOutputsPanel() {
     ctx.fillText(`${hr}h`, px, padT + plotH + 14);
   });
 
-  // Dimensional angular frequency in rad/hour: omega_rad_per_hour = omega_dim * TIME_TO_HOURS
   const omega2_h = Math.max(1.0, state.dpsi[1]) * TIME_TO_HOURS;
   const omega4_h = state.lesionRight ? omega2_h : Math.max(1.0, state.dpsi[3]) * TIME_TO_HOURS;
 
-  // Phase reference anchored smoothly so the waveform represents the 48h circadian profile
   const p2_0 = state.psi[1];
   const p4_0 = state.psi[3];
   const samples = 240;
@@ -1620,12 +1591,12 @@ function drawOutputsPanel() {
     if (i === 0) ctx.moveTo(px, py);
     else ctx.lineTo(px, py);
   }
-  ctx.strokeStyle = 'rgba(56, 217, 169, 0.50)';
+  ctx.strokeStyle = 'rgba(255, 209, 102, 0.45)';
   ctx.lineWidth = 2.6;
   ctx.stroke();
   ctx.restore();
 
-  // g2(t): Left Shell (Solid Amber)
+  // g2(t): Shell 1 (Solid #2ec4b6)
   ctx.save();
   ctx.beginPath();
   for (let i = 0; i <= samples; i++) {
@@ -1636,12 +1607,12 @@ function drawOutputsPanel() {
     if (i === 0) ctx.moveTo(px, py);
     else ctx.lineTo(px, py);
   }
-  ctx.strokeStyle = '#ffd166';
+  ctx.strokeStyle = POP_COLORS[1].hex;
   ctx.lineWidth = 2.3;
   ctx.stroke();
   ctx.restore();
 
-  // g4(t): Right Shell (Dashed Blue)
+  // g4(t): Shell 2 (Dashed #c77dff)
   if (!state.lesionRight) {
     ctx.save();
     ctx.setLineDash([6, 4]);
@@ -1654,7 +1625,7 @@ function drawOutputsPanel() {
       if (i === 0) ctx.moveTo(px, py);
       else ctx.lineTo(px, py);
     }
-    ctx.strokeStyle = '#4dabf7';
+    ctx.strokeStyle = POP_COLORS[3].hex;
     ctx.lineWidth = 2.3;
     ctx.stroke();
     ctx.restore();
@@ -1769,7 +1740,7 @@ function drawCotransporterPanel() {
     }
   });
 
-  // --- SUBPLOT B: K13(t) (Amplitude 1.00 from Table 1) ---
+  // --- SUBPLOT B: K13(t) ---
   const kMin = -1.25, kMax = 1.25;
   const kToY = (kv) => yBot0 + hBot - ((kv - kMin) / (kMax - kMin)) * hBot;
 
@@ -1866,7 +1837,6 @@ function animate(now) {
 }
 
 // Boot
-initSubOscillators();
 bindControls();
 applyScenario('dd');
 requestAnimationFrame(animate);
