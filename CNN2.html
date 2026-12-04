@@ -1,1 +1,1233 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Evolução Temporal de Camadas e Distribuições de Pesos Alinhadas</title>
+  <style>
+    :root {
+      --bg-app: #060a12;
+      --bg-panel: #0f172a;
+      --bg-card: #080d19;
+      --border: #1e293b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --violet: #a855f7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    header {
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .title-group h1 {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .title-group p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+    }
+
+    .presets span {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .btn-preset {
+      background-color: var(--bg-panel);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 0.38rem 0.7rem;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-preset:hover {
+      border-color: var(--accent);
+      background-color: rgba(56, 189, 248, 0.12);
+    }
+
+    .main-container {
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      flex: 1;
+    }
+
+    @media (max-width: 1024px) {
+      .main-container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    aside {
+      background-color: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+      overflow-y: auto;
+    }
+
+    .control-section {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .control-section:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .section-title {
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+    }
+
+    .control-value {
+      font-family: 'Fira Code', monospace;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      padding: 0.1rem 0.42rem;
+      border-radius: 4px;
+      font-size: 0.76rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    select {
+      width: 100%;
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 0.45rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      outline: none;
+    }
+
+    select:focus {
+      border-color: var(--accent);
+    }
+
+    .playback-bar {
+      display: flex;
+      gap: 0.45rem;
+    }
+
+    .btn-action {
+      flex: 1;
+      padding: 0.48rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      transition: all 0.15s ease;
+    }
+
+    .btn-action:hover {
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background-color: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-danger {
+      background-color: rgba(244, 63, 94, 0.16);
+      border-color: var(--rose);
+      color: #fda4af;
+    }
+
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      background: var(--bg-card);
+      padding: 0.52rem 0.7rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    main {
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.8rem;
+    }
+
+    .kpi-card {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.8rem 0.95rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .kpi-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      font-family: 'Fira Code', monospace;
+    }
+
+    .kpi-sub {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.18rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      width: fit-content;
+    }
+
+    .badge-ok { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .badge-warn { background: rgba(245, 158, 11, 0.18); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .badge-fail { background: rgba(244, 63, 94, 0.18); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.4); }
+
+    .viz-card {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.95rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .viz-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .viz-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .viz-subtitle {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .legend-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .canvas-aligned-wrapper {
+      width: 100%;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    canvas#alignedCanvas {
+      display: block;
+      width: 100%;
+      height: 500px;
+      cursor: crosshair;
+    }
+
+    canvas#paretoCanvas {
+      display: block;
+      width: 100%;
+      height: 230px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="title-group">
+      <h1>Evolução Temporal de Camadas, Distribuições de Pesos & Curva de Pareto</h1>
+      <p>Topologia sequencial (L1 → LN), histogramas dinâmicos por interface e identificação do Joelho Crítico (Knee Point)</p>
+    </div>
+    <div class="presets">
+      <span>Cenários:</span>
+      <button class="btn-preset" onclick="applyPreset('dense')">Rede Densa (0%)</button>
+      <button class="btn-preset" onclick="applyPreset('prune70')">Poda Segura (70%)</button>
+      <button class="btn-preset" onclick="applyPreset('prune85')">Poda Otimizada (85%)</button>
+      <button class="btn-preset" onclick="applyPreset('collapse94')">Colapso Topológico (94%)</button>
+    </div>
+  </header>
+
+  <div class="main-container">
+    <aside>
+      <div class="control-section">
+        <div class="section-title">1. Evolução Temporal</div>
+        <div class="playback-bar">
+          <button class="btn-action btn-primary" id="btnPlayPause" onclick="togglePlay()">⏸ Pausar</button>
+          <button class="btn-action" onclick="resetTimeline()">↺ Reiniciar</button>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="epochSlider">Época Atual (t)</label>
+            <span class="control-value" id="epochVal">0 / 500</span>
+          </div>
+          <input type="range" id="epochSlider" min="0" max="500" step="1" value="0" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="speedSlider">Velocidade de Simulação</label>
+            <span class="control-value" id="speedVal">1.0x</span>
+          </div>
+          <input type="range" id="speedSlider" min="0.2" max="3.0" step="0.2" value="1.0" />
+        </div>
+      </div>
+
+      <div class="control-section">
+        <div class="section-title">2. Arquitetura Sequencial</div>
+        <div class="control-group">
+          <div class="control-header">
+            <label for="layersSlider">Número de Camadas (L)</label>
+            <span class="control-value" id="layersVal">5</span>
+          </div>
+          <input type="range" id="layersSlider" min="3" max="7" step="1" value="5" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="nodesSlider">Nós Visualizados por Camada</label>
+            <span class="control-value" id="nodesVal">6</span>
+          </div>
+          <input type="range" id="nodesSlider" min="4" max="9" step="1" value="6" />
+        </div>
+      </div>
+
+      <div class="control-section">
+        <div class="section-title">3. Poda & Simplificação</div>
+        <div class="control-group">
+          <div class="control-header">
+            <label for="pruneSlider">Taxa de Poda (Pesos a Zero)</label>
+            <span class="control-value" id="pruneVal">70%</span>
+          </div>
+          <input type="range" id="pruneSlider" min="0" max="98" step="1" value="70" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="cutEpochSlider">Época de Corte (Poda)</label>
+            <span class="control-value" id="cutEpochVal">150</span>
+          </div>
+          <input type="range" id="cutEpochSlider" min="20" max="400" step="10" value="150" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="methodSelect">Critério de Seleção</label>
+          </div>
+          <select id="methodSelect">
+            <option value="random">Aleatória (Sem Critério)</option>
+            <option value="magnitude" selected>Magnitude |w| (Menor Valor)</option>
+            <option value="taylor">Taylor 1ª Ordem |w · ∇L|</option>
+            <option value="hessian">Hessiano / Curvatura (OBD)</option>
+          </select>
+        </div>
+
+        <button class="btn-action btn-danger" onclick="triggerCutNow()">✂ Aplicar Corte Agora</button>
+
+        <div class="toggle-row">
+          <label for="showPrunedToggle">Mostrar Ligações Zeradas</label>
+          <input type="checkbox" id="showPrunedToggle" checked />
+        </div>
+      </div>
+
+      <div class="control-section">
+        <div class="section-title">4. Modo dos Gráficos Inferiores</div>
+        <select id="distModeSelect">
+          <option value="hist" selected>Distribuição de Pesos P(w)</option>
+          <option value="scatter">Dispersão w(t) vs. w(0)</option>
+        </select>
+      </div>
+    </aside>
+
+    <main>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Estado da Fase de Treino</span>
+          <div id="phaseBadge" class="badge badge-ok">Treino Inicial (Pré-Poda)</div>
+          <span class="kpi-sub" id="phaseDesc">Especialização progressiva dos caminhos</span>
+        </div>
+
+        <div class="kpi-card">
+          <span class="kpi-label">Test Accuracy Atual</span>
+          <span class="kpi-value" id="kpiAcc" style="color: var(--emerald);">10.0%</span>
+          <span class="kpi-sub" id="kpiPeak">Assintótica prevista: 93.2%</span>
+        </div>
+
+        <div class="kpi-card">
+          <span class="kpi-label">Ligações Ativas / Zeradas</span>
+          <span class="kpi-value" id="kpiEdges" style="color: var(--accent);">100%</span>
+          <span class="kpi-sub" id="kpiEdgesSub">0 ligações postas a zero</span>
+        </div>
+
+        <div class="kpi-card">
+          <span class="kpi-label">Joelho Crítico (Knee Point)</span>
+          <span class="kpi-value" id="kpiKnee" style="color: var(--violet);">82%</span>
+          <span class="kpi-sub" id="kpiKneeSub">Margem de segurança: +12%</span>
+        </div>
+      </div>
+
+      <!-- Painel 1 + 2: Rede Sequencial + Distribuições Alinhadas -->
+      <div class="viz-card">
+        <div class="viz-header">
+          <div>
+            <div class="viz-title">1 & 2. Topologia Sequencial (L1 → LN) e Distribuições Alinhadas por Transição</div>
+            <div class="viz-subtitle">A espessura das arestas reflete |w(t)|; cada histograma inferior está alinhado exatamente sob o par (Lk, Lk+1) correspondente</div>
+          </div>
+          <div class="legend-inline">
+            <span class="legend-item"><i class="dot" style="background:#38bdf8;"></i> Peso Positivo (w &gt; 0)</span>
+            <span class="legend-item"><i class="dot" style="background:#f59e0b;"></i> Peso Negativo (w &lt; 0)</span>
+            <span class="legend-item"><i class="dot" style="background:#f43f5e;"></i> Ligação Zerada (w = 0)</span>
+          </div>
+        </div>
+        <div class="canvas-aligned-wrapper">
+          <canvas id="alignedCanvas"></canvas>
+        </div>
+      </div>
+
+      <!-- Painel 3: Curva de Pareto -->
+      <div class="viz-card">
+        <div class="viz-header">
+          <div>
+            <div class="viz-title">3. Curva de Pareto: Taxa de Poda vs. Precisão</div>
+            <div class="viz-subtitle">Identificação do Joelho Crítico (Knee Point) e evolução em tempo real da precisão na taxa selecionada</div>
+          </div>
+          <div class="legend-inline">
+            <span class="legend-item"><i class="dot" style="background:#10b981;"></i> Fronteira Precisão vs. Poda</span>
+            <span class="legend-item"><i class="dot" style="background:#f43f5e; border-radius:50%;"></i> Taxa & Época Atual</span>
+          </div>
+        </div>
+        <canvas id="paretoCanvas"></canvas>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Referências aos elementos de controlo
+    const epochSlider = document.getElementById('epochSlider');
+    const speedSlider = document.getElementById('speedSlider');
+    const layersSlider = document.getElementById('layersSlider');
+    const nodesSlider = document.getElementById('nodesSlider');
+    const pruneSlider = document.getElementById('pruneSlider');
+    const cutEpochSlider = document.getElementById('cutEpochSlider');
+    const methodSelect = document.getElementById('methodSelect');
+    const showPrunedToggle = document.getElementById('showPrunedToggle');
+    const distModeSelect = document.getElementById('distModeSelect');
+
+    const alignedCanvas = document.getElementById('alignedCanvas');
+    const alignedCtx = alignedCanvas.getContext('2d');
+    const paretoCanvas = document.getElementById('paretoCanvas');
+    const paretoCtx = paretoCanvas.getContext('2d');
+
+    // Estado da simulação
+    let currentEpoch = 0;
+    const maxEpochs = 500;
+    let isPlaying = true;
+    let lastTimestamp = 0;
+    let cutFlashAlpha = 0;
+    let wasPrunedBefore = false;
+
+    // Estrutura de dados da rede sintética
+    let networkTransitions = [];
+
+    function seededRandom(seed) {
+      let s = seed % 2147483647;
+      if (s <= 0) s += 2147483646;
+      return function() {
+        s = (s * 16807) % 2147483647;
+        return (s - 1) / 2147483646;
+      };
+    }
+
+    function buildNetwork() {
+      const L = parseInt(layersSlider.value, 10);
+      const N = parseInt(nodesSlider.value, 10);
+      const rand = seededRandom(1337 + L * 31 + N * 17);
+
+      networkTransitions = [];
+      for (let t = 0; t < L - 1; t++) {
+        const edges = [];
+        for (let i = 0; i < N; i++) {
+          for (let j = 0; j < N; j++) {
+            // Distribuição inicial tipo He/Glorot
+            const u1 = Math.max(1e-6, rand());
+            const u2 = rand();
+            const z0 = Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+            const w0 = Math.max(-1.0, Math.min(1.0, z0 * 0.35));
+
+            // Importância latente para especialização durante o treino
+            const isDominantPath = ((i + t) % N === j) || (((i * 2 + 1) % N === j) && rand() > 0.35);
+            const targetScale = isDominantPath ? (1.85 + rand() * 0.85) : (0.15 + rand() * 0.45);
+            const phaseOffset = rand() * Math.PI * 2;
+            const hessianScore = Math.abs(w0) * (isDominantPath ? 1.6 : 0.6) + rand() * 0.15;
+
+            edges.push({
+              from: i,
+              to: j,
+              w0: w0,
+              w: w0,
+              targetScale: targetScale,
+              phaseOffset: phaseOffset,
+              hessianScore: hessianScore,
+              randomRank: rand(),
+              pruned: false
+            });
+          }
+        }
+        networkTransitions.push({
+          index: t,
+          fromLayer: t + 1,
+          toLayer: t + 2,
+          nodesCount: N,
+          edges: edges
+        });
+      }
+    }
+
+    function getMethodQuality(method) {
+      if (method === 'random') return 0.42;
+      if (method === 'magnitude') return 0.78;
+      if (method === 'taylor') return 0.90;
+      return 0.97; // hessian
+    }
+
+    function computeKneePoint(L, method) {
+      const q = getMethodQuality(method);
+      const knee = Math.min(0.94, Math.max(0.45, 0.48 + 0.42 * q - 0.008 * L));
+      return knee;
+    }
+
+    function computeAsymptoticAcc(pruneRate, L, method) {
+      const baseAcc = Math.min(95.4, 91.2 + 0.45 * L);
+      const knee = computeKneePoint(L, method);
+      const q = getMethodQuality(method);
+
+      if (pruneRate <= knee) {
+        const regGain = (pruneRate > 0.25 && pruneRate <= 0.80 && q > 0.75) ? 0.35 : 0;
+        const gentleDrop = (1.05 - q) * 3.0 * Math.pow(pruneRate, 2);
+        return Math.min(96.0, baseAcc + regGain - gentleDrop);
+      } else {
+        const excess = (pruneRate - knee) / Math.max(0.02, 1.0 - knee);
+        const collapseDrop = 83.0 * Math.pow(excess, 1.75);
+        return Math.max(10.0, baseAcc - collapseDrop);
+      }
+    }
+
+    function updateNetworkState(epoch) {
+      const L = parseInt(layersSlider.value, 10);
+      const pruneTarget = parseInt(pruneSlider.value, 10) / 100;
+      const cutEpoch = parseInt(cutEpochSlider.value, 10);
+      const method = methodSelect.value;
+
+      const isPrunedNow = epoch >= cutEpoch && pruneTarget > 0;
+      if (isPrunedNow && !wasPrunedBefore) {
+        cutFlashAlpha = 1.0;
+      }
+      wasPrunedBefore = isPrunedNow;
+
+      const progress = 1 - Math.exp(-epoch / 85);
+      const postCutProgress = isPrunedNow ? (1 - Math.exp(-(epoch - cutEpoch) / 55)) : 0;
+
+      // Compensação multiplicativa nos pesos sobreviventes após o corte
+      const compensationBoost = isPrunedNow
+        ? 1.0 + (0.45 * pruneTarget * postCutProgress)
+        : 1.0;
+
+      let totalEdges = 0;
+      let prunedEdgesCount = 0;
+
+      networkTransitions.forEach((trans) => {
+        // Calcular score de saliência para cada ligação
+        const scored = trans.edges.map((e, idx) => {
+          const evolvedW = e.w0 * (1 + (e.targetScale - 1) * progress) +
+                           0.03 * Math.sin(epoch * 0.08 + e.phaseOffset) * (1 - 0.5 * progress);
+          let score = Math.abs(evolvedW);
+          if (method === 'random') score = e.randomRank;
+          else if (method === 'taylor') score = Math.abs(evolvedW) * (0.7 + 0.5 * e.targetScale);
+          else if (method === 'hessian') score = e.hessianScore * (0.6 + 0.6 * progress);
+
+          return { idx, score, evolvedW };
+        });
+
+        // Ordenar para identificar o limiar de corte
+        const sortedScores = scored.map(s => s.score).sort((a, b) => a - b);
+        const cutIndex = Math.floor(sortedScores.length * pruneTarget);
+        const threshold = pruneTarget > 0 ? (sortedScores[Math.min(cutIndex, sortedScores.length - 1)] || 0) : -1;
+
+        scored.forEach((item) => {
+          const edge = trans.edges[item.idx];
+          totalEdges++;
+          if (isPrunedNow && item.score <= threshold) {
+            edge.pruned = true;
+            edge.w = 0;
+            prunedEdgesCount++;
+          } else {
+            edge.pruned = false;
+            edge.w = Math.max(-1.4, Math.min(1.4, item.evolvedW * compensationBoost));
+          }
+        });
+      });
+
+      // Calcular precisão atual
+      const asymAcc = computeAsymptoticAcc(pruneTarget, L, method);
+      const preCutAsym = computeAsymptoticAcc(0, L, method);
+      let currentAcc = 10.0;
+
+      if (!isPrunedNow) {
+        currentAcc = 10.0 + (preCutAsym - 10.0) * Math.pow(1 - Math.exp(-epoch / 65), 0.85);
+      } else {
+        const accAtCut = 10.0 + (preCutAsym - 10.0) * Math.pow(1 - Math.exp(-cutEpoch / 65), 0.85);
+        // Pequeno choque imediato no instante do corte seguido de recuperação/estabilização
+        const shock = Math.min(18.0, pruneTarget * 16.0) * Math.exp(-(epoch - cutEpoch) / 22);
+        const targetAfterCut = Math.max(10.0, asymAcc - shock);
+        currentAcc = accAtCut + (targetAfterCut - accAtCut) * postCutProgress;
+      }
+
+      // Atualizar KPIs
+      const knee = computeKneePoint(L, method);
+      const activePct = totalEdges > 0 ? ((totalEdges - prunedEdgesCount) / totalEdges) * 100 : 100;
+
+      const phaseBadge = document.getElementById('phaseBadge');
+      const phaseDesc = document.getElementById('phaseDesc');
+      if (!isPrunedNow) {
+        phaseBadge.className = 'badge badge-ok';
+        phaseBadge.textContent = 'Fase 1: Treino Denso';
+        phaseDesc.textContent = `Corte agendado para a época ${cutEpoch}`;
+      } else if (pruneTarget <= knee) {
+        phaseBadge.className = 'badge badge-ok';
+        phaseBadge.textContent = 'Fase 2: Poda Saudável';
+        phaseDesc.textContent = 'Fine-tuning a compensar caminhos ativos';
+      } else {
+        phaseBadge.className = 'badge badge-fail';
+        phaseBadge.textContent = 'Fase 2: Colapso Topológico';
+        phaseDesc.textContent = 'Corte acima do Joelho Crítico';
+      }
+
+      const kpiAcc = document.getElementById('kpiAcc');
+      kpiAcc.textContent = currentAcc.toFixed(1) + '%';
+      kpiAcc.style.color = currentAcc >= 85 ? 'var(--emerald)' : (currentAcc >= 55 ? 'var(--amber)' : 'var(--rose)');
+      document.getElementById('kpiPeak').textContent = `Assintótica prevista: ${asymAcc.toFixed(1)}%`;
+
+      document.getElementById('kpiEdges').textContent = activePct.toFixed(0) + '% ativos';
+      document.getElementById('kpiEdgesSub').textContent = `${prunedEdgesCount} de ${totalEdges} ligações a zero`;
+
+      const kneePct = Math.round(knee * 100);
+      const margin = kneePct - Math.round(pruneTarget * 100);
+      document.getElementById('kpiKnee').textContent = kneePct + '%';
+      document.getElementById('kpiKneeSub').textContent = margin >= 0
+        ? `Margem segura: +${margin}%`
+        : `Excesso crítico: ${margin}%`;
+
+      return { currentAcc, asymAcc, knee };
+    }
+
+    function resizeCanvasForDPR(canvas, ctx) {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { width: rect.width, height: rect.height };
+    }
+
+    function drawAlignedVisualization() {
+      const { width, height } = resizeCanvasForDPR(alignedCanvas, alignedCtx);
+      const ctx = alignedCtx;
+      ctx.clearRect(0, 0, width, height);
+
+      const L = parseInt(layersSlider.value, 10);
+      const N = parseInt(nodesSlider.value, 10);
+      const showPruned = showPrunedToggle.checked;
+      const distMode = distModeSelect.value;
+
+      const padX = 52;
+      const topZoneY = 34;
+      const topZoneH = height * 0.50;
+      const dividerY = topZoneY + topZoneH + 14;
+      const botZoneY = dividerY + 22;
+      const botZoneH = height - botZoneY - 22;
+
+      const usableW = width - padX * 2;
+      const layerSpacing = usableW / (L - 1);
+
+      // Coordenadas X de cada camada
+      const layerXs = [];
+      for (let l = 0; l < L; l++) {
+        layerXs.push(padX + l * layerSpacing);
+      }
+
+      // 1. Desenhar faixas de coluna alinhadas por transição (Lk -> Lk+1)
+      for (let t = 0; t < L - 1; t++) {
+        const x0 = layerXs[t];
+        const x1 = layerXs[t + 1];
+        const colW = x1 - x0;
+
+        ctx.fillStyle = t % 2 === 0 ? 'rgba(15, 23, 42, 0.55)' : 'rgba(15, 23, 42, 0.25)';
+        ctx.fillRect(x0, 8, colW, height - 16);
+
+        ctx.strokeStyle = 'rgba(30, 41, 59, 0.7)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x0 + 2, botZoneY - 6, colW - 4, botZoneH + 12);
+      }
+
+      // Linha divisória horizontal entre rede e gráficos
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(padX - 15, dividerY);
+      ctx.lineTo(width - padX + 15, dividerY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Posições Y dos nós
+      const nodeYs = [];
+      const nodeStepY = (topZoneH - 28) / Math.max(1, N - 1);
+      for (let i = 0; i < N; i++) {
+        nodeYs.push(topZoneY + 14 + i * nodeStepY);
+      }
+
+      // 2. Desenhar arestas (ligações) entre camadas
+      networkTransitions.forEach((trans, t) => {
+        const x0 = layerXs[t];
+        const x1 = layerXs[t + 1];
+
+        trans.edges.forEach((edge) => {
+          const y0 = nodeYs[edge.from];
+          const y1 = nodeYs[edge.to];
+
+          if (edge.pruned) {
+            if (!showPruned) return;
+            ctx.strokeStyle = `rgba(244, 63, 94, ${0.18 + 0.35 * cutFlashAlpha})`;
+            ctx.lineWidth = 0.8;
+            ctx.setLineDash([3, 3]);
+            ctx.beginPath();
+            ctx.moveTo(x0, y0);
+            ctx.lineTo(x1, y1);
+            ctx.stroke();
+            ctx.setLineDash([]);
+          } else {
+            const mag = Math.abs(edge.w);
+            const lw = Math.max(0.6, Math.min(4.6, mag * 3.1));
+            const alpha = Math.max(0.22, Math.min(0.95, 0.2 + mag * 0.65));
+            ctx.strokeStyle = edge.w >= 0
+              ? `rgba(56, 189, 248, ${alpha})`
+              : `rgba(245, 158, 11, ${alpha})`;
+            ctx.lineWidth = lw;
+            ctx.beginPath();
+            ctx.moveTo(x0, y0);
+            ctx.lineTo(x1, y1);
+            ctx.stroke();
+          }
+        });
+      });
+
+      // 3. Desenhar nós e rótulos L1 ... LN
+      for (let l = 0; l < L; l++) {
+        const lx = layerXs[l];
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = 'bold 11px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`L${l + 1}`, lx, 20);
+
+        for (let i = 0; i < N; i++) {
+          const ny = nodeYs[i];
+          ctx.beginPath();
+          ctx.arc(lx, ny, 5.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#0f172a';
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = l === 0 ? '#10b981' : (l === L - 1 ? '#a855f7' : '#38bdf8');
+          ctx.stroke();
+        }
+      }
+
+      // 4. Desenhar gráficos alinhados sob cada transição
+      networkTransitions.forEach((trans, t) => {
+        const x0 = layerXs[t] + 10;
+        const x1 = layerXs[t + 1] - 10;
+        const boxW = Math.max(40, x1 - x0);
+        const boxY = botZoneY + 14;
+        const boxH = botZoneH - 22;
+
+        // Título da transição
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '600 10px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`L${trans.fromLayer} → L${trans.toLayer}`, (x0 + x1) / 2, botZoneY + 5);
+
+        if (distMode === 'hist') {
+          // Histograma P(w) com pico em w = 0
+          const bins = 17;
+          const counts = new Array(bins).fill(0);
+          const minW = -1.2;
+          const maxW = 1.2;
+
+          trans.edges.forEach((e) => {
+            const clamped = Math.max(minW, Math.min(maxW - 1e-5, e.w));
+            const b = Math.floor(((clamped - minW) / (maxW - minW)) * bins);
+            counts[b]++;
+          });
+
+          const maxCount = Math.max(1, ...counts);
+          const barW = boxW / bins;
+          const centerBin = Math.floor(bins / 2);
+
+          // Linha vertical de referência w = 0
+          const zeroX = x0 + boxW / 2;
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(zeroX, boxY);
+          ctx.lineTo(zeroX, boxY + boxH);
+          ctx.stroke();
+
+          counts.forEach((c, b) => {
+            const barH = (c / maxCount) * (boxH - 4);
+            const bx = x0 + b * barW + 1;
+            const by = boxY + boxH - barH;
+
+            if (b === centerBin) {
+              ctx.fillStyle = 'rgba(244, 63, 94, 0.82)';
+            } else if (b < centerBin) {
+              ctx.fillStyle = 'rgba(245, 158, 11, 0.82)';
+            } else {
+              ctx.fillStyle = 'rgba(56, 189, 248, 0.85)';
+            }
+            ctx.fillRect(bx, by, Math.max(1, barW - 2), barH);
+          });
+
+          // Eixo X labels
+          ctx.fillStyle = '#64748b';
+          ctx.font = '9px Fira Code, monospace';
+          ctx.textAlign = 'left';
+          ctx.fillText('-1', x0, boxY + boxH + 10);
+          ctx.textAlign = 'center';
+          ctx.fillText('0', zeroX, boxY + boxH + 10);
+          ctx.textAlign = 'right';
+          ctx.fillText('+1', x1, boxY + boxH + 10);
+        } else {
+          // Dispersão w(t) vs w(0)
+          const midX = x0 + boxW / 2;
+          const midY = boxY + boxH / 2;
+
+          ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(x0, midY);
+          ctx.lineTo(x1, midY);
+          ctx.moveTo(midX, boxY);
+          ctx.lineTo(midX, boxY + boxH);
+          ctx.stroke();
+
+          // Diagonal w(t) = w(0)
+          ctx.strokeStyle = 'rgba(16, 185, 129, 0.35)';
+          ctx.setLineDash([2, 2]);
+          ctx.beginPath();
+          ctx.moveTo(x0, boxY + boxH);
+          ctx.lineTo(x1, boxY);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          trans.edges.forEach((e) => {
+            const px = midX + (e.w0 / 1.1) * (boxW / 2);
+            const py = midY - (e.w / 1.3) * (boxH / 2);
+
+            ctx.beginPath();
+            ctx.arc(
+              Math.max(x0, Math.min(x1, px)),
+              Math.max(boxY, Math.min(boxY + boxH, py)),
+              e.pruned ? 2.0 : 2.5,
+              0,
+              Math.PI * 2
+            );
+            ctx.fillStyle = e.pruned
+              ? 'rgba(244, 63, 94, 0.75)'
+              : (e.w >= 0 ? 'rgba(56, 189, 248, 0.85)' : 'rgba(245, 158, 11, 0.85)');
+            ctx.fill();
+          });
+
+          ctx.fillStyle = '#64748b';
+          ctx.font = '9px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('w(0) → w(t)', midX, boxY + boxH + 10);
+        }
+      });
+
+      if (cutFlashAlpha > 0) {
+        cutFlashAlpha = Math.max(0, cutFlashAlpha - 0.035);
+      }
+    }
+
+    function drawParetoPlot(simStats) {
+      const { width, height } = resizeCanvasForDPR(paretoCanvas, paretoCtx);
+      const ctx = paretoCtx;
+      ctx.clearRect(0, 0, width, height);
+
+      const L = parseInt(layersSlider.value, 10);
+      const method = methodSelect.value;
+      const currentPrune = parseInt(pruneSlider.value, 10) / 100;
+
+      const padLeft = 52;
+      const padRight = 24;
+      const padTop = 20;
+      const padBottom = 36;
+      const plotW = width - padLeft - padRight;
+      const plotH = height - padTop - padBottom;
+
+      // Grelha e eixos Y (10% a 100%)
+      ctx.font = '10px Inter, sans-serif';
+      ctx.textAlign = 'right';
+      for (let acc = 10; acc <= 100; acc += 10) {
+        const y = padTop + plotH - ((acc - 10) / 90) * plotH;
+        ctx.strokeStyle = 'rgba(30, 41, 59, 0.8)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(padLeft + plotW, y);
+        ctx.stroke();
+
+        ctx.fillStyle = '#64748b';
+        ctx.fillText(acc + '%', padLeft - 8, y + 3);
+      }
+
+      // Eixo X (0% a 98%)
+      ctx.textAlign = 'center';
+      for (let p = 0; p <= 96; p += 8) {
+        const x = padLeft + (p / 98) * plotW;
+        ctx.strokeStyle = 'rgba(30, 41, 59, 0.5)';
+        ctx.beginPath();
+        ctx.moveTo(x, padTop);
+        ctx.lineTo(x, padTop + plotH);
+        ctx.stroke();
+
+        ctx.fillStyle = '#64748b';
+        ctx.fillText(p + '%', x, padTop + plotH + 15);
+      }
+
+      // Rótulos dos eixos
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '11px Inter, sans-serif';
+      ctx.fillText('Taxa de Compressão / Poda (%)', padLeft + plotW / 2, height - 6);
+
+      ctx.save();
+      ctx.translate(14, padTop + plotH / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText('Test Accuracy (%)', 0, 0);
+      ctx.restore();
+
+      // Construir pontos da Curva de Pareto
+      const points = [];
+      for (let pPct = 0; pPct <= 98; pPct += 1) {
+        const p = pPct / 100;
+        const acc = computeAsymptoticAcc(p, L, method);
+        const x = padLeft + (pPct / 98) * plotW;
+        const y = padTop + plotH - ((acc - 10) / 90) * plotH;
+        points.push({ x, y, pPct, acc });
+      }
+
+      // Área preenchida sob a curva
+      ctx.beginPath();
+      ctx.moveTo(points[0].x, padTop + plotH);
+      points.forEach(pt => ctx.lineTo(pt.x, pt.y));
+      ctx.lineTo(points[points.length - 1].x, padTop + plotH);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(16, 185, 129, 0.14)';
+      ctx.fill();
+
+      // Linha da fronteira de Pareto
+      ctx.beginPath();
+      points.forEach((pt, i) => {
+        if (i === 0) ctx.moveTo(pt.x, pt.y);
+        else ctx.lineTo(pt.x, pt.y);
+      });
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // Linha vertical do Knee Point
+      const kneePct = simStats.knee * 100;
+      const kneeX = padLeft + (kneePct / 98) * plotW;
+      ctx.strokeStyle = 'rgba(168, 85, 247, 0.65)';
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(kneeX, padTop);
+      ctx.lineTo(kneeX, padTop + plotH);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = '#c084fc';
+      ctx.font = 'bold 10px Inter, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(`Knee Point (${Math.round(kneePct)}%)`, Math.min(padLeft + plotW - 95, kneeX + 6), padTop + 13);
+
+      // Ponto vermelho-coral representando a taxa selecionada e a precisão na época atual
+      const curX = padLeft + ((currentPrune * 100) / 98) * plotW;
+      const curY = padTop + plotH - ((simStats.currentAcc - 10) / 90) * plotH;
+
+      // Halo pulsante
+      ctx.beginPath();
+      ctx.arc(curX, curY, 11, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(244, 63, 94, 0.25)';
+      ctx.fill();
+
+      // Marcador sólido
+      ctx.beginPath();
+      ctx.arc(curX, curY, 6, 0, Math.PI * 2);
+      ctx.fillStyle = '#f43f5e';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#fff';
+      ctx.stroke();
+
+      // Etiqueta do ponto atual
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 10px Fira Code, monospace';
+      ctx.textAlign = curX > padLeft + plotW - 90 ? 'right' : 'left';
+      const labelOffset = curX > padLeft + plotW - 90 ? -10 : 10;
+      ctx.fillText(
+        `${Math.round(currentPrune * 100)}% → ${simStats.currentAcc.toFixed(1)}%`,
+        curX + labelOffset,
+        Math.max(padTop + 14, curY - 8)
+      );
+    }
+
+    function renderFrame() {
+      document.getElementById('epochVal').textContent = `${Math.round(currentEpoch)} / ${maxEpochs}`;
+      document.getElementById('speedVal').textContent = parseFloat(speedSlider.value).toFixed(1) + 'x';
+      document.getElementById('layersVal').textContent = layersSlider.value;
+      document.getElementById('nodesVal').textContent = nodesSlider.value;
+      document.getElementById('pruneVal').textContent = pruneSlider.value + '%';
+      document.getElementById('cutEpochVal').textContent = cutEpochSlider.value;
+
+      epochSlider.value = Math.round(currentEpoch);
+      const stats = updateNetworkState(currentEpoch);
+      drawAlignedVisualization();
+      drawParetoPlot(stats);
+    }
+
+    function animationLoop(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const dt = (timestamp - lastTimestamp) / 1000;
+      lastTimestamp = timestamp;
+
+      if (isPlaying) {
+        const speed = parseFloat(speedSlider.value);
+        currentEpoch += dt * 45 * speed;
+        if (currentEpoch >= maxEpochs) {
+          currentEpoch = maxEpochs;
+          isPlaying = false;
+          document.getElementById('btnPlayPause').textContent = '▶ Reproduzir';
+        }
+        renderFrame();
+      }
+      requestAnimationFrame(animationLoop);
+    }
+
+    function togglePlay() {
+      if (currentEpoch >= maxEpochs) {
+        currentEpoch = 0;
+        wasPrunedBefore = false;
+      }
+      isPlaying = !isPlaying;
+      document.getElementById('btnPlayPause').textContent = isPlaying ? '⏸ Pausar' : '▶ Reproduzir';
+    }
+
+    function resetTimeline() {
+      currentEpoch = 0;
+      wasPrunedBefore = false;
+      isPlaying = true;
+      document.getElementById('btnPlayPause').textContent = '⏸ Pausar';
+      renderFrame();
+    }
+
+    function triggerCutNow() {
+      const target = Math.max(20, Math.round(currentEpoch));
+      cutEpochSlider.value = target;
+      if (parseInt(pruneSlider.value, 10) === 0) {
+        pruneSlider.value = 70;
+      }
+      wasPrunedBefore = false;
+      renderFrame();
+    }
+
+    function applyPreset(name) {
+      if (name === 'dense') {
+        layersSlider.value = 5;
+        nodesSlider.value = 6;
+        pruneSlider.value = 0;
+        cutEpochSlider.value = 150;
+        methodSelect.value = 'magnitude';
+      } else if (name === 'prune70') {
+        layersSlider.value = 5;
+        nodesSlider.value = 6;
+        pruneSlider.value = 70;
+        cutEpochSlider.value = 150;
+        methodSelect.value = 'magnitude';
+      } else if (name === 'prune85') {
+        layersSlider.value = 6;
+        nodesSlider.value = 6;
+        pruneSlider.value = 85;
+        cutEpochSlider.value = 140;
+        methodSelect.value = 'hessian';
+      } else if (name === 'collapse94') {
+        layersSlider.value = 6;
+        nodesSlider.value = 6;
+        pruneSlider.value = 94;
+        cutEpochSlider.value = 140;
+        methodSelect.value = 'random';
+      }
+      buildNetwork();
+      resetTimeline();
+    }
+
+    // Event Listeners
+    epochSlider.addEventListener('input', () => {
+      currentEpoch = parseFloat(epochSlider.value);
+      renderFrame();
+    });
+
+    [layersSlider, nodesSlider].forEach(el => {
+      el.addEventListener('input', () => {
+        buildNetwork();
+        renderFrame();
+      });
+    });
+
+    [speedSlider, pruneSlider, cutEpochSlider, methodSelect, showPrunedToggle, distModeSelect].forEach(el => {
+      el.addEventListener('input', renderFrame);
+    });
+
+    window.addEventListener('resize', renderFrame);
+
+    // Arranque inicial
+    buildNetwork();
+    renderFrame();
+    requestAnimationFrame(animationLoop);
+  </script>
+</body>
+</html>
 
