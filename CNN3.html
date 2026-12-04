@@ -1,1 +1,1490 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Treino Real MLP (ReLU + Backprop) com Poda Dinâmica</title>
+  <style>
+    :root {
+      --bg-app: #060a12;
+      --bg-panel: #0f172a;
+      --bg-card: #080d19;
+      --border: #1e293b;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+      --violet: #a855f7;
+    }
 
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    header {
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .title-group h1 {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .title-group p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+    }
+
+    .presets span {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .btn-preset {
+      background-color: var(--bg-panel);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 0.38rem 0.7rem;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-preset:hover {
+      border-color: var(--accent);
+      background-color: rgba(56, 189, 248, 0.12);
+    }
+
+    .main-container {
+      display: grid;
+      grid-template-columns: 315px 1fr;
+      flex: 1;
+    }
+
+    @media (max-width: 1024px) {
+      .main-container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    aside {
+      background-color: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.05rem;
+    }
+
+    .control-section {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      padding-bottom: 0.95rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .control-section:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .section-title {
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+    }
+
+    .control-value {
+      font-family: monospace;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+      padding: 0.1rem 0.42rem;
+      border-radius: 4px;
+      font-size: 0.76rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    select {
+      width: 100%;
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 0.45rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+    }
+
+    .playback-bar {
+      display: flex;
+      gap: 0.45rem;
+    }
+
+    .btn-action {
+      flex: 1;
+      padding: 0.48rem 0.6rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background-color: var(--bg-card);
+      color: var(--text-main);
+    }
+
+    .btn-primary {
+      background-color: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-danger {
+      background-color: rgba(244, 63, 94, 0.2);
+      border-color: var(--rose);
+      color: #fda4af;
+    }
+
+    main {
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 0.8rem;
+    }
+
+    .kpi-card {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.8rem 0.95rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .kpi-value {
+      font-size: 1.25rem;
+      font-weight: 700;
+      font-family: monospace;
+    }
+
+    .kpi-sub {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.18rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      width: fit-content;
+    }
+
+    .badge-ok { background: rgba(16, 185, 129, 0.18); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .badge-fail { background: rgba(244, 63, 94, 0.18); color: #fb7185; border: 1px solid rgba(244, 63, 94, 0.4); }
+
+    .viz-card {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.95rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .viz-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .viz-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .viz-subtitle {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .legend-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.9rem;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .canvas-aligned-wrapper {
+      width: 100%;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    canvas#alignedCanvas {
+      display: block;
+      width: 100%;
+      height: 490px;
+    }
+
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 1rem;
+    }
+
+    @media (max-width: 900px) {
+      .bottom-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    canvas#decisionCanvas, canvas#paretoCanvas {
+      display: block;
+      width: 100%;
+      height: 235px;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="title-group">
+      <h1>Motor Real MLP (ReLU + Backpropagation SGD) & Poda Sináptica</h1>
+      <p>Treino real tensor-a-tensor sobre dados não-lineares 2D, com corte de pesos, redistribuição de gradientes e fronteira de decisão</p>
+    </div>
+    <div class="presets">
+      <span>Cenários:</span>
+      <button type="button" class="btn-preset" id="presetDense">Rede Densa (0%)</button>
+      <button type="button" class="btn-preset" id="preset70">Poda Real (70%)</button>
+      <button type="button" class="btn-preset" id="preset85">Poda Extrema (85%)</button>
+      <button type="button" class="btn-preset" id="preset95">Colapso ReLU (95%)</button>
+    </div>
+  </header>
+
+  <div class="main-container">
+    <aside>
+      <div class="control-section">
+        <div class="section-title">1. Controlo do Motor SGD</div>
+        <div class="playback-bar">
+          <button type="button" class="btn-action btn-primary" id="btnPlayPause">⏸ Pausar</button>
+          <button type="button" class="btn-action" id="btnReset">↺ Reiniciar Pesos</button>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="lrSlider">Learning Rate (η)</label>
+            <span class="control-value" id="lrVal">0.08</span>
+          </div>
+          <input type="range" id="lrSlider" min="0.01" max="0.25" step="0.01" value="0.08" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="stepsPerFrameSlider">Passos SGD / Frame</label>
+            <span class="control-value" id="stepsVal">6</span>
+          </div>
+          <input type="range" id="stepsPerFrameSlider" min="1" max="20" step="1" value="6" />
+        </div>
+      </div>
+
+      <div class="control-section">
+        <div class="section-title">2. Arquitetura & Ativação</div>
+        <div class="control-group">
+          <div class="control-header">
+            <label for="datasetSelect">Dataset de Treino Real</label>
+          </div>
+          <select id="datasetSelect">
+            <option value="spiral" selected>Dupla Espiral (Não-Linear)</option>
+            <option value="circle">Círculos Concêntricos</option>
+            <option value="xor">Quadrantes XOR</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="hiddenLayersSlider">Camadas Ocultas (ReLU)</label>
+            <span class="control-value" id="hiddenLayersVal">3</span>
+          </div>
+          <input type="range" id="hiddenLayersSlider" min="2" max="4" step="1" value="3" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="hiddenWidthSlider">Neurónios por Camada Oculta</label>
+            <span class="control-value" id="hiddenWidthVal">8</span>
+          </div>
+          <input type="range" id="hiddenWidthSlider" min="4" max="12" step="1" value="8" />
+        </div>
+      </div>
+
+      <div class="control-section">
+        <div class="section-title">3. Poda Sináptica Real (Máscara M)</div>
+        <div class="control-group">
+          <div class="control-header">
+            <label for="pruneSlider">Taxa de Poda (Pesos a Zero)</label>
+            <span class="control-value" id="pruneVal">70%</span>
+          </div>
+          <input type="range" id="pruneSlider" min="0" max="96" step="1" value="70" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="cutEpochSlider">Época de Corte Automático</label>
+            <span class="control-value" id="cutEpochVal">250</span>
+          </div>
+          <input type="range" id="cutEpochSlider" min="50" max="1000" step="25" value="250" />
+        </div>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="methodSelect">Critério de Seleção</label>
+          </div>
+          <select id="methodSelect">
+            <option value="magnitude" selected>Magnitude |w| (Menor Valor)</option>
+            <option value="taylor">Taylor 1ª Ordem |w · ∂L/∂w|</option>
+            <option value="random">Aleatória (Sem Critério)</option>
+          </select>
+        </div>
+
+        <button type="button" class="btn-action btn-danger" id="btnCutNow">✂ Aplicar Poda Agora</button>
+
+        <div class="control-group">
+          <div class="control-header">
+            <label for="prunedDisplaySelect">Visualização das Ligações Cortadas</label>
+          </div>
+          <select id="prunedDisplaySelect">
+            <option value="hide" selected>Desaparecer (Ocultar Ligações a Zero)</option>
+            <option value="red">Ficar Vermelhas (Tracejado Destacado)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="control-section">
+        <div class="section-title">4. Gráficos das Camadas</div>
+        <select id="distModeSelect">
+          <option value="hist" selected>Distribuição Real P(w)</option>
+          <option value="scatter">Dispersão Real w(t) vs. w(0)</option>
+        </select>
+      </div>
+    </aside>
+
+    <main>
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Época & Estado Real</span>
+          <div id="phaseBadge" class="badge badge-ok">Época 0 — Treino Denso</div>
+          <span class="kpi-sub" id="phaseDesc">Forward + ReLU + Backprop ativos</span>
+        </div>
+
+        <div class="kpi-card">
+          <span class="kpi-label">Test Accuracy Real</span>
+          <span class="kpi-value" id="kpiAcc" style="color: var(--emerald);">50.0%</span>
+          <span class="kpi-sub" id="kpiLoss">Binary Cross-Entropy Loss: 0.693</span>
+        </div>
+
+        <div class="kpi-card">
+          <span class="kpi-label">Sinapses Ativas / Zeradas</span>
+          <span class="kpi-value" id="kpiEdges" style="color: var(--accent);">100%</span>
+          <span class="kpi-sub" id="kpiEdgesSub">0 pesos postos a zero</span>
+        </div>
+
+        <div class="kpi-card">
+          <span class="kpi-label">Neurónios ReLU Mortos</span>
+          <span class="kpi-value" id="kpiDead" style="color: var(--violet);">0%</span>
+          <span class="kpi-sub" id="kpiDeadSub">Ativação média &gt; 0 no conjunto de teste</span>
+        </div>
+      </div>
+
+      <div class="viz-card">
+        <div class="viz-header">
+          <div>
+            <div class="viz-title">1 & 2. Pesos Reais da Rede MLP (Entrada 2D → Camadas ReLU → Saída) & Distribuições Alinhadas</div>
+            <div class="viz-subtitle">Cada aresta desenha o valor real w_ij atualizado pelo gradiente ∂L/∂w_ij; os histogramas abaixo refletem os tensores reais</div>
+          </div>
+          <div class="legend-inline">
+            <span class="legend-item"><i class="dot" style="background:#38bdf8;"></i> w &gt; 0 (Excitatório)</span>
+            <span class="legend-item"><i class="dot" style="background:#f59e0b;"></i> w &lt; 0 (Inibitório)</span>
+            <span class="legend-item"><i class="dot" style="background:#f43f5e;"></i> Podado (w = 0, gradiente bloqueado)</span>
+          </div>
+        </div>
+        <div class="canvas-aligned-wrapper">
+          <canvas id="alignedCanvas" width="900" height="490"></canvas>
+        </div>
+      </div>
+
+      <div class="bottom-grid">
+        <div class="viz-card">
+          <div class="viz-header">
+            <div>
+              <div class="viz-title">Fronteira de Decisão Real</div>
+              <div class="viz-subtitle">Classificação no espaço (x₁, x₂)</div>
+            </div>
+          </div>
+          <canvas id="decisionCanvas" width="270" height="235"></canvas>
+        </div>
+
+        <div class="viz-card">
+          <div class="viz-header">
+            <div>
+              <div class="viz-title">3. Curva de Pareto: Taxa de Poda vs. Precisão Real</div>
+              <div class="viz-subtitle">Avaliação empírica (0% a 96%) sobre os pesos treinados atuais + posição em tempo real da rede</div>
+            </div>
+            <div class="legend-inline">
+              <span class="legend-item"><i class="dot" style="background:#10b981;"></i> Fronteira Empírica (Sem Fine-Tuning)</span>
+              <span class="legend-item"><i class="dot" style="background:#f43f5e; border-radius:50%;"></i> Rede Atual (Com Fine-Tuning)</span>
+            </div>
+          </div>
+          <canvas id="paretoCanvas" width="600" height="235"></canvas>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    window.addEventListener('DOMContentLoaded', function() {
+      var lrSlider = document.getElementById('lrSlider');
+      var stepsPerFrameSlider = document.getElementById('stepsPerFrameSlider');
+      var datasetSelect = document.getElementById('datasetSelect');
+      var hiddenLayersSlider = document.getElementById('hiddenLayersSlider');
+      var hiddenWidthSlider = document.getElementById('hiddenWidthSlider');
+      var pruneSlider = document.getElementById('pruneSlider');
+      var cutEpochSlider = document.getElementById('cutEpochSlider');
+      var methodSelect = document.getElementById('methodSelect');
+      var prunedDisplaySelect = document.getElementById('prunedDisplaySelect');
+      var distModeSelect = document.getElementById('distModeSelect');
+
+      var alignedCanvas = document.getElementById('alignedCanvas');
+      var alignedCtx = alignedCanvas.getContext('2d');
+      var decisionCanvas = document.getElementById('decisionCanvas');
+      var decisionCtx = decisionCanvas.getContext('2d');
+      var paretoCanvas = document.getElementById('paretoCanvas');
+      var paretoCtx = paretoCanvas.getContext('2d');
+
+      var epoch = 0;
+      var isPlaying = true;
+      var isPruned = false;
+      var cutFlashAlpha = 0;
+
+      var trainData = [];
+      var testData = [];
+      var net = [];
+      var layerSizes = [];
+      var currentLoss = 0.693;
+      var currentTestAcc = 50.0;
+      var deadNeuronRatio = 0;
+      var paretoCache = [];
+      var frameCounter = 0;
+
+      function randn() {
+        var u = 0, v = 0;
+        while (u === 0) u = Math.random();
+        while (v === 0) v = Math.random();
+        return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+      }
+
+      function generateDatasets() {
+        var type = datasetSelect.value;
+        trainData = [];
+        testData = [];
+
+        function samplePoints(count, noiseStd) {
+          var pts = [];
+          for (var i = 0; i < count; i++) {
+            var label = i % 2;
+            var x1 = 0, x2 = 0;
+            if (type === 'spiral') {
+              var r = (Math.floor(i / 2) / (count / 2)) * 0.85 + 0.08;
+              var t = 1.75 * r * Math.PI * 2 + (label === 1 ? Math.PI : 0);
+              x1 = r * Math.cos(t) + randn() * noiseStd;
+              x2 = r * Math.sin(t) + randn() * noiseStd;
+            } else if (type === 'circle') {
+              var r2 = label === 0 ? (0.25 + Math.random() * 0.22) : (0.68 + Math.random() * 0.22);
+              var theta = Math.random() * Math.PI * 2;
+              x1 = r2 * Math.cos(theta) + randn() * noiseStd;
+              x2 = r2 * Math.sin(theta) + randn() * noiseStd;
+            } else {
+              var sx = Math.random() > 0.5 ? 1 : -1;
+              var sy = Math.random() > 0.5 ? 1 : -1;
+              var y = (sx * sy > 0) ? 1 : 0;
+              x1 = sx * (0.25 + Math.random() * 0.6) + randn() * noiseStd;
+              x2 = sy * (0.25 + Math.random() * 0.6) + randn() * noiseStd;
+              pts.push({ x: [x1, x2], y: y });
+              continue;
+            }
+            pts.push({ x: [x1, x2], y: label });
+          }
+          return pts;
+        }
+
+        trainData = samplePoints(240, 0.045);
+        testData = samplePoints(160, 0.055);
+      }
+
+      function make2DArray(rows, cols, fillVal) {
+        var arr = new Array(rows);
+        for (var r = 0; r < rows; r++) {
+          arr[r] = new Array(cols);
+          for (var c = 0; c < cols; c++) {
+            arr[r][c] = fillVal;
+          }
+        }
+        return arr;
+      }
+
+      function initNetwork() {
+        var numHidden = parseInt(hiddenLayersSlider.value, 10);
+        var width = parseInt(hiddenWidthSlider.value, 10);
+        layerSizes = [2];
+        for (var h = 0; h < numHidden; h++) layerSizes.push(width);
+        layerSizes.push(1);
+
+        net = [];
+        for (var l = 0; l < layerSizes.length - 1; l++) {
+          var fanIn = layerSizes[l];
+          var fanOut = layerSizes[l + 1];
+          var std = Math.sqrt(2.0 / fanIn);
+
+          var W = [];
+          var W0 = [];
+          var mask = [];
+          var gradAccum = [];
+          var b = new Array(fanOut);
+          for (var k = 0; k < fanOut; k++) b[k] = 0;
+
+          for (var o = 0; o < fanOut; o++) {
+            var rowW = [];
+            var rowW0 = [];
+            var rowMask = [];
+            var rowGrad = [];
+            for (var i = 0; i < fanIn; i++) {
+              var val = randn() * std;
+              rowW.push(val);
+              rowW0.push(val);
+              rowMask.push(1);
+              rowGrad.push(0);
+            }
+            W.push(rowW);
+            W0.push(rowW0);
+            mask.push(rowMask);
+            gradAccum.push(rowGrad);
+          }
+
+          net.push({
+            fanIn: fanIn,
+            fanOut: fanOut,
+            W: W,
+            W0: W0,
+            b: b,
+            mask: mask,
+            gradAccum: gradAccum,
+            isOutput: (l === layerSizes.length - 2)
+          });
+        }
+
+        epoch = 0;
+        isPruned = false;
+        cutFlashAlpha = 0;
+        evaluateModel();
+        computeEmpiricalPareto();
+      }
+
+      function forwardSample(x, customMasks) {
+        var activations = [x];
+        var preActivations = [];
+        var curr = x;
+
+        for (var l = 0; l < net.length; l++) {
+          var layer = net[l];
+          var m = customMasks ? customMasks[l] : layer.mask;
+          var z = new Array(layer.fanOut);
+          var a = new Array(layer.fanOut);
+
+          for (var o = 0; o < layer.fanOut; o++) {
+            var sum = layer.b[o];
+            var wRow = layer.W[o];
+            var mRow = m[o];
+            for (var i = 0; i < layer.fanIn; i++) {
+              if (mRow[i] === 1) {
+                sum += wRow[i] * curr[i];
+              }
+            }
+            z[o] = sum;
+            if (layer.isOutput) {
+              var clamped = Math.max(-20, Math.min(20, sum));
+              a[o] = 1.0 / (1.0 + Math.exp(-clamped));
+            } else {
+              a[o] = sum > 0 ? sum : 0;
+            }
+          }
+          preActivations.push(z);
+          activations.push(a);
+          curr = a;
+        }
+
+        return { activations: activations, preActivations: preActivations, out: curr[0] };
+      }
+
+      function trainOneEpoch() {
+        var lr = parseFloat(lrSlider.value);
+        var batchSize = trainData.length;
+        if (batchSize === 0 || net.length === 0) return;
+
+        var dW = [];
+        var db = [];
+        for (var l = 0; l < net.length; l++) {
+          dW.push(make2DArray(net[l].fanOut, net[l].fanIn, 0));
+          var bArr = new Array(net[l].fanOut);
+          for (var k = 0; k < net[l].fanOut; k++) {
+            bArr[k] = 0;
+            for (var j = 0; j < net[l].fanIn; j++) {
+              net[l].gradAccum[k][j] = 0;
+            }
+          }
+          db.push(bArr);
+        }
+
+        var totalLoss = 0;
+
+        for (var s = 0; s < batchSize; s++) {
+          var sample = trainData[s];
+          var res = forwardSample(sample.x, null);
+          var activations = res.activations;
+          var preActivations = res.preActivations;
+          var out = res.out;
+          var y = sample.y;
+
+          var eps = 1e-7;
+          totalLoss += -(y * Math.log(out + eps) + (1 - y) * Math.log(1 - out + eps));
+
+          var delta = [out - y];
+
+          for (var l2 = net.length - 1; l2 >= 0; l2--) {
+            var layer = net[l2];
+            var aPrev = activations[l2];
+            var nextDelta = new Array(layer.fanIn);
+            for (var idx = 0; idx < layer.fanIn; idx++) nextDelta[idx] = 0;
+
+            for (var o = 0; o < layer.fanOut; o++) {
+              var d = delta[o];
+              db[l2][o] += d;
+              var wRow = layer.W[o];
+              var mRow = layer.mask[o];
+
+              for (var i = 0; i < layer.fanIn; i++) {
+                if (mRow[i] === 1) {
+                  var g = d * aPrev[i];
+                  dW[l2][o][i] += g;
+                  layer.gradAccum[o][i] += Math.abs(g);
+                  nextDelta[i] += wRow[i] * d;
+                }
+              }
+            }
+
+            if (l2 > 0) {
+              var zPrev = preActivations[l2 - 1];
+              for (var i2 = 0; i2 < layer.fanIn; i2++) {
+                nextDelta[i2] = zPrev[i2] > 0 ? nextDelta[i2] : 0;
+              }
+              delta = nextDelta;
+            }
+          }
+        }
+
+        var weightDecay = 1e-4;
+        for (var l3 = 0; l3 < net.length; l3++) {
+          var layer3 = net[l3];
+          for (var o3 = 0; o3 < layer3.fanOut; o3++) {
+            layer3.b[o3] -= lr * (db[l3][o3] / batchSize);
+            for (var i3 = 0; i3 < layer3.fanIn; i3++) {
+              if (layer3.mask[o3][i3] === 1) {
+                var grad = (dW[l3][o3][i3] / batchSize) + weightDecay * layer3.W[o3][i3];
+                layer3.W[o3][i3] -= lr * grad;
+              } else {
+                layer3.W[o3][i3] = 0;
+              }
+            }
+          }
+        }
+
+        epoch++;
+        currentLoss = totalLoss / batchSize;
+
+        var cutEpoch = parseInt(cutEpochSlider.value, 10);
+        var targetPrune = parseInt(pruneSlider.value, 10) / 100;
+        if (!isPruned && targetPrune > 0 && epoch >= cutEpoch) {
+          applyPruningNow();
+        }
+      }
+
+      function applyPruningNow() {
+        var rate = parseInt(pruneSlider.value, 10) / 100;
+        var method = methodSelect.value;
+
+        var allSynapses = [];
+        for (var l = 0; l < net.length; l++) {
+          var layer = net[l];
+          for (var o = 0; o < layer.fanOut; o++) {
+            for (var i = 0; i < layer.fanIn; i++) {
+              var wVal = Math.abs(layer.W[o][i]);
+              var gVal = layer.gradAccum[o][i] / Math.max(1, trainData.length);
+              var score = wVal;
+              if (method === 'taylor') score = wVal * (gVal + 1e-4);
+              else if (method === 'random') score = Math.random();
+              allSynapses.push({ l: l, o: o, i: i, score: score });
+            }
+          }
+        }
+
+        allSynapses.sort(function(a, b) { return a.score - b.score; });
+        var numCut = Math.round(allSynapses.length * rate);
+
+        for (var l2 = 0; l2 < net.length; l2++) {
+          for (var o2 = 0; o2 < net[l2].fanOut; o2++) {
+            for (var i2 = 0; i2 < net[l2].fanIn; i2++) {
+              net[l2].mask[o2][i2] = 1;
+            }
+          }
+        }
+
+        for (var k = 0; k < numCut; k++) {
+          var s = allSynapses[k];
+          net[s.l].mask[s.o][s.i] = 0;
+          net[s.l].W[s.o][s.i] = 0;
+        }
+
+        isPruned = rate > 0;
+        cutFlashAlpha = 1.0;
+        evaluateModel();
+        computeEmpiricalPareto();
+      }
+
+      function evaluateModel() {
+        if (testData.length === 0 || net.length === 0) return;
+        var correct = 0;
+        var hiddenCount = 0;
+        var activationSums = [];
+
+        for (var l = 0; l < net.length - 1; l++) {
+          hiddenCount += net[l].fanOut;
+          var arr = new Array(net[l].fanOut);
+          for (var k = 0; k < net[l].fanOut; k++) arr[k] = 0;
+          activationSums.push(arr);
+        }
+
+        for (var s = 0; s < testData.length; s++) {
+          var sample = testData[s];
+          var res = forwardSample(sample.x, null);
+          var pred = res.out >= 0.5 ? 1 : 0;
+          if (pred === sample.y) correct++;
+
+          for (var l2 = 0; l2 < net.length - 1; l2++) {
+            var act = res.activations[l2 + 1];
+            for (var o = 0; o < net[l2].fanOut; o++) {
+              activationSums[l2][o] += act[o];
+            }
+          }
+        }
+
+        currentTestAcc = (correct / testData.length) * 100;
+
+        var deadCount = 0;
+        for (var a = 0; a < activationSums.length; a++) {
+          for (var b = 0; b < activationSums[a].length; b++) {
+            if (activationSums[a][b] <= 1e-6) deadCount++;
+          }
+        }
+        deadNeuronRatio = hiddenCount > 0 ? (deadCount / hiddenCount) * 100 : 0;
+      }
+
+      function computeEmpiricalPareto() {
+        if (net.length === 0) return;
+        var method = methodSelect.value;
+        var allSynapses = [];
+        for (var l = 0; l < net.length; l++) {
+          var layer = net[l];
+          for (var o = 0; o < layer.fanOut; o++) {
+            for (var i = 0; i < layer.fanIn; i++) {
+              var wVal = Math.abs(layer.W[o][i]);
+              var gVal = layer.gradAccum[o][i] / Math.max(1, trainData.length);
+              var score = wVal;
+              if (method === 'taylor') score = wVal * (gVal + 1e-4);
+              else if (method === 'random') score = Math.random();
+              allSynapses.push({ l: l, o: o, i: i, score: score });
+            }
+          }
+        }
+        allSynapses.sort(function(a, b) { return a.score - b.score; });
+
+        var results = [];
+        for (var pPct = 0; pPct <= 96; pPct += 4) {
+          var rate = pPct / 100;
+          var numCut = Math.round(allSynapses.length * rate);
+          var tempMasks = [];
+          for (var l2 = 0; l2 < net.length; l2++) {
+            tempMasks.push(make2DArray(net[l2].fanOut, net[l2].fanIn, 1));
+          }
+
+          for (var k = 0; k < numCut; k++) {
+            var s = allSynapses[k];
+            tempMasks[s.l][s.o][s.i] = 0;
+          }
+
+          var correct = 0;
+          for (var t = 0; t < testData.length; t++) {
+            var res = forwardSample(testData[t].x, tempMasks);
+            if ((res.out >= 0.5 ? 1 : 0) === testData[t].y) correct++;
+          }
+          results.push({ pPct: pPct, acc: (correct / testData.length) * 100 });
+        }
+        paretoCache = results;
+      }
+
+      function syncCanvasSize(canvas, ctx, fallbackW, fallbackH) {
+        var rect = canvas.getBoundingClientRect();
+        var w = rect.width > 10 ? rect.width : fallbackW;
+        var h = rect.height > 10 ? rect.height : fallbackH;
+        var dpr = window.devicePixelRatio || 1;
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+          canvas.width = Math.round(w * dpr);
+          canvas.height = Math.round(h * dpr);
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { width: w, height: h };
+      }
+
+      function drawAlignedVisualization() {
+        var dim = syncCanvasSize(alignedCanvas, alignedCtx, 900, 490);
+        var width = dim.width;
+        var height = dim.height;
+        var ctx = alignedCtx;
+        ctx.clearRect(0, 0, width, height);
+
+        var numLayers = layerSizes.length;
+        if (numLayers < 2) return;
+        var prunedDisplay = prunedDisplaySelect.value;
+        var distMode = distModeSelect.value;
+
+        var padX = 52;
+        var topZoneY = 34;
+        var topZoneH = height * 0.50;
+        var dividerY = topZoneY + topZoneH + 14;
+        var botZoneY = dividerY + 22;
+        var botZoneH = height - botZoneY - 22;
+
+        var usableW = width - padX * 2;
+        var layerSpacing = usableW / (numLayers - 1);
+
+        var layerXs = [];
+        for (var l = 0; l < numLayers; l++) {
+          layerXs.push(padX + l * layerSpacing);
+        }
+
+        for (var t = 0; t < net.length; t++) {
+          var x0 = layerXs[t];
+          var x1 = layerXs[t + 1];
+          var colW = x1 - x0;
+
+          ctx.fillStyle = t % 2 === 0 ? 'rgba(15, 23, 42, 0.55)' : 'rgba(15, 23, 42, 0.25)';
+          ctx.fillRect(x0, 8, colW, height - 16);
+
+          ctx.strokeStyle = 'rgba(30, 41, 59, 0.7)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(x0 + 2, botZoneY - 6, colW - 4, botZoneH + 12);
+        }
+
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.22)';
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(padX - 15, dividerY);
+        ctx.lineTo(width - padX + 15, dividerY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        var layerNodeYs = [];
+        for (var l2 = 0; l2 < numLayers; l2++) {
+          var count = layerSizes[l2];
+          var ys = [];
+          if (count === 1) {
+            ys.push(topZoneY + topZoneH / 2);
+          } else {
+            var span = Math.min(topZoneH - 24, count * 26);
+            var startY = topZoneY + (topZoneH - span) / 2;
+            var step = span / (count - 1);
+            for (var i = 0; i < count; i++) ys.push(startY + i * step);
+          }
+          layerNodeYs.push(ys);
+        }
+
+        for (var l3 = 0; l3 < net.length; l3++) {
+          var layer = net[l3];
+          var lx0 = layerXs[l3];
+          var lx1 = layerXs[l3 + 1];
+          var ys0 = layerNodeYs[l3];
+          var ys1 = layerNodeYs[l3 + 1];
+
+          if (prunedDisplay === 'red') {
+            for (var o = 0; o < layer.fanOut; o++) {
+              for (var i2 = 0; i2 < layer.fanIn; i2++) {
+                if (layer.mask[o][i2] === 0) {
+                  ctx.strokeStyle = 'rgba(244, 63, 94, ' + (0.45 + 0.5 * cutFlashAlpha) + ')';
+                  ctx.lineWidth = 1.2;
+                  ctx.setLineDash([3, 3]);
+                  ctx.beginPath();
+                  ctx.moveTo(lx0, ys0[i2]);
+                  ctx.lineTo(lx1, ys1[o]);
+                  ctx.stroke();
+                  ctx.setLineDash([]);
+                }
+              }
+            }
+          }
+
+          for (var o2 = 0; o2 < layer.fanOut; o2++) {
+            for (var i3 = 0; i3 < layer.fanIn; i3++) {
+              if (layer.mask[o2][i3] === 1) {
+                var w = layer.W[o2][i3];
+                var mag = Math.abs(w);
+                var lw = Math.max(0.7, Math.min(4.8, mag * 2.2));
+                var alpha = Math.max(0.25, Math.min(0.96, 0.25 + mag * 0.45));
+                ctx.strokeStyle = w >= 0
+                  ? 'rgba(56, 189, 248, ' + alpha + ')'
+                  : 'rgba(245, 158, 11, ' + alpha + ')';
+                ctx.lineWidth = lw;
+                ctx.beginPath();
+                ctx.moveTo(lx0, ys0[i3]);
+                ctx.lineTo(lx1, ys1[o2]);
+                ctx.stroke();
+              }
+            }
+          }
+        }
+
+        for (var l4 = 0; l4 < numLayers; l4++) {
+          var lx = layerXs[l4];
+          var label = l4 === 0 ? 'In (x1,x2)' : (l4 === numLayers - 1 ? 'Out (y)' : 'ReLU ' + l4);
+          ctx.fillStyle = '#94a3b8';
+          ctx.font = 'bold 10px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(label, lx, 20);
+
+          var nys = layerNodeYs[l4];
+          for (var ni = 0; ni < nys.length; ni++) {
+            ctx.beginPath();
+            ctx.arc(lx, nys[ni], 5.5, 0, Math.PI * 2);
+            ctx.fillStyle = '#0f172a';
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = l4 === 0 ? '#10b981' : (l4 === numLayers - 1 ? '#a855f7' : '#38bdf8');
+            ctx.stroke();
+          }
+        }
+
+        for (var l5 = 0; l5 < net.length; l5++) {
+          var layer5 = net[l5];
+          var bx0 = layerXs[l5] + 10;
+          var bx1 = layerXs[l5 + 1] - 10;
+          var boxW = Math.max(40, bx1 - bx0);
+          var boxY = botZoneY + 14;
+          var boxH = botZoneH - 22;
+
+          var title = l5 === 0 ? 'In -> ReLU 1' : (l5 === net.length - 1 ? 'ReLU ' + l5 + ' -> Out' : 'ReLU ' + l5 + ' -> ' + (l5 + 1));
+          ctx.fillStyle = '#cbd5e1';
+          ctx.font = '600 10px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(title, (bx0 + bx1) / 2, botZoneY + 5);
+
+          if (distMode === 'hist') {
+            var bins = 17;
+            var counts = new Array(bins);
+            for (var bIdx = 0; bIdx < bins; bIdx++) counts[bIdx] = 0;
+            var minW = -2.2;
+            var maxW = 2.2;
+
+            for (var ho = 0; ho < layer5.fanOut; ho++) {
+              for (var hi = 0; hi < layer5.fanIn; hi++) {
+                var val = layer5.mask[ho][hi] === 1 ? layer5.W[ho][hi] : 0;
+                var clamped = Math.max(minW, Math.min(maxW - 1e-5, val));
+                var b = Math.floor(((clamped - minW) / (maxW - minW)) * bins);
+                counts[b]++;
+              }
+            }
+
+            var maxCount = 1;
+            for (var mc = 0; mc < bins; mc++) {
+              if (counts[mc] > maxCount) maxCount = counts[mc];
+            }
+            var barW = boxW / bins;
+            var centerBin = Math.floor(bins / 2);
+            var zeroX = bx0 + boxW / 2;
+
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(zeroX, boxY);
+            ctx.lineTo(zeroX, boxY + boxH);
+            ctx.stroke();
+
+            for (var cb = 0; cb < bins; cb++) {
+              var barH = (counts[cb] / maxCount) * (boxH - 4);
+              var barX = bx0 + cb * barW + 1;
+              var barY = boxY + boxH - barH;
+
+              if (cb === centerBin) ctx.fillStyle = 'rgba(244, 63, 94, 0.85)';
+              else if (cb < centerBin) ctx.fillStyle = 'rgba(245, 158, 11, 0.82)';
+              else ctx.fillStyle = 'rgba(56, 189, 248, 0.85)';
+
+              ctx.fillRect(barX, barY, Math.max(1, barW - 2), barH);
+            }
+
+            ctx.fillStyle = '#64748b';
+            ctx.font = '9px monospace';
+            ctx.textAlign = 'left';
+            ctx.fillText('-2', bx0, boxY + boxH + 10);
+            ctx.textAlign = 'center';
+            ctx.fillText('0', zeroX, boxY + boxH + 10);
+            ctx.textAlign = 'right';
+            ctx.fillText('+2', bx1, boxY + boxH + 10);
+          } else {
+            var midX = bx0 + boxW / 2;
+            var midY = boxY + boxH / 2;
+
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(bx0, midY);
+            ctx.lineTo(bx1, midY);
+            ctx.moveTo(midX, boxY);
+            ctx.lineTo(midX, boxY + boxH);
+            ctx.stroke();
+
+            ctx.strokeStyle = 'rgba(16, 185, 129, 0.35)';
+            ctx.setLineDash([2, 2]);
+            ctx.beginPath();
+            ctx.moveTo(bx0, boxY + boxH);
+            ctx.lineTo(bx1, boxY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            for (var so = 0; so < layer5.fanOut; so++) {
+              for (var si = 0; si < layer5.fanIn; si++) {
+                var w0 = layer5.W0[so][si];
+                var wt = layer5.mask[so][si] === 1 ? layer5.W[so][si] : 0;
+                var pruned = layer5.mask[so][si] === 0;
+
+                var px = midX + (w0 / 1.8) * (boxW / 2);
+                var py = midY - (wt / 2.2) * (boxH / 2);
+
+                ctx.beginPath();
+                ctx.arc(
+                  Math.max(bx0, Math.min(bx1, px)),
+                  Math.max(boxY, Math.min(boxY + boxH, py)),
+                  pruned ? 2.2 : 2.6,
+                  0,
+                  Math.PI * 2
+                );
+                ctx.fillStyle = pruned
+                  ? 'rgba(244, 63, 94, 0.85)'
+                  : (wt >= 0 ? 'rgba(56, 189, 248, 0.85)' : 'rgba(245, 158, 11, 0.85)');
+                ctx.fill();
+              }
+            }
+
+            ctx.fillStyle = '#64748b';
+            ctx.font = '9px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('w(0) -> w(t)', midX, boxY + boxH + 10);
+          }
+        }
+
+        if (cutFlashAlpha > 0) cutFlashAlpha = Math.max(0, cutFlashAlpha - 0.03);
+      }
+
+      function drawDecisionBoundary() {
+        var dim = syncCanvasSize(decisionCanvas, decisionCtx, 270, 235);
+        var width = dim.width;
+        var height = dim.height;
+        var ctx = decisionCtx;
+        ctx.clearRect(0, 0, width, height);
+
+        var gridRes = 26;
+        var cellW = width / gridRes;
+        var cellH = height / gridRes;
+
+        for (var gx = 0; gx < gridRes; gx++) {
+          for (var gy = 0; gy < gridRes; gy++) {
+            var x1 = ((gx + 0.5) / gridRes) * 2.2 - 1.1;
+            var x2 = 1.1 - ((gy + 0.5) / gridRes) * 2.2;
+            var res = forwardSample([x1, x2], null);
+            var out = res.out;
+
+            if (out >= 0.5) {
+              var alpha = Math.min(0.45, (out - 0.5) * 0.9);
+              ctx.fillStyle = 'rgba(56, 189, 248, ' + alpha + ')';
+            } else {
+              var alpha2 = Math.min(0.45, (0.5 - out) * 0.9);
+              ctx.fillStyle = 'rgba(245, 158, 11, ' + alpha2 + ')';
+            }
+            ctx.fillRect(gx * cellW, gy * cellH, cellW + 0.5, cellH + 0.5);
+          }
+        }
+
+        for (var i = 0; i < testData.length; i += 2) {
+          var pt = testData[i];
+          var px = ((pt.x[0] + 1.1) / 2.2) * width;
+          var py = ((1.1 - pt.x[1]) / 2.2) * height;
+
+          ctx.beginPath();
+          ctx.arc(px, py, 3, 0, Math.PI * 2);
+          ctx.fillStyle = pt.y === 1 ? '#38bdf8' : '#f59e0b';
+          ctx.fill();
+          ctx.lineWidth = 1;
+          ctx.strokeStyle = '#060a12';
+          ctx.stroke();
+        }
+      }
+
+      function drawParetoPlot() {
+        var dim = syncCanvasSize(paretoCanvas, paretoCtx, 600, 235);
+        var width = dim.width;
+        var height = dim.height;
+        var ctx = paretoCtx;
+        ctx.clearRect(0, 0, width, height);
+
+        var padLeft = 48;
+        var padRight = 22;
+        var padTop = 18;
+        var padBottom = 34;
+        var plotW = width - padLeft - padRight;
+        var plotH = height - padTop - padBottom;
+
+        ctx.font = '10px sans-serif';
+        ctx.textAlign = 'right';
+        for (var acc = 20; acc <= 100; acc += 20) {
+          var y = padTop + plotH - ((acc - 10) / 90) * plotH;
+          ctx.strokeStyle = 'rgba(30, 41, 59, 0.8)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(padLeft, y);
+          ctx.lineTo(padLeft + plotW, y);
+          ctx.stroke();
+
+          ctx.fillStyle = '#64748b';
+          ctx.fillText(acc + '%', padLeft - 6, y + 3);
+        }
+
+        ctx.textAlign = 'center';
+        for (var p = 0; p <= 96; p += 12) {
+          var x = padLeft + (p / 96) * plotW;
+          ctx.strokeStyle = 'rgba(30, 41, 59, 0.5)';
+          ctx.beginPath();
+          ctx.moveTo(x, padTop);
+          ctx.lineTo(x, padTop + plotH);
+          ctx.stroke();
+
+          ctx.fillStyle = '#64748b';
+          ctx.fillText(p + '%', x, padTop + plotH + 14);
+        }
+
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '10px sans-serif';
+        ctx.fillText('Taxa de Poda (%)', padLeft + plotW / 2, height - 6);
+
+        if (paretoCache.length > 0) {
+          var pts = [];
+          for (var idx = 0; idx < paretoCache.length; idx++) {
+            var item = paretoCache[idx];
+            pts.push({
+              x: padLeft + (item.pPct / 96) * plotW,
+              y: padTop + plotH - ((Math.max(10, item.acc) - 10) / 90) * plotH
+            });
+          }
+
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, padTop + plotH);
+          for (var idx2 = 0; idx2 < pts.length; idx2++) {
+            ctx.lineTo(pts[idx2].x, pts[idx2].y);
+          }
+          ctx.lineTo(pts[pts.length - 1].x, padTop + plotH);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(16, 185, 129, 0.14)';
+          ctx.fill();
+
+          ctx.beginPath();
+          for (var idx3 = 0; idx3 < pts.length; idx3++) {
+            if (idx3 === 0) ctx.moveTo(pts[idx3].x, pts[idx3].y);
+            else ctx.lineTo(pts[idx3].x, pts[idx3].y);
+          }
+          ctx.strokeStyle = '#10b981';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        }
+
+        var totalW = 0, activeW = 0;
+        for (var l = 0; l < net.length; l++) {
+          for (var o = 0; o < net[l].fanOut; o++) {
+            for (var i = 0; i < net[l].fanIn; i++) {
+              totalW++;
+              if (net[l].mask[o][i] === 1) activeW++;
+            }
+          }
+        }
+        var actualPrunePct = totalW > 0 ? ((totalW - activeW) / totalW) * 100 : 0;
+        var curX = padLeft + (actualPrunePct / 96) * plotW;
+        var curY = padTop + plotH - ((Math.max(10, currentTestAcc) - 10) / 90) * plotH;
+
+        ctx.beginPath();
+        ctx.arc(curX, curY, 10, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(244, 63, 94, 0.25)';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(curX, curY, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#f43f5e';
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#fff';
+        ctx.stroke();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 10px monospace';
+        ctx.textAlign = curX > padLeft + plotW - 85 ? 'right' : 'left';
+        var offset = curX > padLeft + plotW - 85 ? -10 : 10;
+        ctx.fillText(
+          Math.round(actualPrunePct) + '% -> ' + currentTestAcc.toFixed(1) + '%',
+          curX + offset,
+          Math.max(padTop + 14, curY - 8)
+        );
+
+        var badge = document.getElementById('phaseBadge');
+        var desc = document.getElementById('phaseDesc');
+        if (!isPruned) {
+          badge.className = 'badge badge-ok';
+          badge.textContent = 'Época ' + epoch + ' — Treino Denso';
+          desc.textContent = 'Corte agendado na época ' + cutEpochSlider.value;
+        } else {
+          badge.className = currentTestAcc >= 80 ? 'badge badge-ok' : 'badge badge-fail';
+          badge.textContent = 'Época ' + epoch + ' — Fine-Tuning Pós-Poda';
+          desc.textContent = currentTestAcc >= 80 ? 'Sinapses ativas a compensar corte' : 'Capacidade insuficiente após corte';
+        }
+
+        var kpiAcc = document.getElementById('kpiAcc');
+        kpiAcc.textContent = currentTestAcc.toFixed(1) + '%';
+        kpiAcc.style.color = currentTestAcc >= 85 ? 'var(--emerald)' : (currentTestAcc >= 65 ? 'var(--amber)' : 'var(--rose)');
+        document.getElementById('kpiLoss').textContent = 'BCE Loss: ' + currentLoss.toFixed(4);
+
+        var activePct = 100 - actualPrunePct;
+        document.getElementById('kpiEdges').textContent = activePct.toFixed(0) + '% ativas';
+        document.getElementById('kpiEdgesSub').textContent = (totalW - activeW) + ' de ' + totalW + ' sinapses a zero';
+
+        document.getElementById('kpiDead').textContent = deadNeuronRatio.toFixed(0) + '%';
+      }
+
+      function updateLabels() {
+        document.getElementById('lrVal').textContent = parseFloat(lrSlider.value).toFixed(2);
+        document.getElementById('stepsVal').textContent = stepsPerFrameSlider.value;
+        document.getElementById('hiddenLayersVal').textContent = hiddenLayersSlider.value;
+        document.getElementById('hiddenWidthVal').textContent = hiddenWidthSlider.value;
+        document.getElementById('pruneVal').textContent = pruneSlider.value + '%';
+        document.getElementById('cutEpochVal').textContent = cutEpochSlider.value;
+      }
+
+      function renderAll() {
+        drawAlignedVisualization();
+        drawDecisionBoundary();
+        drawParetoPlot();
+      }
+
+      function loop() {
+        if (isPlaying) {
+          var steps = parseInt(stepsPerFrameSlider.value, 10);
+          for (var s = 0; s < steps; s++) {
+            trainOneEpoch();
+          }
+          evaluateModel();
+          frameCounter++;
+          if (frameCounter % 15 === 0) {
+            computeEmpiricalPareto();
+          }
+          renderAll();
+        }
+        requestAnimationFrame(loop);
+      }
+
+      function resetTraining() {
+        initNetwork();
+        renderAll();
+      }
+
+      function applyPreset(name) {
+        if (name === 'dense') {
+          hiddenLayersSlider.value = 3;
+          hiddenWidthSlider.value = 8;
+          pruneSlider.value = 0;
+          cutEpochSlider.value = 250;
+          methodSelect.value = 'magnitude';
+        } else if (name === 'prune70') {
+          hiddenLayersSlider.value = 3;
+          hiddenWidthSlider.value = 8;
+          pruneSlider.value = 70;
+          cutEpochSlider.value = 250;
+          methodSelect.value = 'magnitude';
+        } else if (name === 'prune85') {
+          hiddenLayersSlider.value = 3;
+          hiddenWidthSlider.value = 10;
+          pruneSlider.value = 85;
+          cutEpochSlider.value = 300;
+          methodSelect.value = 'taylor';
+        } else if (name === 'collapse95') {
+          hiddenLayersSlider.value = 3;
+          hiddenWidthSlider.value = 8;
+          pruneSlider.value = 95;
+          cutEpochSlider.value = 250;
+          methodSelect.value = 'random';
+        }
+        updateLabels();
+        generateDatasets();
+        resetTraining();
+      }
+
+      // Bindings de eventos seguros
+      document.getElementById('btnPlayPause').addEventListener('click', function() {
+        isPlaying = !isPlaying;
+        this.textContent = isPlaying ? '⏸ Pausar' : '▶ Continuar Treino';
+      });
+
+      document.getElementById('btnReset').addEventListener('click', resetTraining);
+      document.getElementById('btnCutNow').addEventListener('click', function() {
+        applyPruningNow();
+        renderAll();
+      });
+
+      document.getElementById('presetDense').addEventListener('click', function() { applyPreset('dense'); });
+      document.getElementById('preset70').addEventListener('click', function() { applyPreset('prune70'); });
+      document.getElementById('preset85').addEventListener('click', function() { applyPreset('prune85'); });
+      document.getElementById('preset95').addEventListener('click', function() { applyPreset('collapse95'); });
+
+      [lrSlider, stepsPerFrameSlider, pruneSlider, cutEpochSlider].forEach(function(el) {
+        el.addEventListener('input', updateLabels);
+      });
+
+      datasetSelect.addEventListener('change', function() {
+        generateDatasets();
+        resetTraining();
+      });
+
+      [hiddenLayersSlider, hiddenWidthSlider].forEach(function(el) {
+        el.addEventListener('input', function() {
+          updateLabels();
+          resetTraining();
+        });
+      });
+
+      [methodSelect, prunedDisplaySelect, distModeSelect].forEach(function(el) {
+        el.addEventListener('change', function() {
+          computeEmpiricalPareto();
+          renderAll();
+        });
+      });
+
+      window.addEventListener('resize', renderAll);
+
+      // Arranque inicial garantido após layout
+      updateLabels();
+      generateDatasets();
+      initNetwork();
+      setTimeout(function() {
+        renderAll();
+        requestAnimationFrame(loop);
+      }, 30);
+    });
+  </script>
+</body>
+</html>
