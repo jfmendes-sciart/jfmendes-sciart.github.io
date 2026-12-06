@@ -1,1 +1,878 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Caddy Curto - Assistente de Aproximação</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --primary: #15803d;
+      --primary-dark: #14532d;
+      --primary-light: #dcfce7;
+      --accent: #0284c7;
+      --accent-light: #e0f2fe;
+      --warn: #d97706;
+      --warn-light: #fef3c7;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 40px;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .brand span {
+      font-size: 0.75rem;
+      opacity: 0.9;
+      display: block;
+      font-weight: 400;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: #fff;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pill-btn.active {
+      background: #fff;
+      color: var(--primary-dark);
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.06);
+      border: 1px solid #e2e8f0;
+    }
+
+    .section-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 800;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Distância */
+    .dist-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+    }
+
+    .dist-value {
+      font-size: 1.8rem;
+      font-weight: 900;
+      color: var(--primary);
+    }
+
+    .dist-value small {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 10px;
+      border-radius: 5px;
+      background: #e2e8f0;
+      outline: none;
+      -webkit-appearance: none;
+      margin: 8px 0 12px;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--primary);
+      cursor: pointer;
+      border: 3px solid #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .quick-dist {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .quick-dist button {
+      padding: 7px 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      font-weight: 700;
+      font-size: 0.82rem;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .quick-dist button.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Grelhas de opções */
+    .grid-options {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .grid-options.cols-3 {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .opt-btn {
+      padding: 11px 10px;
+      border-radius: 10px;
+      border: 2px solid #e2e8f0;
+      background: var(--surface-alt);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .opt-btn strong {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .opt-btn span {
+      display: block;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .opt-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .opt-btn.selected strong {
+      color: var(--primary-dark);
+    }
+
+    /* Cartão de Recomendação */
+    .result-card {
+      border: 2px solid var(--primary);
+      background: #ffffff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .result-banner {
+      background: var(--primary-light);
+      padding: 14px 16px;
+      margin: -16px -16px 14px -16px;
+      border-bottom: 1px solid #bbf7d0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .shot-badge {
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 4px 9px;
+      border-radius: 6px;
+      display: inline-block;
+      margin-bottom: 4px;
+    }
+
+    .club-name {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--primary-dark);
+      line-height: 1.15;
+    }
+
+    .alt-club {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Trajetória Visual */
+    .trajectory-box {
+      background: var(--surface-alt);
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .traj-numbers {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 0.85rem;
+    }
+
+    .traj-numbers div strong {
+      font-size: 1.15rem;
+      display: block;
+    }
+
+    .fly-txt { color: var(--accent); }
+    .roll-txt { color: var(--primary); text-align: right; }
+
+    .traj-bar {
+      height: 14px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      position: relative;
+    }
+
+    .bar-fly {
+      background: var(--accent);
+      height: 100%;
+      transition: width 0.25s ease;
+    }
+
+    .bar-roll {
+      background: var(--primary);
+      height: 100%;
+      transition: width 0.25s ease;
+    }
+
+    .traj-legend {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 5px;
+      font-weight: 600;
+    }
+
+    /* Checklist Técnico */
+    .setup-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .setup-item {
+      background: var(--surface-alt);
+      padding: 10px 12px;
+      border-radius: 10px;
+      border-left: 4px solid var(--primary);
+    }
+
+    .setup-item label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      font-weight: 800;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .setup-item p {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .key-thought {
+      background: var(--warn-light);
+      border: 1px solid #fde68a;
+      color: #92400e;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .slope-note {
+      background: var(--accent-light);
+      border: 1px solid #bae6fd;
+      color: #075985;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-top: 10px;
+    }
+
+    /* Modal / Painel Meu Saco */
+    .bag-panel {
+      display: none;
+    }
+
+    .bag-panel.open {
+      display: block;
+    }
+
+    .club-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .club-chip {
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-alt);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .club-chip.in-bag {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    @media (max-width: 380px) {
+      .setup-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div>
+      <h1>⛳ Caddy Curto</h1>
+      <span>Decisão Rápida no Jogo Curto</span>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button id="handBtn" class="pill-btn" onclick="toggleHand()">Destro</button>
+    <button id="bagToggleBtn" class="pill-btn" onclick="toggleBagPanel()">🎒 O Meu Saco</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- Configuração do Saco -->
+  <div id="bagPanel" class="card bag-panel">
+    <div class="section-title">
+      <span>Tacos no teu saco (toca para ativar/desativar)</span>
+      <button class="pill-btn active" style="color:var(--primary-dark); border-color:var(--primary);" onclick="toggleBagPanel()">Concluir</button>
+    </div>
+    <div id="bagChips" class="club-chips"></div>
+  </div>
+
+  <!-- 1. Distância -->
+  <div class="card">
+    <div class="dist-header">
+      <span class="section-title" style="margin:0;">1. Distância Total à Bandeira</span>
+      <div class="dist-value"><span id="distDisplay">15</span> <small>metros</small></div>
+    </div>
+    <input type="range" id="distSlider" min="4" max="50" value="15" oninput="setDist(this.value)">
+    <div class="quick-dist">
+      <button onclick="setDist(8)">8m</button>
+      <button onclick="setDist(15)" class="active">15m</button>
+      <button onclick="setDist(25)">25m</button>
+      <button onclick="setDist(35)">35m</button>
+      <button onclick="setDist(45)">45m</button>
+    </div>
+  </div>
+
+  <!-- 2. Onde está a bola (Lie) -->
+  <div class="card">
+    <div class="section-title">2. Onde está a bola (Lie)</div>
+    <div class="grid-options" id="lieOptions">
+      <button class="opt-btn" data-val="fringe" onclick="selectOpt('lie', 'fringe', this)">
+        <strong>Fringe / Antegreen</strong>
+        <span>Relva muito curta junto ao green</span>
+      </button>
+      <button class="opt-btn selected" data-val="fairway" onclick="selectOpt('lie', 'fairway', this)">
+        <strong>Fairway / Tapete</strong>
+        <span>Relva curta e limpa</span>
+      </button>
+      <button class="opt-btn" data-val="rough_light" onclick="selectOpt('lie', 'rough_light', this)">
+        <strong>Rough Leve</strong>
+        <span>Bola visível, alguma relva atrás</span>
+      </button>
+      <button class="opt-btn" data-val="rough_heavy" onclick="selectOpt('lie', 'rough_heavy', this)">
+        <strong>Rough Pesado</strong>
+        <span>Bola afundada / relva densa</span>
+      </button>
+      <button class="opt-btn" data-val="bunker" onclick="selectOpt('lie', 'bunker', this)" style="grid-column: span 2;">
+        <strong>Bunker de Green</strong>
+        <span>Bola na areia perto do green</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 3. Espaço no Green & Obstáculo -->
+  <div class="card">
+    <div class="section-title">3. Espaço no Green & Obstáculo</div>
+    <div class="grid-options" style="margin-bottom: 10px;">
+      <button class="opt-btn selected" data-val="open" onclick="selectOpt('greenSpace', 'open', this)">
+        <strong>Muito Green</strong>
+        <span>Bandeira no meio/fundo (pode rolar)</span>
+      </button>
+      <button class="opt-btn" data-val="tight" onclick="selectOpt('greenSpace', 'tight', this)">
+        <strong>Pouco Green</strong>
+        <span>Bandeira curta (precisa parar rápido)</span>
+      </button>
+    </div>
+    <div class="grid-options">
+      <button class="opt-btn selected" data-val="none" onclick="selectOpt('hazard', 'none', this)">
+        <strong>Caminho Livre</strong>
+        <span>Sem bunker/água à frente</span>
+      </button>
+      <button class="opt-btn" data-val="carry" onclick="selectOpt('hazard', 'carry', this)">
+        <strong>Obstáculo à Frente</strong>
+        <span>Bunker, água ou talude a subir</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 4. Declive -->
+  <div class="card">
+    <div class="section-title">4. Inclinação dos Pés (Declive)</div>
+    <div class="grid-options cols-3">
+      <button class="opt-btn selected" data-val="flat" onclick="selectOpt('slope', 'flat', this)">
+        <strong>Plano</strong>
+        <span>Terreno nivelado</span>
+      </button>
+      <button class="opt-btn" data-val="uphill" onclick="selectOpt('slope', 'uphill', this)">
+        <strong>A Subir</strong>
+        <span>Bola mais alta</span>
+      </button>
+      <button class="opt-btn" data-val="downhill" onclick="selectOpt('slope', 'downhill', this)">
+        <strong>A Descer</strong>
+        <span>Bola sai baixa</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Resultado / Recomendação -->
+  <div class="card result-card" id="resultCard">
+    <div class="result-banner">
+      <div>
+        <span class="shot-badge" id="shotType">BUMP &amp; RUN</span>
+        <div class="club-name" id="clubPrimary">Ferro 8 ou Ferro 9</div>
+        <div class="alt-club" id="clubAlt">Alternativa: Pitching Wedge (PW)</div>
+      </div>
+    </div>
+
+    <!-- Trajetória Voo vs Rolo -->
+    <div class="trajectory-box" id="trajBox">
+      <div class="traj-numbers">
+        <div class="fly-txt">
+          <span>Aterrar aos (Voo)</span>
+          <strong id="flyMeters">4 m</strong>
+        </div>
+        <div class="roll-txt">
+          <span>Deixar rolar</span>
+          <strong id="rollMeters">11 m</strong>
+        </div>
+      </div>
+      <div class="traj-bar">
+        <div class="bar-fly" id="barFly" style="width: 27%;"></div>
+        <div class="bar-roll" id="barRoll" style="width: 73%;"></div>
+      </div>
+      <div class="traj-legend">
+        <span>📍 Bola</span>
+        <span id="ratioLabel">Proporção Regra dos 12 (1:3)</span>
+        <span>🚩 Bandeira</span>
+      </div>
+    </div>
+
+    <!-- Setup Técnico -->
+    <div class="setup-grid">
+      <div class="setup-item">
+        <label>Posição da Bola</label>
+        <p id="ballPos">Alinhada com o pé direito (atrás)</p>
+      </div>
+      <div class="setup-item">
+        <label>Peso do Corpo</label>
+        <p id="weightDist">70% no pé esquerdo (frente)</p>
+      </div>
+      <div class="setup-item">
+        <label>Mãos &amp; Face do Taco</label>
+        <p id="handsFace">Mãos à frente da bola, face quadrada</p>
+      </div>
+      <div class="setup-item">
+        <label>Movimento (Swing)</label>
+        <p id="swingType">Pêndulo curto de ombros, sem punhos</p>
+      </div>
+    </div>
+
+    <div class="key-thought" id="keyThought">
+      💡 Pensamento-chave: Imagina que estás a fazer um putt com um ferro. Aterra a bola logo no início do green.
+    </div>
+
+    <div class="slope-note" id="slopeNote" style="display:none;"></div>
+  </div>
+
+</div>
+
+<script>
+  const ALL_CLUBS = [
+    { id: 'Putter', label: 'Putter', ruleNum: 12 },
+    { id: 'F7', label: 'Ferro 7', ruleNum: 7 },
+    { id: 'F8', label: 'Ferro 8', ruleNum: 8 },
+    { id: 'F9', label: 'Ferro 9', ruleNum: 9 },
+    { id: 'PW', label: 'PW (46°)', ruleNum: 10 },
+    { id: 'GW', label: 'Gap (50°/52°)', ruleNum: 10.5 },
+    { id: 'SW', label: 'Sand (54°/56°)', ruleNum: 11 },
+    { id: 'LW', label: 'Lob (58°/60°)', ruleNum: 11.4 }
+  ];
+
+  let state = {
+    dist: 15,
+    lie: 'fairway',
+    greenSpace: 'open',
+    hazard: 'none',
+    slope: 'flat',
+    leftHanded: false,
+    bag: ['Putter', 'F7', 'F8', 'F9', 'PW', 'GW', 'SW', 'LW']
+  };
+
+  // Carregar preferências guardadas
+  try {
+    const saved = JSON.parse(localStorage.getItem('caddyCurtoPrefs'));
+    if (saved) {
+      if (Array.isArray(saved.bag) && saved.bag.length > 0) state.bag = saved.bag;
+      if (typeof saved.leftHanded === 'boolean') state.leftHanded = saved.leftHanded;
+    }
+  } catch (e) {}
+
+  function savePrefs() {
+    try {
+      localStorage.setItem('caddyCurtoPrefs', JSON.stringify({
+        bag: state.bag,
+        leftHanded: state.leftHanded
+      }));
+    } catch (e) {}
+  }
+
+  function toggleHand() {
+    state.leftHanded = !state.leftHanded;
+    document.getElementById('handBtn').textContent = state.leftHanded ? 'Esquerdino' : 'Destro';
+    savePrefs();
+    calculateShot();
+  }
+
+  function toggleBagPanel() {
+    const panel = document.getElementById('bagPanel');
+    panel.classList.toggle('open');
+    renderBagChips();
+  }
+
+  function renderBagChips() {
+    const container = document.getElementById('bagChips');
+    container.innerHTML = '';
+    ALL_CLUBS.forEach(club => {
+      const btn = document.createElement('button');
+      const inBag = state.bag.includes(club.id);
+      btn.className = 'club-chip' + (inBag ? ' in-bag' : '');
+      btn.textContent = (inBag ? '✓ ' : '+ ') + club.label;
+      btn.onclick = () => {
+        if (inBag && state.bag.length > 1) {
+          state.bag = state.bag.filter(id => id !== club.id);
+        } else if (!inBag) {
+          state.bag.push(club.id);
+        }
+        savePrefs();
+        renderBagChips();
+        calculateShot();
+      };
+      container.appendChild(btn);
+    });
+  }
+
+  function setDist(val) {
+    state.dist = parseInt(val, 10);
+    document.getElementById('distSlider').value = state.dist;
+    document.getElementById('distDisplay').textContent = state.dist;
+    document.querySelectorAll('.quick-dist button').forEach(b => {
+      b.classList.toggle('active', parseInt(b.textContent, 10) === state.dist);
+    });
+    calculateShot();
+  }
+
+  function selectOpt(key, val, btnEl) {
+    state[key] = val;
+    btnEl.parentElement.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+    btnEl.classList.add('selected');
+    calculateShot();
+  }
+
+  function pickAvailableClub(preferredIds) {
+    for (let id of preferredIds) {
+      if (state.bag.includes(id)) {
+        return ALL_CLUBS.find(c => c.id === id);
+      }
+    }
+    return ALL_CLUBS.find(c => c.id === state.bag[0]);
+  }
+
+  function sideTerm(side) {
+    // 'front' = pé da frente (esquerdo para destro, direito para esquerdino)
+    // 'back' = pé de trás (direito para destro, esquerdo para esquerdino)
+    if (!state.leftHanded) {
+      return side === 'front' ? 'pé esquerdo (frente)' : 'pé direito (atrás)';
+    } else {
+      return side === 'front' ? 'pé direito (frente)' : 'pé esquerdo (atrás)';
+    }
+  }
+
+  function calculateShot() {
+    const d = state.dist;
+    const { lie, greenSpace, hazard, slope } = state;
+
+    let shotType = '';
+    let primaryClub = null;
+    let altText = '';
+    let ballPos = '';
+    let weightDist = '';
+    let handsFace = '';
+    let swingType = '';
+    let keyThought = '';
+    let flyRatio = 0.5;
+    let ratioLabel = '';
+    let showTraj = true;
+
+    // 1. BUNKER DE GREEN
+    if (lie === 'bunker') {
+      shotType = 'SPLASH / EXPLOSION SHOT';
+      primaryClub = pickAvailableClub(['SW', 'LW', 'GW']);
+      altText = 'Nunca tentes levantar a bola limpa — bate na areia';
+      ballPos = `Alinhada com o calcanhar do ${sideTerm('front')}`;
+      weightDist = `65% no ${sideTerm('front')}, pés bem enterrados`;
+      handsFace = 'Face do taco bem aberta antes de agarrar no grip; mãos neutras';
+      swingType = 'Swing longo e acelerado; entrar na areia 3 a 4 cm ANTES da bola';
+      keyThought = '💡 Pensamento-chave: Atira a areia para cima do green — a bola sai na almofada de areia. Nunca abrantes no impacto.';
+      flyRatio = 0.72;
+      ratioLabel = 'Saída alta de bunker (~70% voo / 30% rolo)';
+    }
+    // 2. FRINGE / ANTEGREEN SEM OBSTÁCULO
+    else if (lie === 'fringe' && hazard === 'none') {
+      if (d <= 22 && state.bag.includes('Putter')) {
+        shotType = 'TEXAS WEDGE (PUTT DE FORA)';
+        primaryClub = pickAvailableClub(['Putter']);
+        altText = 'Alternativa: Ferro 8 ou Ferro 9 em chip raso';
+        ballPos = `Ligeiramente à frente do centro (${sideTerm('front')})`;
+        weightDist = `55% no ${sideTerm('front')}`;
+        handsFace = 'Posição normal de putt, olhos sobre a bola';
+        swingType = 'Pêndulo normal de putt com ~15% mais força pela relva mais alta';
+        keyThought = '💡 Pensamento-chave: O teu pior putt será quase sempre melhor que um chip falhado.';
+        showTraj = false;
+      } else {
+        shotType = 'CHIP RASO (BUMP & RUN)';
+        primaryClub = pickAvailableClub(['F8', 'F9', 'F7', 'PW']);
+        altText = 'Alternativa: Putter se a relva estiver muito seca';
+        ballPos = `Alinhada com o ${sideTerm('back')}`;
+        weightDist = `65% no ${sideTerm('front')}`;
+        handsFace = 'Mãos ligeiramente à frente da bola; tacão do taco um pouco levantado';
+        swingType = 'Movimento curto de putt com os ombros';
+        keyThought = '💡 Pensamento-chave: Aterra a bola 1 metro dentro do green e deixa rolar como um putt.';
+        flyRatio = 0.22;
+        ratioLabel = 'Regra dos 12 (~20% voo / 80% rolo)';
+      }
+    }
+    // 3. ROUGH PESADO
+    else if (lie === 'rough_heavy') {
+      shotType = 'SAÍDA DE ROUGH DENSO';
+      primaryClub = pickAvailableClub(['SW', 'LW', 'GW', 'PW']);
+      altText = 'Evita tacos com pouco loft (a relva prende a face)';
+      ballPos = `No meio dos pés (ou ligeiramente para o ${sideTerm('front')})`;
+      weightDist = `60% no ${sideTerm('front')}, base firme`;
+      handsFace = 'Face ligeiramente aberta para usar o bounce e não enterrar o taco';
+      swingType = 'Subida mais vertical (em V) e aceleração firme através da relva';
+      keyThought = '💡 Pensamento-chave: Segurar o grip com firmeza para a relva não fechar a face do taco no impacto.';
+      flyRatio = 0.65;
+      ratioLabel = 'Bola sai sem spin e rola mais ao cair';
+    }
+    // 4. OBSTÁCULO À FRENTE OU POUCO GREEN (PRECISA PARAR RÁPIDO)
+    else if (hazard === 'carry' || greenSpace === 'tight') {
+      if (d <= 22) {
+        shotType = 'PITCH ALTO / LOB';
+        primaryClub = pickAvailableClub(['LW', 'SW', 'GW']);
+        altText = 'Alternativa: Sand Wedge (56°) com face ligeiramente aberta';
+      } else {
+        shotType = 'PITCH MÉDIO CONTROLADO';
+        primaryClub = pickAvailableClub(['SW', 'GW', 'LW', 'PW']);
+        altText = 'Alternativa: Gap Wedge (50°/52°) para maior controlo de distância';
+      }
+      ballPos = `Entre o centro e o ${sideTerm('front')}`;
+      weightDist = `60% no ${sideTerm('front')}`;
+      handsFace = 'Mãos neutras (não empurrar demasiado à frente) para manter o loft do taco';
+      swingType = 'Rodar o tronco no follow-through mantendo o ritmo constante';
+      keyThought = '💡 Pensamento-chave: Escolhe um ponto de aterragem seguro já dentro do green e acelera até ao fim.';
+      flyRatio = greenSpace === 'tight' ? 0.68 : 0.58;
+      ratioLabel = 'Voo alto para travar rápido (~65% voo / 35% rolo)';
+    }
+    // 5. FAIRWAY OU ROUGH LEVE + MUITO GREEN + CAMINHO LIVRE -> BUMP & RUN
+    else {
+      if (lie === 'rough_light') {
+        shotType = 'CHIP STANDARD (ROUGH LEVE)';
+        primaryClub = pickAvailableClub(['PW', 'GW', 'F9', 'SW']);
+        altText = 'Alternativa: Ferro 9 se o rough estiver pouco denso';
+        ballPos = 'No centro dos pés';
+        weightDist = `65% no ${sideTerm('front')}`;
+        handsFace = 'Mãos ligeiramente à frente da bola, face quadrada';
+        swingType = 'Ataque ligeiramente descendente para apanhar a bola limpa';
+        keyThought = '💡 Pensamento-chave: Evita que muita relva fique entre a face do taco e a bola.';
+      } else {
+        // Fairway + muito green
+        if (d <= 20) {
+          shotType = 'BUMP & RUN (ROLO CONTROLADO)';
+          primaryClub = pickAvailableClub(['F8', 'F9', 'F7', 'PW']);
+          altText = 'Alternativa: Ferro 9 ou Pitching Wedge (PW)';
+        } else if (d <= 35) {
+          shotType = 'CHIP LONGO / PITCH BAIXO';
+          primaryClub = pickAvailableClub(['PW', 'F9', 'GW', 'F8']);
+          altText = 'Alternativa: Gap Wedge (50°/52°)';
+        } else {
+          shotType = 'MEIO PITCH DE APROXIMAÇÃO';
+          primaryClub = pickAvailableClub(['GW', 'PW', 'SW']);
+          altText = 'Alternativa: Pitching Wedge com swing a 50%';
+        }
+        ballPos = `Alinhada com o ${sideTerm('back')}`;
+        weightDist = `70% no ${sideTerm('front')}`;
+        handsFace = 'Mãos à frente da bola, mantendo o triângulo braços/ombros';
+        swingType = 'Movimento compacto de ombros, sem quebrar os punhos';
+        keyThought = '💡 Pensamento-chave: Põe a bola a rolar no green o mais cedo possível.';
+      }
+
+      // Calcular proporção exata pela Regra dos 12
+      const ruleVal = primaryClub ? primaryClub.ruleNum : 9;
+      const rollParts = Math.max(1, 12 - ruleVal);
+      flyRatio = 1 / (1 + rollParts);
+      ratioLabel = `Regra dos 12 (1 parte voo : ${rollParts.toFixed(0)} partes rolo)`;
+    }
+
+    // Ajuste de Declive
+    const slopeNoteEl = document.getElementById('slopeNote');
+    if (slope === 'uphill') {
+      slopeNoteEl.style.display = 'block';
+      slopeNoteEl.innerHTML = `⛰️ <strong>Declive a Subir:</strong> Alinha os ombros com a subida e coloca a bola mais perto do ${sideTerm('front')}. O terreno vai levantar mais a bola — usa um taco com menos loft (ex: Ferro 8 em vez de PW).`;
+      flyRatio = Math.min(0.85, flyRatio + 0.1);
+    } else if (slope === 'downhill') {
+      slopeNoteEl.style.display = 'block';
+      slopeNoteEl.innerHTML = `📉 <strong>Declive a Descer:</strong> Inclina os ombros com a descida e coloca a bola mais perto do ${sideTerm('back')}. A bola vai sair baixa e rolar muito mais — usa mais loft (SW/LW) e aterra mais cedo.`;
+      flyRatio = Math.max(0.15, flyRatio - 0.12);
+    } else {
+      slopeNoteEl.style.display = 'none';
+    }
+
+    // Atualizar UI
+    document.getElementById('shotType').textContent = shotType;
+    document.getElementById('clubPrimary').textContent = primaryClub ? primaryClub.label : 'PW';
+    document.getElementById('clubAlt').textContent = altText;
+    document.getElementById('ballPos').textContent = ballPos;
+    document.getElementById('weightDist').textContent = weightDist;
+    document.getElementById('handsFace').textContent = handsFace;
+    document.getElementById('swingType').textContent = swingType;
+    document.getElementById('keyThought').textContent = keyThought;
+
+    const trajBox = document.getElementById('trajBox');
+    if (!showTraj) {
+      trajBox.style.display = 'none';
+    } else {
+      trajBox.style.display = 'block';
+      const flyM = Math.max(1, Math.round(d * flyRatio));
+      const rollM = Math.max(0, d - flyM);
+      const flyPct = Math.round((flyM / d) * 100);
+      const rollPct = 100 - flyPct;
+
+      document.getElementById('flyMeters').textContent = `${flyM} m`;
+      document.getElementById('rollMeters').textContent = `${rollM} m`;
+      document.getElementById('barFly').style.width = `${flyPct}%`;
+      document.getElementById('barRoll').style.width = `${rollPct}%`;
+      document.getElementById('ratioLabel').textContent = ratioLabel;
+    }
+  }
+
+  // Inicialização
+  document.getElementById('handBtn').textContent = state.leftHanded ? 'Esquerdino' : 'Destro';
+  calculateShot();
+</script>
+
+</body>
+</html>
 
