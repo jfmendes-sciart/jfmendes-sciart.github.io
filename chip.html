@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Caddy Curto - Assistente de Aproximação</title>
+  <title>Caddy Curto - Assistente de Aproximação (4m - 50m)</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -48,12 +48,6 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
     }
 
     .brand h1 {
@@ -124,7 +118,7 @@
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .dist-value {
@@ -146,7 +140,7 @@
       background: #e2e8f0;
       outline: none;
       -webkit-appearance: none;
-      margin: 8px 0 12px;
+      margin: 8px 0 4px;
     }
 
     input[type="range"]::-webkit-slider-thumb {
@@ -160,6 +154,15 @@
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
     }
 
+    .range-limits {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
     .quick-dist {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -167,7 +170,7 @@
     }
 
     .quick-dist button {
-      padding: 7px 4px;
+      padding: 8px 4px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--surface-alt);
@@ -239,10 +242,6 @@
       padding: 14px 16px;
       margin: -16px -16px 14px -16px;
       border-bottom: 1px solid #bbf7d0;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
     }
 
     .shot-badge {
@@ -301,7 +300,6 @@
       border-radius: 999px;
       overflow: hidden;
       display: flex;
-      position: relative;
     }
 
     .bar-fly {
@@ -376,7 +374,7 @@
       margin-top: 10px;
     }
 
-    /* Modal / Painel Meu Saco */
+    /* Painel Meu Saco */
     .bag-panel {
       display: none;
     }
@@ -419,10 +417,8 @@
 
 <header>
   <div class="brand">
-    <div>
-      <h1>⛳ Caddy Curto</h1>
-      <span>Decisão Rápida no Jogo Curto</span>
-    </div>
+    <h1>⛳ Caddy Curto</h1>
+    <span>Decisão Rápida no Jogo Curto (4m – 50m)</span>
   </div>
   <div class="header-actions">
     <button id="handBtn" class="pill-btn" onclick="toggleHand()">Destro</button>
@@ -448,12 +444,16 @@
       <div class="dist-value"><span id="distDisplay">15</span> <small>metros</small></div>
     </div>
     <input type="range" id="distSlider" min="4" max="50" value="15" oninput="setDist(this.value)">
+    <div class="range-limits">
+      <span>4m (junto ao green)</span>
+      <span>50m (meio pitch)</span>
+    </div>
     <div class="quick-dist">
-      <button onclick="setDist(8)">8m</button>
-      <button onclick="setDist(15)" class="active">15m</button>
-      <button onclick="setDist(25)">25m</button>
+      <button onclick="setDist(4)">4m</button>
+      <button onclick="setDist(12)">12m</button>
+      <button onclick="setDist(20)">20m</button>
       <button onclick="setDist(35)">35m</button>
-      <button onclick="setDist(45)">45m</button>
+      <button onclick="setDist(50)">50m</button>
     </div>
   </div>
 
@@ -532,9 +532,9 @@
   <div class="card result-card" id="resultCard">
     <div class="result-banner">
       <div>
-        <span class="shot-badge" id="shotType">CHIP CONTROLADO</span>
+        <span class="shot-badge" id="shotType">CHIP CLÁSSICO (1:3)</span>
         <div class="club-name" id="clubPrimary">Ferro 9</div>
-        <div class="alt-club" id="clubAlt">Alternativa: Pitching Wedge (PW)</div>
+        <div class="alt-club" id="clubAlt">Alternativa: Ferro 8</div>
       </div>
     </div>
 
@@ -573,16 +573,16 @@
       </div>
       <div class="setup-item">
         <label>Mãos &amp; Face do Taco</label>
-        <p id="handsFace">Mãos à frente da bola, face quadrada</p>
+        <p id="handsFace">Mãos ligeiramente à frente da bola</p>
       </div>
       <div class="setup-item">
         <label>Movimento (Swing)</label>
-        <p id="swingType">Pêndulo curto de ombros, sem punhos</p>
+        <p id="swingType">Movimento compacto de ombros</p>
       </div>
     </div>
 
     <div class="key-thought" id="keyThought">
-      💡 Pensamento-chave: Escolhe um ponto de aterragem claro no início do green e deixa o taco fazer o trabalho.
+      💡 Pensamento-chave: Põe a bola a rolar no green o mais cedo possível e controla a distância pelo tamanho do backswing.
     </div>
 
     <div class="slope-note" id="slopeNote" style="display:none;"></div>
@@ -722,14 +722,8 @@
 
     // 1. BUNKER DE GREEN
     if (lie === 'bunker') {
-      shotType = 'SPLASH / EXPLOSION SHOT';
-      if (d <= 22) {
-        clubPair = pickClub(['SW', 'LW', 'GW']);
-      } else {
-        // Bunker longo (25m-50m) exige menos loft para a bola chegar ao green
-        clubPair = pickClub(['GW', 'PW', 'SW']);
-        shotType = 'BUNKER LONGO (CHUNK & RUN)';
-      }
+      shotType = d <= 22 ? 'SPLASH / EXPLOSION SHOT' : 'BUNKER LONGO (CHUNK & RUN)';
+      clubPair = d <= 22 ? pickClub(['SW', 'LW', 'GW']) : pickClub(['GW', 'PW', 'SW']);
       customAlt = d <= 22
         ? 'Nunca tentes levantar a bola limpa — bate na areia'
         : 'Usa menos loft (Gap/PW) com face quadrada para ganhar distância na areia';
@@ -769,16 +763,13 @@
       }
     }
 
-    // 3. ROUGH PESADO (Bola enterrada / relva densa)
+    // 3. ROUGH PESADO
     else if (lie === 'rough_heavy') {
       shotType = 'SAÍDA DE ROUGH DENSO';
-      if (d <= 18) {
-        clubPair = pickClub(['LW', 'SW', 'GW']);
-      } else if (d <= 35) {
-        clubPair = pickClub(['SW', 'GW', 'PW']);
-      } else {
-        clubPair = pickClub(['GW', 'PW', 'SW']);
-      }
+      if (d <= 18) clubPair = pickClub(['LW', 'SW', 'GW']);
+      else if (d <= 35) clubPair = pickClub(['SW', 'GW', 'PW']);
+      else clubPair = pickClub(['GW', 'PW', 'SW']);
+
       customAlt = 'Evita ferros fechados (a relva densa prende e fecha a face do taco)';
       ballPos = `No meio dos pés (ou ligeiramente para o ${sideTerm('front')})`;
       weightDist = `60% no ${sideTerm('front')}, base firme`;
@@ -789,7 +780,7 @@
       ratioLabel = 'Bola sai sem backspin e rola mais ao cair';
     }
 
-    // 4. OBSTÁCULO À FRENTE OU POUCO GREEN (PRECISA DE VOAR MAIS E TRAVAR)
+    // 4. OBSTÁCULO À FRENTE OU POUCO GREEN
     else if (hazard === 'carry' || greenSpace === 'tight') {
       if (d <= 14) {
         shotType = 'LOB / PITCH CURTO ALTO';
@@ -812,7 +803,7 @@
         : 'Passar obstáculo com margem (~60% voo / 40% rolo)';
     }
 
-    // 5. FAIRWAY OU ROUGH LEVE + MUITO GREEN + CAMINHO LIVRE (PROGRESSÃO POR DISTÂNCIA)
+    // 5. FAIRWAY OU ROUGH LEVE + MUITO GREEN + CAMINHO LIVRE
     else {
       if (lie === 'rough_light') {
         if (d <= 15) {
@@ -831,7 +822,6 @@
         swingType = 'Ataque ligeiramente descendente para apanhar a bola antes da relva';
         keyThought = '💡 Pensamento-chave: Evita que muita relva fique entre a face do taco e a bola.';
       } else {
-        // Fairway + Muito Green + Caminho Livre -> Escala progressiva de tacos
         if (d <= 10) {
           shotType = 'BUMP & RUN CURTO';
           clubPair = pickClub(['F7', 'F8', 'F9']);
@@ -857,7 +847,6 @@
         keyThought = '💡 Pensamento-chave: Põe a bola a rolar no green o mais cedo possível e controla a distância pelo tamanho do backswing.';
       }
 
-      // Calcular proporção pela Regra dos 12 com base no taco efetivamente escolhido
       const ruleVal = clubPair.primary ? clubPair.primary.ruleNum : 9;
       const rollParts = Math.max(0.8, 12 - ruleVal);
       flyRatio = 1 / (1 + rollParts);
