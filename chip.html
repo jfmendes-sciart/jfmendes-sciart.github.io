@@ -268,6 +268,7 @@
       font-size: 0.8rem;
       color: var(--text-muted);
       font-weight: 600;
+      margin-top: 2px;
     }
 
     /* Trajetória Visual */
@@ -531,8 +532,8 @@
   <div class="card result-card" id="resultCard">
     <div class="result-banner">
       <div>
-        <span class="shot-badge" id="shotType">BUMP &amp; RUN</span>
-        <div class="club-name" id="clubPrimary">Ferro 8 ou Ferro 9</div>
+        <span class="shot-badge" id="shotType">CHIP CONTROLADO</span>
+        <div class="club-name" id="clubPrimary">Ferro 9</div>
         <div class="alt-club" id="clubAlt">Alternativa: Pitching Wedge (PW)</div>
       </div>
     </div>
@@ -555,7 +556,7 @@
       </div>
       <div class="traj-legend">
         <span>📍 Bola</span>
-        <span id="ratioLabel">Proporção Regra dos 12 (1:3)</span>
+        <span id="ratioLabel">Regra dos 12 (1 parte voo : 3 partes rolo)</span>
         <span>🚩 Bandeira</span>
       </div>
     </div>
@@ -581,7 +582,7 @@
     </div>
 
     <div class="key-thought" id="keyThought">
-      💡 Pensamento-chave: Imagina que estás a fazer um putt com um ferro. Aterra a bola logo no início do green.
+      💡 Pensamento-chave: Escolhe um ponto de aterragem claro no início do green e deixa o taco fazer o trabalho.
     </div>
 
     <div class="slope-note" id="slopeNote" style="display:none;"></div>
@@ -595,10 +596,10 @@
     { id: 'F7', label: 'Ferro 7', ruleNum: 7 },
     { id: 'F8', label: 'Ferro 8', ruleNum: 8 },
     { id: 'F9', label: 'Ferro 9', ruleNum: 9 },
-    { id: 'PW', label: 'PW (46°)', ruleNum: 10 },
-    { id: 'GW', label: 'Gap (50°/52°)', ruleNum: 10.5 },
-    { id: 'SW', label: 'Sand (54°/56°)', ruleNum: 11 },
-    { id: 'LW', label: 'Lob (58°/60°)', ruleNum: 11.4 }
+    { id: 'PW', label: 'Pitching Wedge (PW)', ruleNum: 10 },
+    { id: 'GW', label: 'Gap Wedge (50°/52°)', ruleNum: 10.6 },
+    { id: 'SW', label: 'Sand Wedge (54°/56°)', ruleNum: 11 },
+    { id: 'LW', label: 'Lob Wedge (58°/60°)', ruleNum: 11.5 }
   ];
 
   let state = {
@@ -611,7 +612,6 @@
     bag: ['Putter', 'F7', 'F8', 'F9', 'PW', 'GW', 'SW', 'LW']
   };
 
-  // Carregar preferências guardadas
   try {
     const saved = JSON.parse(localStorage.getItem('caddyCurtoPrefs'));
     if (saved) {
@@ -681,18 +681,22 @@
     calculateShot();
   }
 
-  function pickAvailableClub(preferredIds) {
-    for (let id of preferredIds) {
-      if (state.bag.includes(id)) {
-        return ALL_CLUBS.find(c => c.id === id);
-      }
+  function pickClub(preferredIds) {
+    const available = preferredIds
+      .filter(id => state.bag.includes(id))
+      .map(id => ALL_CLUBS.find(c => c.id === id));
+
+    if (available.length > 0) {
+      return {
+        primary: available[0],
+        secondary: available[1] || null
+      };
     }
-    return ALL_CLUBS.find(c => c.id === state.bag[0]);
+    const fallback = ALL_CLUBS.find(c => c.id === state.bag[0]);
+    return { primary: fallback, secondary: null };
   }
 
   function sideTerm(side) {
-    // 'front' = pé da frente (esquerdo para destro, direito para esquerdino)
-    // 'back' = pé de trás (direito para destro, esquerdo para esquerdino)
     if (!state.leftHanded) {
       return side === 'front' ? 'pé esquerdo (frente)' : 'pé direito (atrás)';
     } else {
@@ -705,8 +709,8 @@
     const { lie, greenSpace, hazard, slope } = state;
 
     let shotType = '';
-    let primaryClub = null;
-    let altText = '';
+    let clubPair = { primary: null, secondary: null };
+    let customAlt = '';
     let ballPos = '';
     let weightDist = '';
     let handsFace = '';
@@ -719,22 +723,33 @@
     // 1. BUNKER DE GREEN
     if (lie === 'bunker') {
       shotType = 'SPLASH / EXPLOSION SHOT';
-      primaryClub = pickAvailableClub(['SW', 'LW', 'GW']);
-      altText = 'Nunca tentes levantar a bola limpa — bate na areia';
+      if (d <= 22) {
+        clubPair = pickClub(['SW', 'LW', 'GW']);
+      } else {
+        // Bunker longo (25m-50m) exige menos loft para a bola chegar ao green
+        clubPair = pickClub(['GW', 'PW', 'SW']);
+        shotType = 'BUNKER LONGO (CHUNK & RUN)';
+      }
+      customAlt = d <= 22
+        ? 'Nunca tentes levantar a bola limpa — bate na areia'
+        : 'Usa menos loft (Gap/PW) com face quadrada para ganhar distância na areia';
       ballPos = `Alinhada com o calcanhar do ${sideTerm('front')}`;
       weightDist = `65% no ${sideTerm('front')}, pés bem enterrados`;
-      handsFace = 'Face do taco bem aberta antes de agarrar no grip; mãos neutras';
+      handsFace = d <= 22
+        ? 'Face do taco bem aberta antes de agarrar no grip; mãos neutras'
+        : 'Face apenas ligeiramente aberta; mãos neutras';
       swingType = 'Swing longo e acelerado; entrar na areia 3 a 4 cm ANTES da bola';
       keyThought = '💡 Pensamento-chave: Atira a areia para cima do green — a bola sai na almofada de areia. Nunca abrantes no impacto.';
-      flyRatio = 0.72;
-      ratioLabel = 'Saída alta de bunker (~70% voo / 30% rolo)';
+      flyRatio = d <= 22 ? 0.72 : 0.60;
+      ratioLabel = d <= 22 ? 'Saída alta de bunker (~70% voo / 30% rolo)' : 'Saída média de bunker longo (~60% voo / 40% rolo)';
     }
+
     // 2. FRINGE / ANTEGREEN SEM OBSTÁCULO
     else if (lie === 'fringe' && hazard === 'none') {
-      if (d <= 22 && state.bag.includes('Putter')) {
+      if (d <= 18 && state.bag.includes('Putter')) {
         shotType = 'TEXAS WEDGE (PUTT DE FORA)';
-        primaryClub = pickAvailableClub(['Putter']);
-        altText = 'Alternativa: Ferro 8 ou Ferro 9 em chip raso';
+        clubPair = pickClub(['Putter', 'F8', 'F9']);
+        customAlt = 'Alternativa: Ferro 8 ou Ferro 9 em chip raso se a relva travar muito';
         ballPos = `Ligeiramente à frente do centro (${sideTerm('front')})`;
         weightDist = `55% no ${sideTerm('front')}`;
         handsFace = 'Posição normal de putt, olhos sobre a bola';
@@ -743,98 +758,121 @@
         showTraj = false;
       } else {
         shotType = 'CHIP RASO (BUMP & RUN)';
-        primaryClub = pickAvailableClub(['F8', 'F9', 'F7', 'PW']);
-        altText = 'Alternativa: Putter se a relva estiver muito seca';
+        clubPair = d <= 25 ? pickClub(['F8', 'F9', 'F7']) : pickClub(['F9', 'PW', 'F8']);
         ballPos = `Alinhada com o ${sideTerm('back')}`;
         weightDist = `65% no ${sideTerm('front')}`;
         handsFace = 'Mãos ligeiramente à frente da bola; tacão do taco um pouco levantado';
         swingType = 'Movimento curto de putt com os ombros';
-        keyThought = '💡 Pensamento-chave: Aterra a bola 1 metro dentro do green e deixa rolar como um putt.';
-        flyRatio = 0.22;
-        ratioLabel = 'Regra dos 12 (~20% voo / 80% rolo)';
+        keyThought = '💡 Pensamento-chave: Aterra a bola 1 a 2 metros dentro do green e deixa rolar como um putt.';
+        flyRatio = d <= 25 ? 0.22 : 0.30;
+        ratioLabel = 'Regra dos 12 (~25% voo / 75% rolo)';
       }
     }
-    // 3. ROUGH PESADO
+
+    // 3. ROUGH PESADO (Bola enterrada / relva densa)
     else if (lie === 'rough_heavy') {
       shotType = 'SAÍDA DE ROUGH DENSO';
-      primaryClub = pickAvailableClub(['SW', 'LW', 'GW', 'PW']);
-      altText = 'Evita tacos com pouco loft (a relva prende a face)';
+      if (d <= 18) {
+        clubPair = pickClub(['LW', 'SW', 'GW']);
+      } else if (d <= 35) {
+        clubPair = pickClub(['SW', 'GW', 'PW']);
+      } else {
+        clubPair = pickClub(['GW', 'PW', 'SW']);
+      }
+      customAlt = 'Evita ferros fechados (a relva densa prende e fecha a face do taco)';
       ballPos = `No meio dos pés (ou ligeiramente para o ${sideTerm('front')})`;
       weightDist = `60% no ${sideTerm('front')}, base firme`;
       handsFace = 'Face ligeiramente aberta para usar o bounce e não enterrar o taco';
       swingType = 'Subida mais vertical (em V) e aceleração firme através da relva';
-      keyThought = '💡 Pensamento-chave: Segurar o grip com firmeza para a relva não fechar a face do taco no impacto.';
+      keyThought = '💡 Pensamento-chave: Segura o grip com firmeza para a relva não fechar a face do taco no impacto.';
       flyRatio = 0.65;
-      ratioLabel = 'Bola sai sem spin e rola mais ao cair';
+      ratioLabel = 'Bola sai sem backspin e rola mais ao cair';
     }
-    // 4. OBSTÁCULO À FRENTE OU POUCO GREEN (PRECISA PARAR RÁPIDO)
+
+    // 4. OBSTÁCULO À FRENTE OU POUCO GREEN (PRECISA DE VOAR MAIS E TRAVAR)
     else if (hazard === 'carry' || greenSpace === 'tight') {
-      if (d <= 22) {
-        shotType = 'PITCH ALTO / LOB';
-        primaryClub = pickAvailableClub(['LW', 'SW', 'GW']);
-        altText = 'Alternativa: Sand Wedge (56°) com face ligeiramente aberta';
+      if (d <= 14) {
+        shotType = 'LOB / PITCH CURTO ALTO';
+        clubPair = pickClub(['LW', 'SW', 'GW']);
+      } else if (d <= 28) {
+        shotType = 'PITCH CONTROLADO';
+        clubPair = pickClub(['SW', 'GW', 'LW', 'PW']);
       } else {
-        shotType = 'PITCH MÉDIO CONTROLADO';
-        primaryClub = pickAvailableClub(['SW', 'GW', 'LW', 'PW']);
-        altText = 'Alternativa: Gap Wedge (50°/52°) para maior controlo de distância';
+        shotType = 'MEIO PITCH DE PRECISÃO';
+        clubPair = pickClub(['GW', 'PW', 'SW']);
       }
       ballPos = `Entre o centro e o ${sideTerm('front')}`;
       weightDist = `60% no ${sideTerm('front')}`;
-      handsFace = 'Mãos neutras (não empurrar demasiado à frente) para manter o loft do taco';
-      swingType = 'Rodar o tronco no follow-through mantendo o ritmo constante';
+      handsFace = 'Mãos neutras (não empurrar à frente) para aproveitar o loft real do taco';
+      swingType = 'Rodar o tronco no follow-through mantendo o ritmo suave e constante';
       keyThought = '💡 Pensamento-chave: Escolhe um ponto de aterragem seguro já dentro do green e acelera até ao fim.';
-      flyRatio = greenSpace === 'tight' ? 0.68 : 0.58;
-      ratioLabel = 'Voo alto para travar rápido (~65% voo / 35% rolo)';
+      flyRatio = greenSpace === 'tight' ? 0.70 : 0.60;
+      ratioLabel = greenSpace === 'tight'
+        ? 'Voo alto para parar rápido (~70% voo / 30% rolo)'
+        : 'Passar obstáculo com margem (~60% voo / 40% rolo)';
     }
-    // 5. FAIRWAY OU ROUGH LEVE + MUITO GREEN + CAMINHO LIVRE -> BUMP & RUN
+
+    // 5. FAIRWAY OU ROUGH LEVE + MUITO GREEN + CAMINHO LIVRE (PROGRESSÃO POR DISTÂNCIA)
     else {
       if (lie === 'rough_light') {
-        shotType = 'CHIP STANDARD (ROUGH LEVE)';
-        primaryClub = pickAvailableClub(['PW', 'GW', 'F9', 'SW']);
-        altText = 'Alternativa: Ferro 9 se o rough estiver pouco denso';
+        if (d <= 15) {
+          shotType = 'CHIP DE ROUGH LEVE';
+          clubPair = pickClub(['PW', 'F9', 'GW']);
+        } else if (d <= 30) {
+          shotType = 'PITCH BAIXO DE ROUGH LEVE';
+          clubPair = pickClub(['GW', 'PW', 'SW']);
+        } else {
+          shotType = 'APROXIMAÇÃO DE ROUGH LEVE';
+          clubPair = pickClub(['SW', 'GW', 'PW']);
+        }
         ballPos = 'No centro dos pés';
         weightDist = `65% no ${sideTerm('front')}`;
         handsFace = 'Mãos ligeiramente à frente da bola, face quadrada';
-        swingType = 'Ataque ligeiramente descendente para apanhar a bola limpa';
+        swingType = 'Ataque ligeiramente descendente para apanhar a bola antes da relva';
         keyThought = '💡 Pensamento-chave: Evita que muita relva fique entre a face do taco e a bola.';
       } else {
-        // Fairway + muito green
-        if (d <= 20) {
-          shotType = 'BUMP & RUN (ROLO CONTROLADO)';
-          primaryClub = pickAvailableClub(['F8', 'F9', 'F7', 'PW']);
-          altText = 'Alternativa: Ferro 9 ou Pitching Wedge (PW)';
-        } else if (d <= 35) {
+        // Fairway + Muito Green + Caminho Livre -> Escala progressiva de tacos
+        if (d <= 10) {
+          shotType = 'BUMP & RUN CURTO';
+          clubPair = pickClub(['F7', 'F8', 'F9']);
+        } else if (d <= 18) {
+          shotType = 'CHIP CLÁSSICO (1:3)';
+          clubPair = pickClub(['F9', 'F8', 'PW']);
+        } else if (d <= 28) {
           shotType = 'CHIP LONGO / PITCH BAIXO';
-          primaryClub = pickAvailableClub(['PW', 'F9', 'GW', 'F8']);
-          altText = 'Alternativa: Gap Wedge (50°/52°)';
+          clubPair = pickClub(['PW', 'F9', 'GW']);
+        } else if (d <= 40) {
+          shotType = 'MEIO PITCH CONTROLADO';
+          clubPair = pickClub(['GW', 'PW', 'SW']);
         } else {
-          shotType = 'MEIO PITCH DE APROXIMAÇÃO';
-          primaryClub = pickAvailableClub(['GW', 'PW', 'SW']);
-          altText = 'Alternativa: Pitching Wedge com swing a 50%';
+          shotType = 'PITCH DE APROXIMAÇÃO (40-50m)';
+          clubPair = pickClub(['SW', 'GW', 'PW']);
         }
-        ballPos = `Alinhada com o ${sideTerm('back')}`;
-        weightDist = `70% no ${sideTerm('front')}`;
-        handsFace = 'Mãos à frente da bola, mantendo o triângulo braços/ombros';
-        swingType = 'Movimento compacto de ombros, sem quebrar os punhos';
-        keyThought = '💡 Pensamento-chave: Põe a bola a rolar no green o mais cedo possível.';
+        ballPos = d <= 28 ? `Alinhada com o ${sideTerm('back')}` : 'No centro dos pés';
+        weightDist = d <= 28 ? `70% no ${sideTerm('front')}` : `60% no ${sideTerm('front')}`;
+        handsFace = 'Mãos ligeiramente à frente da bola, mantendo o triângulo braços/ombros';
+        swingType = d <= 28
+          ? 'Movimento compacto de ombros, sem quebrar os punhos'
+          : 'Swing a 1/2 ou 3/4 com rotação completa do tronco no final';
+        keyThought = '💡 Pensamento-chave: Põe a bola a rolar no green o mais cedo possível e controla a distância pelo tamanho do backswing.';
       }
 
-      // Calcular proporção exata pela Regra dos 12
-      const ruleVal = primaryClub ? primaryClub.ruleNum : 9;
-      const rollParts = Math.max(1, 12 - ruleVal);
+      // Calcular proporção pela Regra dos 12 com base no taco efetivamente escolhido
+      const ruleVal = clubPair.primary ? clubPair.primary.ruleNum : 9;
+      const rollParts = Math.max(0.8, 12 - ruleVal);
       flyRatio = 1 / (1 + rollParts);
-      ratioLabel = `Regra dos 12 (1 parte voo : ${rollParts.toFixed(0)} partes rolo)`;
+      ratioLabel = `Regra dos 12 (1 parte voo : ${rollParts.toFixed(1).replace('.0', '')} partes rolo)`;
     }
 
     // Ajuste de Declive
     const slopeNoteEl = document.getElementById('slopeNote');
     if (slope === 'uphill') {
       slopeNoteEl.style.display = 'block';
-      slopeNoteEl.innerHTML = `⛰️ <strong>Declive a Subir:</strong> Alinha os ombros com a subida e coloca a bola mais perto do ${sideTerm('front')}. O terreno vai levantar mais a bola — usa um taco com menos loft (ex: Ferro 8 em vez de PW).`;
+      slopeNoteEl.innerHTML = `⛰️ <strong>Declive a Subir:</strong> Alinha os ombros com a subida e coloca a bola mais perto do ${sideTerm('front')}. O terreno vai levantar mais a bola — usa 1 taco com menos loft (ex: Ferro 9 em vez de PW).`;
       flyRatio = Math.min(0.85, flyRatio + 0.1);
     } else if (slope === 'downhill') {
       slopeNoteEl.style.display = 'block';
-      slopeNoteEl.innerHTML = `📉 <strong>Declive a Descer:</strong> Inclina os ombros com a descida e coloca a bola mais perto do ${sideTerm('back')}. A bola vai sair baixa e rolar muito mais — usa mais loft (SW/LW) e aterra mais cedo.`;
+      slopeNoteEl.innerHTML = `📉 <strong>Declive a Descer:</strong> Inclina os ombros com a descida e coloca a bola mais perto do ${sideTerm('back')}. A bola vai sair baixa e rolar muito mais — usa 1 taco com mais loft e aterra mais cedo.`;
       flyRatio = Math.max(0.15, flyRatio - 0.12);
     } else {
       slopeNoteEl.style.display = 'none';
@@ -842,8 +880,16 @@
 
     // Atualizar UI
     document.getElementById('shotType').textContent = shotType;
-    document.getElementById('clubPrimary').textContent = primaryClub ? primaryClub.label : 'PW';
-    document.getElementById('clubAlt').textContent = altText;
+    document.getElementById('clubPrimary').textContent = clubPair.primary ? clubPair.primary.label : 'PW';
+
+    if (customAlt) {
+      document.getElementById('clubAlt').textContent = customAlt;
+    } else if (clubPair.secondary) {
+      document.getElementById('clubAlt').textContent = `Alternativa: ${clubPair.secondary.label}`;
+    } else {
+      document.getElementById('clubAlt').textContent = '';
+    }
+
     document.getElementById('ballPos').textContent = ballPos;
     document.getElementById('weightDist').textContent = weightDist;
     document.getElementById('handsFace').textContent = handsFace;
@@ -868,11 +914,9 @@
     }
   }
 
-  // Inicialização
   document.getElementById('handBtn').textContent = state.leftHanded ? 'Esquerdino' : 'Destro';
   calculateShot();
 </script>
 
 </body>
 </html>
-
