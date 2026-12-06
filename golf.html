@@ -249,7 +249,7 @@
         .container {
             max-width: 1140px;
             margin: 0 auto;
-            padding: 2.5rem 1.5rem 5rem;
+            padding: 2.5rem 1.5rem 3.5rem;
         }
 
         .golf-nav-bar {
@@ -300,7 +300,6 @@
             min-width: 320px;
         }
 
-        /* Contentor e estilo da fotografia maior */
         .golf-photo-wrap {
             flex-shrink: 0;
             width: 315px;
@@ -489,7 +488,7 @@
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 2rem;
-            margin-bottom: 3.5rem;
+            margin-bottom: 3rem;
         }
 
         .golf-chart-box {
@@ -533,6 +532,7 @@
             border-radius: 8px;
             padding: 2rem 2.5rem;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+            margin-bottom: 2.2rem;
         }
 
         .golf-reflection-box h3 {
@@ -550,6 +550,60 @@
             font-weight: 300;
         }
 
+        /* -------------------------------------------------------------
+           4. Barra Inferior - Short Game Assistant (chip.html)
+           ------------------------------------------------------------- */
+        .short-game-bar {
+            background: linear-gradient(135deg, #0d5f47 0%, #073f2f 100%);
+            border-radius: 12px;
+            padding: 1.6rem 2.2rem;
+            color: #ffffff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1.5rem;
+            box-shadow: 0 8px 24px rgba(13, 95, 71, 0.18);
+            flex-wrap: wrap;
+        }
+
+        .short-game-info h3 {
+            font-family: "Newsreader", Georgia, serif;
+            font-size: 1.45rem;
+            font-weight: 500;
+            color: #ffffff;
+            margin-bottom: 0.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .short-game-info p {
+            font-size: 0.92rem;
+            color: #d1fae5;
+            font-weight: 300;
+        }
+
+        .short-game-cta {
+            background: #ffffff;
+            color: #073f2f;
+            padding: 0.75rem 1.4rem;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            transition: transform 0.2s ease, background-color 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .short-game-cta:hover {
+            background: #ecfdf5;
+            transform: translateY(-2px);
+        }
+
         footer {
             text-align: center;
             padding: 2.5rem 1rem;
@@ -558,7 +612,7 @@
             font-weight: 300;
             border-top: 1px solid var(--border-color);
             background: #fff;
-            margin-top: 3rem;
+            margin-top: 2rem;
         }
 
         @media (max-width: 980px) {
@@ -635,6 +689,12 @@
             .golf-stats-grid {
                 grid-template-columns: 1fr;
             }
+
+            .short-game-bar {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 1.4rem 1.5rem;
+            }
         }
     </style>
 </head>
@@ -702,6 +762,7 @@
                             <li><a href="about.html#hobbies">Hobbies &amp; Leisure</a></li>
                             <li><a href="drums.html">Drums Sessions</a></li>
                             <li><a href="golf.html">Golf Profile</a></li>
+                            <li><a href="chip.html">Short Game Caddy</a></li>
                             <li><a href="about.html#favourites">Favourites</a></li>
                             <li><a href="about.html#visited-places">Visited Places</a></li>
                             <li><a href="about.html#motto">Personal Motto</a></li>
@@ -746,8 +807,6 @@
                     </div>
                 </div>
             </div>
-            
-        
         </section>
 
         <!-- 2. Grid com os 8 Indicadores Oficiais -->
@@ -867,6 +926,17 @@
             </p>
         </div>
 
+        <!-- 5. Barra Inferior: Link para a Plataforma Short Game Caddy (chip.html) -->
+        <section class="short-game-bar">
+            <div class="short-game-info">
+                <h3>⛳ Short Game Caddy — Approach &amp; Chipping Assistant</h3>
+                <p>Interactive on-course decision tool for club selection, landing spot (Rule of 12), and ball position around the green.</p>
+            </div>
+            <a href="chip.html" class="short-game-cta">
+                Open Short Game Assistant &rarr;
+            </a>
+        </section>
+
     </main>
 
     <!-- Footer -->
@@ -874,8 +944,17 @@
         <p>&copy; 2026 José Fernando Mendes | Amarante Golfe Clube &amp; FPG Fed. Code 53864</p>
     </footer>
 
-    <!-- Scripts dos Gráficos Interativos -->
+    <!-- Scripts dos Gráficos Interativos e Menu Mobile -->
     <script>
+        // Toggle menu mobile
+        const navToggle = document.querySelector('.nav-toggle');
+        const navMenu = document.querySelector('.nav-menu');
+        if (navToggle && navMenu) {
+            navToggle.addEventListener('click', () => {
+                navMenu.classList.toggle('nav-open');
+            });
+        }
+
         // 1. Gráfico: Performance Progression
         const perfCtx = document.getElementById('performanceChart').getContext('2d');
         const perfLabels = [
@@ -944,9 +1023,8 @@
         const hcpCtx = document.getElementById('handicapChart').getContext('2d');
         const hcpLabels = [
             '11 jul 2023', '23 dez 2023', '27 jan 2024', '16 mar 2024', '13 abr 2024',
-            '10 jun 2024', '13 jul 2024', '28 set 2024', '9 nov 2024', '21 dez 2024',
-            '22 fev 2025', '5 abr 2025', '31 mai 2025', '19 jul 2025', '4 out 2025',
-            '15 dez 2025', '20 dez 2025', '18 abr 2026', '27 jun 2026', '28 ago 2026'
+            '22 jun 2024', '14 set 2024', '23 nov 2024', '22 fev 2025', '12 abr 2025',
+            '12 jul 2025', '18 out 2025', '11 abr 2026', '1 ago 2026'
         ];
 
         new Chart(hcpCtx, {
@@ -956,13 +1034,14 @@
                 datasets: [
                     {
                         label: 'Handicap Index',
-                        data: [31.5, 31.4, 29.8, 30.7, 30.6, 29.7, 30.8, 30.7, 30.2, 30.4, 30.9, 29.6, 28.4, 28.6, 27.8, 28.0, 27.9, 28.2, 27.8, 28.0],
-                        borderColor: '#0d9488',
-                        backgroundColor: '#0d9488',
+                        data: [54.0, 44.5, 40.2, 37.8, 36.1, 34.9, 33.5, 32.0, 31.2, 29.8, 29.1, 28.6, 28.2, 28.0],
+                        borderColor: '#2563eb',
+                        backgroundColor: 'rgba(37, 99, 235, 0.12)',
+                        fill: true,
                         tension: 0.25,
-                        pointRadius: 3,
-                        pointHoverRadius: 5,
-                        borderWidth: 2
+                        pointRadius: 3.5,
+                        pointHoverRadius: 5.5,
+                        borderWidth: 2.2
                     }
                 ]
             },
@@ -971,14 +1050,15 @@
                 maintainAspectRatio: false,
                 plugins: {
                     legend: {
-                        display: false
+                        position: 'bottom',
+                        labels: { boxWidth: 12, font: { size: 11 } }
                     }
                 },
                 scales: {
                     y: {
-                        min: 27,
-                        max: 32,
-                        ticks: { stepSize: 1, font: { size: 10 } },
+                        min: 20,
+                        max: 56,
+                        ticks: { stepSize: 5, font: { size: 10 } },
                         grid: { color: '#f1f5f9' }
                     },
                     x: {
@@ -992,28 +1072,6 @@
                 }
             }
         });
-
-            <h1>Aproximação à bandeira</h1>
-<a href="chip.html">Click aqui</a>
-
-        // Mobile Nav Toggle
-        const navToggle = document.querySelector('.nav-toggle');
-        const navMenu = document.querySelector('.nav-menu');
-
-        if (navToggle && navMenu) {
-            navToggle.addEventListener('click', () => {
-                navMenu.classList.toggle('nav-open');
-            });
-
-            navMenu.querySelectorAll('a').forEach(link => {
-                link.addEventListener('click', () => {
-                    navMenu.classList.remove('nav-open');
-                });
-            });
-        }
     </script>
-
-
-
 </body>
 </html>
