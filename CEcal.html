@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campo Eletromagnético (2026/27 — 2.º Semestre) — Calendário Interativo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Grelha uniforme: 1 coluna de semana + 5 colunas dos dias da semana exatamente iguais */
+    .week-grid-5 {
+      display: grid;
+      grid-template-columns: 152px repeat(5, minmax(0, 1fr));
+      gap: 0.5rem;
+      min-width: 920px;
+    }
+
+    .day-col {
+      min-width: 0;
+    }
+
+    .month-grid-7 {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 0.45rem;
+    }
+
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      .print-scroll-reset {
+        overflow: visible !important;
+        min-width: 0 !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-4 md:p-6">
+
+  <div class="max-w-7xl w-full mx-auto space-y-6">
+
+    <!-- CABEÇALHO -->
+    <header class="bg-white border border-slate-200 rounded-2xl p-5 md:p-6 shadow-sm">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="mono text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-200">
+              Universidade de Aveiro
+            </span>
+            <span class="mono text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+              2.º Semestre 2026/27
+            </span>
+            <span class="mono text-[11px] font-semibold text-slate-500">
+              8 fev &rarr; 04 jun 2027 &bull; 17 Semanas
+            </span>
+          </div>
+          <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900">
+            Campo Eletromagnético
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Calendarização interativa de aulas teóricas (T1–T27), teórico-práticas (TP), práticas (P), avaliação e interrupções.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <button type="button" data-view="weekly" class="view-btn px-3.5 py-2 rounded-xl bg-sky-700 text-white font-bold text-xs shadow-sm cursor-pointer transition">
+            Grelha Semanal
+          </button>
+          <button type="button" data-view="monthly" class="view-btn px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs border border-slate-200 cursor-pointer transition">
+            Calendário Mensal
+          </button>
+          <button type="button" data-view="syllabus" class="view-btn px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs border border-slate-200 cursor-pointer transition">
+            Sumários &amp; Notas
+          </button>
+          <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs border border-slate-300 cursor-pointer transition">
+            Imprimir
+          </button>
+          <a href="index.html" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs transition">
+            Início
+          </a>
+        </div>
+      </div>
+
+      <!-- RESUMO DE MARCOS DO SEMESTRE -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5 pt-5 border-t border-slate-100 text-xs">
+        <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2.5">
+          <span class="block text-[10px] font-bold uppercase text-slate-500">Aulas Teóricas</span>
+          <span class="mono text-base font-extrabold text-emerald-700">T1 – T27</span>
+          <span class="block text-[11px] text-slate-500">3.ª (23.1.6) e 5.ª (23.1.5)</span>
+        </div>
+        <div class="bg-purple-50/70 border border-purple-200/80 rounded-xl px-3.5 py-2.5">
+          <span class="block text-[10px] font-bold uppercase text-purple-700">Férias da Páscoa</span>
+          <span class="mono text-sm font-extrabold text-purple-900">24 mar – 2 abr</span>
+          <span class="block text-[11px] text-purple-700">Semanas 7 (4.ª/6.ª) e 8</span>
+        </div>
+        <div class="bg-amber-50/80 border border-amber-200/80 rounded-xl px-3.5 py-2.5">
+          <span class="block text-[10px] font-bold uppercase text-amber-800">Semana Académica</span>
+          <span class="mono text-sm font-extrabold text-amber-950">26 – 30 abr</span>
+          <span class="block text-[11px] text-amber-800">Semana 12 (sem aulas)</span>
+        </div>
+        <div class="bg-rose-50/70 border border-rose-200/80 rounded-xl px-3.5 py-2.5">
+          <span class="block text-[10px] font-bold uppercase text-rose-700">Avaliação &amp; Feriados</span>
+          <span class="mono text-sm font-extrabold text-rose-900">1º teste: 23 abr</span>
+          <span class="block text-[11px] text-rose-700">Feriados: 12 mai (Aveiro) &bull; 27 mai</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- BARRA DE FILTROS E LEGENDA -->
+    <section class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm no-print space-y-3">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500 mr-1">Filtrar:</span>
+          <select id="filterType" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:border-sky-600">
+            <option value="ALL">Todos os tipos de sessão</option>
+            <option value="T">Apenas Teóricas (T1–T27)</option>
+            <option value="TP">Apenas Teórico-Práticas (TP)</option>
+            <option value="P">Apenas Práticas (P)</option>
+            <option value="EVENT">Avaliação, Férias &amp; Feriados</option>
+          </select>
+
+          <select id="filterGroup" class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-semibold text-slate-800 focus:outline-none focus:border-sky-600">
+            <option value="ALL">Todas as turmas / salas</option>
+            <option value="T">Teórica (T)</option>
+            <option value="TP1">TP1 (23.3.10)</option>
+            <option value="TP2">TP2 (23.3.10)</option>
+            <option value="TP3">TP3 (23.3.15)</option>
+            <option value="TP4">TP4 (28.02.16)</option>
+            <option value="TP5">TP5 (23.2.2 / 6.ª)</option>
+            <option value="P1">P1</option>
+            <option value="P2">P2</option>
+            <option value="P3">P3</option>
+            <option value="P4">P4</option>
+            <option value="P5">P5</option>
+            <option value="P6">P6</option>
+            <option value="P7">P7</option>
+            <option value="P8">P8</option>
+            <option value="P9">P9</option>
+            <option value="P10">P10</option>
+          </select>
+
+          <input id="searchInput" type="text" placeholder="Pesquisar T12, feriado, data..." class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-sky-600 w-52">
+
+          <button id="clearFiltersBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold text-xs cursor-pointer transition">
+            Limpar
+          </button>
+        </div>
+
+        <!-- Legenda -->
+        <div class="flex flex-wrap items-center gap-3 text-[11px] font-semibold text-slate-600">
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-100 border border-emerald-400"></span>Teórica (T)</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-100 border border-amber-400"></span>TP</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-sky-100 border border-sky-400"></span>Prática (P)</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-100 border border-rose-400"></span>Teste</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-purple-100 border border-purple-400"></span>Páscoa / Sem. Ac.</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-orange-100 border border-orange-400"></span>Feriado</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         VISTA 1: GRELHA SEMANAL (5 DIAS COM LARGURA IGUAL)
+         ===================================================================== -->
+    <main id="view-weekly" class="view-panel space-y-4">
+      <div class="overflow-x-auto pb-2 print-scroll-reset">
+        <div class="space-y-3">
+
+          <!-- CABEÇALHO UNIFORME DOS DIAS DA SEMANA -->
+          <div class="week-grid-5 bg-white border border-slate-200 rounded-xl p-2.5 shadow-sm items-center">
+            <div class="px-2 py-1 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+              Semana / Período
+            </div>
+            <div class="bg-slate-50 border border-slate-200/90 rounded-lg px-2.5 py-2 text-center">
+              <div class="text-xs font-extrabold text-slate-800">2.ª feira</div>
+              <div class="mono text-[10px] text-sky-700 font-semibold">P6</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200/90 rounded-lg px-2.5 py-2 text-center">
+              <div class="text-xs font-extrabold text-slate-800">3.ª feira</div>
+              <div class="mono text-[10px] text-slate-500">T (23.1.6) &bull; TP1/TP2 (23.3.10) &bull; P1,P4,P10</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200/90 rounded-lg px-2.5 py-2 text-center">
+              <div class="text-xs font-extrabold text-slate-800">4.ª feira</div>
+              <div class="mono text-[10px] text-slate-500">TP4 (28.02.16) &bull; P7,P8</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200/90 rounded-lg px-2.5 py-2 text-center">
+              <div class="text-xs font-extrabold text-slate-800">5.ª feira</div>
+              <div class="mono text-[10px] text-slate-500">T (23.1.5) &bull; TP3 (23.3.15) &bull; TP5 (23.2.2) &bull; P3</div>
+            </div>
+            <div class="bg-slate-50 border border-slate-200/90 rounded-lg px-2.5 py-2 text-center">
+              <div class="text-xs font-extrabold text-slate-800">6.ª feira</div>
+              <div class="mono text-[10px] text-slate-500">TP5 &bull; P2,P5,P9</div>
+            </div>
+          </div>
+
+          <!-- LINHAS DAS 17 SEMANAS -->
+          <div id="weeklyRowsContainer" class="space-y-2.5"></div>
+
+        </div>
+      </div>
+    </main>
+
+    <!-- =====================================================================
+         VISTA 2: CALENDÁRIO MENSAL (FEV – JUN 2027)
+         ===================================================================== -->
+    <section id="view-monthly" class="view-panel hidden bg-white border border-slate-200 rounded-2xl p-5 md:p-6 shadow-sm space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Calendário Mensal — 2.º Semestre 2026/27</h2>
+          <p class="text-xs text-slate-500">Clica em qualquer dia para consultar ou registar sumário/nota</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5" id="monthSelectorButtons"></div>
+      </div>
+
+      <div class="month-grid-7 text-center text-[11px] font-extrabold uppercase tracking-wider text-slate-500 pb-1 border-b border-slate-100">
+        <div>2.ª</div>
+        <div>3.ª</div>
+        <div>4.ª</div>
+        <div>5.ª</div>
+        <div>6.ª</div>
+        <div class="text-slate-400">Sáb</div>
+        <div class="text-slate-400">Dom</div>
+      </div>
+
+      <div id="monthlyCalendarGrid" class="month-grid-7"></div>
+    </section>
+
+    <!-- =====================================================================
+         VISTA 3: SUMÁRIOS & NOTAS DOCENTES
+         ===================================================================== -->
+    <section id="view-syllabus" class="view-panel hidden bg-white border border-slate-200 rounded-2xl p-5 md:p-6 shadow-sm space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Caderno de Sumários &amp; Notas de Aula</h2>
+          <p class="text-xs text-slate-500">As alterações são guardadas automaticamente neste navegador</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="exportJsonBtn" type="button" class="px-3.5 py-2 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-semibold text-xs cursor-pointer transition">
+            Exportar Notas (.json)
+          </button>
+          <label class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs border border-slate-300 cursor-pointer transition">
+            Importar (.json)
+            <input id="importJsonInput" type="file" accept=".json" class="hidden">
+          </label>
+        </div>
+      </div>
+
+      <div id="syllabusList" class="space-y-2.5"></div>
+    </section>
+
+  </div>
+
+  <!-- MODAL DE DETALHE DO DIA -->
+  <div id="dayModal" class="fixed inset-0 z-50 hidden bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-2xl max-w-lg w-full p-5 md:p-6 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <span id="modalWeekBadge" class="mono text-[11px] font-bold uppercase text-sky-700">Semana 1</span>
+          <h3 id="modalTitle" class="text-lg font-extrabold text-slate-900">3.ª feira — 9 de fevereiro de 2027</h3>
+        </div>
+        <button id="closeModalBtn" type="button" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center cursor-pointer">
+          &times;
+        </button>
+      </div>
+
+      <div id="modalEventsList" class="space-y-2"></div>
+
+      <div class="space-y-2 pt-1">
+        <label for="modalNoteInput" class="block text-xs font-bold uppercase tracking-wider text-slate-600">
+          Sumário / Nota Pessoal deste Dia
+        </label>
+        <textarea id="modalNoteInput" rows="3" placeholder="Ex.: Introdução à eletrostática, Lei de Gauss, exercícios propostos..." class="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-sm text-slate-800 focus:outline-none focus:border-sky-600"></textarea>
+        <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer pt-1">
+          <input id="modalTaughtCheckbox" type="checkbox" class="rounded accent-emerald-600 w-4 h-4">
+          Marcar sessão/dia como lecionado / concluído
+        </label>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+        <button id="cancelModalBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs cursor-pointer">
+          Fechar
+        </button>
+        <button id="saveModalBtn" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs cursor-pointer">
+          Guardar Nota
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="max-w-7xl w-full mx-auto mt-10 pt-4 border-t border-slate-200 text-center text-xs text-slate-500">
+    Desenvolvido e Desenhado por JFM &bull; Campo Eletromagnético (2026/27 — 2.º Semestre)
+  </footer>
+
+  <script>
+    // Dados da calendarização (17 semanas, 2.º semestre 2026/27)
+    // Nota: na grelha do Excel, a 3.ª feira tem T (sala 23.1.6), TP1 e TP2 (sala 23.3.10) e P1, P4, P10;
+    // a 5.ª feira tem T (sala 23.1.5), TP3 (sala 23.3.15), TP5 (sala 23.2.2) e P3.
+    const SEMESTER_WEEKS = [
+      {
+        week: 1, label: '8 a 12 de fevereiro', month: 2,
+        days: {
+          mon: { dayNum: 8, dateStr: '2027-02-08', displayDate: '8 fev', items: [{ code: 'P6', type: 'P', groups: ['P6'] }] },
+          tue: { dayNum: 9, dateStr: '2027-02-09', displayDate: '9 fev', items: [{ code: 'TP1', type: 'TP', room: '23.3.10', groups: ['TP1'] }, { code: 'TP2', type: 'TP', room: '23.3.10', groups: ['TP2'] }, { code: 'P1, P4, P10', type: 'P', groups: ['P1', 'P4', 'P10'] }] },
+          wed: { dayNum: 10, dateStr: '2027-02-10', displayDate: '10 fev', items: [{ code: 'TP4', type: 'TP', room: '28.02.16', groups: ['TP4'] }, { code: 'P7, P8', type: 'P', groups: ['P7', 'P8'] }] },
+          thu: { dayNum: 11, dateStr: '2027-02-11', displayDate: '11 fev', items: [{ code: 'T1', type: 'T', room: '23.1.5', groups: ['T'] }, { code: 'TP3', type: 'TP', room: '23.3.15', groups: ['TP3'] }, { code: 'TP5', type: 'TP', room: '23.2.2', groups: ['TP5'] }, { code: 'P3', type: 'P', groups: ['P3'] }] },
+          fri: { dayNum: 12, dateStr: '2027-02-12', displayDate: '12 fev', items: [{ code: 'TP5', type: 'TP', groups: ['TP5'] }, { code: 'P2, P5, P9', type: 'P', groups: ['P2', 'P5', 'P9'] }] }
+        }
+      },
+      {
+        week: 2, label: '15 a 19 de fevereiro', month: 2,
+        days: {
+          mon: { dayNum: 16, dateStr: '2027-02-15', displayDate: '16 (15 fev)', items: [{ code: 'P6', type: 'P', groups: ['P6'] }] },
+          tue: { dayNum: 16, dateStr: '2027-02-16', displayDate: '16 fev', items: [{ code: 'T2', type: 'T', room: '23.1.6', groups: ['T'] }, { code: 'TP1', type: 'TP', room: '23.3.10', groups: ['TP1'] }, { code: 'TP2', type: 'TP', room: '23.3.10', groups: ['TP2'] }, { code: 'P1, P4, P10', type: 'P', groups: ['P1', 'P4', 'P10'] }] },
+          wed: { dayNum: 17, dateStr: '2027-02-17', displayDate: '17 fev', items: [{ code: 'TP4', type: 'TP', room: '28.02.16', groups: ['TP4'] }, { code: 'P7, P8', type: 'P', groups: ['P7', 'P8'] }] },
+          thu: { dayNum: 18, dateStr: '2027-02-18', displayDate: '18 fev', items: [{ code: 'T3', type: 'T', room: '23.1.5', groups: ['T'] }, { code: 'TP3', type: 'TP', room: '23.3.15', groups: ['TP3'] }, { code: 'TP5', type: 'TP', room: '23.2.2', groups: ['TP5'] }, { code: 'P3', type: 'P', groups: ['P3'] }] },
+          fri: { dayNum: 19, dateStr: '2027-02-19', displayDate: '19 fev', items: [{ code: 'TP5', type: 'TP', groups: ['TP5'] }, { code: 'P2, P5, P9', type: 'P', groups: ['P2', 'P5', 'P9'] }] }
+        }
+      },
+      {
+        week: 3, label: '22 a 27 de fevereiro', month: 2,
+        days: {
+          mon: { dayNum: 22, dateStr: '2027-02-22', displayDate: '22 fev', items: [{ code: 'P6', type: 'P', groups: ['P6'] }] },
+          tue: { dayNum: 23, dateStr: '2027-02-23', displayDate: '23 fev', items: [{ code: 'T4', type: 'T', room: '23.1.6', groups: ['T'] }, { code: 'TP1', type: 'TP', room: '23.3.10', groups: ['TP1'] }, { code: 'TP2', type: 'TP', room: '23.3.10', groups: ['TP2'] }, { code: 'P1, P4, P10', type: 'P', groups: ['P1', 'P4', 'P10'] }] },
+          wed: { dayNum: 24, dateStr: '2027-02-24', displayDate: '24 fev', items: [{ code: 'TP4', type: 'TP', room: '28.02.16', groups: ['TP4'] }, { code: 'P7, P8', type: 'P', groups: ['P7', 'P8'] }] },
+          thu: { dayNum: 25, dateStr: '2027-02-25', displayDate: '25 fev', items: [{ code: 'T5', type: 'T', room: '23.1.5', groups: ['T'] }, { code: 'TP3', type: 'TP', room: '23.3.15', groups: ['TP3'] }, { code: 'TP5', type: 'TP', room: '23.2.2', groups: ['TP5'] }, { code: 'P3', type: 'P', groups: ['P3'] }] },
+          fri: { dayNum: 26, dateStr: '2027-02-26', displayDate: '26 fev', items: [{ code: 'TP5', type: 'TP', groups: ['TP5'] }, { code: 'P2, P5, P9', type: 'P', groups: ['P2', 'P5', 'P9'] }] }
+        }
+      },
+      {
+        week: 4, label: '1 a 5 de março', month: 3,
+        days: {
+          mon: { dayNum: 1, dateStr: '2027-03-01', displayDate: '1 mar', items: [{ code: 'P6', type: 'P', groups: ['P6'] }] },
+          tue: { dayNum: 2, dateStr: '2027-03-02', displayDate: '2 mar', items: [{ code: 'T6', type: 'T', room: '23.1.6', groups: ['T'] }, { code: 'TP1', type: 'TP', room: '23.3.10', groups: ['TP1'] }, { code: 'TP2', type: 'TP', room: '23.3.10', groups: ['TP2'] }, { code: 'P1, P4, P10', type: 'P', groups: ['P1', 'P4', 'P10'] }] },
+          wed: { dayNum: 3, dateStr: '2027-03-03', displayDate: '3 mar', items: [{ code: 'TP4', type: 'TP', room: '28.02.16', groups: ['TP4'] }, { code: 'P7, P8', type: 'P', groups: ['P7', 'P8'] }] },
+          thu: { dayNum: 4, dateStr: '2027-03-04', displayDate: '4 mar', items: [{ code: 'T7', type: 'T', room: '23.1.5', groups: ['T'] }, { code: 'TP3', type: 'TP', room: '23.3.15', groups: ['TP3'] }, { code: 'TP5', type: 'TP', room: '23.2.2', groups: ['TP5'] }, { code: 'P3', type: 'P', groups: ['P3'] }] },
+          fri: { dayNum: 5, dateStr: '2027-03-05', displayDate: '5 mar', items: [{ code: 'TP5', type: 'TP', groups: ['TP5'] }, { code: 'P2, P5, P9', type: 'P', groups: ['P2', 'P5', 'P9'] }] }
+        }
+      },
+      {
+        week: 5, label: '8 a 12 de março', month: 3,
+        days: {
+          mon: { dayNum: 8, dateStr: '2027-03-08', displayDate: '8 mar', items: [{ code: 'P6', type: 'P', groups: ['P6'] }] },
+          tue: { dayNum: 9, dateStr: '2027-03-09', displayDate: '9 mar', items: [{ code: 'T8', type: 'T', room: '23.1.6', groups: ['T'] }, { code: 'TP1', type: 'TP', room: '23.3.10', groups: ['TP1'] }, { code: 'TP2', type: 'TP', room: '23.3.10', groups: ['TP2'] }, { code: 'P1, P4, P10', type: 'P', groups: ['P1', 'P4', 'P10'] }] },
+          wed: { dayNum: 10, dateStr: '2027-03-10', displayDate: '10 mar', items: [{ code: 'TP4', type: 'TP', room: '28.02.16', groups: ['TP4'] }, { code: 'P7, P8', type: 'P', groups: ['P7', 'P8'] }] },
+          thu: { dayNum: 11, dateStr: '2027-03-11', displayDate: '11 mar', items: [{ code: 'T9', type: 'T', room: '23.1.5', groups: ['T'] }, { code: 'TP3', type: 'TP', room: '23.3.15', groups: ['TP3'] }, { code: 'TP5', type: 'TP', room: '23.2.2', groups: ['TP5'] }, { code: 'P3', type: 'P', groups: ['P3'] }] },
+          fri: { dayNum: 12, dateStr: '2027-03-12', displayDate: '12 mar', items: [{ code: 'TP5', type: 'TP', groups: ['TP5'] }, { code: 'P2, P5, P9', type: 'P', groups: ['P2', 'P5', 'P9'] }] }
+        }
+      },
+      {
+        week: 6, label: '15 a 19 de março', month: 3,
+        days: {
+          mon: { dayNum: 15, dateStr: '2027-03-15', displayDate: '15 mar', items: [{ code: 'P6', type: 'P', groups: ['P6'] }] },
+          tue: { dayNum: 16, dateStr: '2027-03-16', displayDate: '16 mar', items: [{ code: 'T10', type: 'T', room: '23.1.6', groups: ['T'] }, { code: 'TP1', type: 'TP', room: '23.3.10', groups: ['TP1'] }, { code: 'TP2', type: 'TP', room: '23.3.10', groups: ['TP2'] }, { code: 'P1, P4, P10', type: 'P', groups: ['P1', 'P4', 'P10'] }] },
+          wed: { dayNum: 17, dateStr: '2027-03-17', displayDate: '17 mar', items: [{ code: 'TP4', type: 'TP', room: '28.02.16', groups: ['TP4'] }, { code: 'P7, P8', type: 'P', groups: ['P7', 'P8'] }] },
+          thu: { dayNum: 18, dateStr: '2027-03-18', displayDate: '18 mar', items: [{ code: 'T11', type: 'T', room: '23.1.5', groups: ['T'] }, { code: 'TP3', type: 'TP', room: '23.3.15', groups: ['TP3'] }, { code: 'TP5', type: 'TP', room: '23.2.2', groups: ['TP5'] }, { code: 'P3', type: 'P', groups: ['P3'] }] },
+          fri: { dayNum: 19, dateStr: '2027-03-19', displayDate: '19 mar', items: [{ code: 'TP5', type: 'TP', groups: ['TP5'] }, { code: 'P2, P5, P9', type: 'P', groups: ['P2', 'P5', 'P9'] }] }
+        }
+      },
+      {
+        week: 7, label: '22 a 26 de março', month: 3,
+        days: {
+          mon: { dayNum: 22, dateStr: '2027-03-22', displayDate: '22 mar', items: [{ code: 'P6', type: 'P', groups: ['P6'] }] },
+          tue: { dayNum: 23, dateStr: '2027-03-23', displayDate: '23 mar', items: [{ code: 'T12', type: 'T', room: '23.1.6', groups: ['T'] }, { code: 'TP1', type: 'TP', room: '23.3.10', groups: ['TP1'] }, { code: 'TP2', type: 'TP', room: '23.3.10', groups: ['TP2'] }, { code: 'P1, P4, P10', type: 'P', groups: ['P1', 'P4', 'P10'] }] },
+          wed: { dayNum: 24, dateStr: '2027-03-24', displayDate: '24 mar', items: [{ code: 'Férias da Páscoa', type: 'BREAK', groups: [] }] },
+          thu: { dayNum: 25, dateStr: '2027-03-25', displayDate: '25 mar', items: [{ code: 'Férias da Páscoa', type: 'BREAK', groups: [] }] },
+          fri: { dayNum: 26, dateStr: '2027-03-26', displayDate: '26 mar', items: [{ code: 'Férias da Páscoa', type: 'BREAK', groups: [] }] }
+        }
+      },
+      {
+        week: 8, label: '29 de mar a 2 de abril', month: 3,
+        days: {
+          mon: { dayNum: 29, dateStr: '2027-03-29', displayDate: '29 mar', items: [{ code: 'Férias da Páscoa', type: 'BREAK', groups: [] }] },
+          tue: { dayNum: 30, dateStr: '2027-03-30', displayDate: '30 mar', items: [{ code: 'Férias da Páscoa', type: 'BREAK', groups: [] }] },
+          wed: { dayNum: 31, dateStr: '2027-03-31', displayDate: '31 mar', items: [{ code: 'Férias da Páscoa', type: 'BREAK', groups: [] }] },
+          thu: { dayNum: 1, dateStr: '2027-04-01', displayDate: '1 abr', items: [{ code: 'Férias da Páscoa', type: 'BREAK', groups: [] }] },
+          fri: { dayNum: 2, dateStr: '2027-04-02', displayDate: '2 abr', items: [{ code: 'Férias da Páscoa', type: 'BREAK', groups: [] }] }
+        }
+      },
+      {
+        week: 9, label: '5 a 9 de abril', month: 4,
+        days: {
+          mon: { dayNum: 5, dateStr: '2027-04-05', displayDate: '5 abr', items: [{ code: 'P6', type: 'P', groups: ['P6'] }] },
+          tue: { dayNum: 6, dateStr: '2027-04-06', displayDate: '6 abr', items: [{ code: 'T13', type: 'T', room: '23.1.6', groups: ['T'] }, { code: 'TP1', type: 'TP', room: '23.3.10', groups: ['TP1'] }, { code: 'TP2', type: 'TP', room: '23.3.10', groups: ['TP2'] }, { code: 'P1, P4, P10', type: 'P', groups: ['P1', 'P4', 'P10'] }] },
+          wed: { dayNum: 7, dateStr: '2027-04-07', displayDate: '7 abr', items: [{ code: 'TP4', type: 'TP', room: '28.02.16', groups: ['TP4'] }, { code: 'P7, P8', type: 'P', groups: ['P7', 'P8'] }] },
+          thu: { dayNum: 8, dateStr: '2027-04-08', displayDate: '8 abr', items: [{ code: 'T14', type: 'T', room: '23.1.5', groups: ['T'] }, { code: 'TP3', type: 'TP', room: '23.3.15', groups: ['TP3'] }, { code: 'TP5', type: 'TP', room: '23.2.2', groups: ['TP5'] }, { code: 'P3', type: 'P', groups: ['P3'] }] },
+          fri: { dayNum: 9, dateStr: '2027-04-09', displayDate: '9 abr', items: [{ code: 'TP5', type: 'TP', groups: ['TP5'] }, { code: 'P2, P5, P9', type: 'P', groups: ['P2', 'P5', 'P9'] }] }
+        }
+      },
+      {
+        week: 10, label: '12 a 16 de abril', month: 4,
+        days: {
+          mon: { dayNum: 12, dateStr: '2027-04-12', displayDate: '12 abr', items: [{ code: 'P6', type: 'P', groups: ['P6'] }] },
+          tue: { dayNum: 13, dateStr: '2027-04-13', displayDate: '13 abr', items: [{ code: 'T15', type: 'T', room: '23.1.6', groups: ['T'] }, { code: 'TP1', type: 'TP', room: '23.3.10', groups: ['TP1'] }, { code: 'TP2', type: 'TP', room: '23.3.10', groups: ['TP2'] }, { code: 'P1, P4, P10', type: 'P', groups: ['P1', 'P4', 'P10'] }] },
+          wed: { dayNum: 14, dateStr: '2027-04-14', displayDate: '14 abr', items: [{ code: 'TP4', type: 'TP', room: '28.02.16', groups: ['TP4'] }, { code: 'P7, P8', type: 'P', groups: ['P7', 'P8'] }] },
+          thu: { dayNum: 15, dateStr: '2027-04-15', displayDate: '15 abr', items: [{ code: 'T16', type: 'T', room: '23.1.5', groups: ['T'] }, { code: 'TP3', type: 'TP', room: '23.3.15', groups: ['TP3'] }, { code: 'TP5', type: 'TP', room: '23.2.2', groups: ['TP5'] }, { code: 'P3', type: 'P', groups: ['P3'] }] },
+          fri: { dayNum: 16, dateStr: '2027-04-16', displayDate: '16 abr', items: [{ code: 'TP5', type: 'TP', groups: ['TP5'] }, { code: 'P2, P5, P9', type: 'P', groups: ['P2', 'P5', 'P9'] }] }
+        }
+      },
+      {
+        week: 11, label: '19 a 23 de abril', month: 4,
+        days: {
+          mon: { dayNum: 19, dateStr: '2027-04-19', displayDate: '19 abr', items: [{ code: 'P6', type: 'P', groups: ['P6'] }] },
+          tue: { dayNum: 20, dateStr: '2027-04-20', displayDate: '20 abr', items: [{ code: 'T17', type: 'T', room: '23.1.6', groups: ['T'] }, { code: 'TP1', type: 'TP', room: '23.3.10', groups: ['TP1'] }, { code: 'TP2', type: 'TP', room: '23.3.10', groups: ['TP2'] }, { code: 'P1, P4, P10', type: 'P', groups: ['P1', 'P4', 'P10'] }] },
+          wed: { dayNum: 21, dateStr: '2027-04-21', displayDate: '21 abr', items: [{ code: 'TP4', type: 'TP', room: '28.02.16', groups: ['TP4'] }, { code: 'P7, P8', type: 'P', groups: ['P7', 'P8'] }] },
+          thu: { dayNum: 22, dateStr: '2027-04-22', displayDate: '22 abr', items: [{ code: 'T18', type: 'T', room: '23.1.5', groups: ['T'] }, { code: 'TP3', type: 'TP', room: '23.3.15', groups: ['TP3'] }, { code: 'TP5', type: 'TP', room: '23.2.2', groups: ['TP5'] }, { code: 'P3', type: 'P', groups: ['P3'] }] },
+          fri: { dayNum: 23, dateStr: '2027-04-23', displayDate: '23 abr', items: [{ code: '1º teste', type: 'TEST', groups: [] }, { code: 'TP5', type: 'TP', groups: ['TP5'] }, { code: 'P2, P5, P9', type: 'P', groups: ['P2', 'P5', 'P9'] }] }
+        }
+      },
+      {
+        week: 12, label: '26 a 30 de abril', month: 4,
+        days: {
+          mon: { dayNum: 26, dateStr: '2027-04-26', displayDate: '26 abr', items: [{ code: 'Semana Académica', type: 'BREAK', groups: [] }] },
+          tue: { dayNum: 27, dateStr: '2027-04-27', displayDate: '27 abr', items: [{ code: 'Semana Académica', type: 'BREAK', groups: [] }] },
+          wed: { dayNum: 28, dateStr: '2027-04-28', displayDate: '28 abr', items: [{ code: 'Semana Académica', type: 'BREAK', groups: [] }] },
+          thu: { dayNum: 29, dateStr: '2027-04-29', displayDate: '29 abr', items: [{ code: 'Semana Académica', type: 'BREAK', groups: [] }] },
+          fri: { dayNum: 30, dateStr: '2027-04-30', displayDate: '30 abr', items: [{ code: 'Semana Académica', type: 'BREAK', groups: [] }] }
+        }
+      },
+      {
+        week: 13, label: '3 a 7 de maio', month: 5,
+        days: {
+          mon: { dayNum: 3, dateStr: '2027-05-03', displayDate: '3 mai', items: [{ code: 'P6', type: 'P', groups: ['P6'] }] },
+          tue: { dayNum: 4, dateStr: '2027-05-04', displayDate: '4 mai', items: [{ code: 'T19', type: 'T', room: '23.1.6', groups: ['T'] }, { code: 'TP1', type: 'TP', room: '23.3.10', groups: ['TP1'] }, { code: 'TP2', type: 'TP', room: '23.3.10', groups: ['TP2'] }, { code: 'P1, P4, P10', type: 'P', groups: ['P1', 'P4', 'P10'] }] },
+          wed: { dayNum: 5, dateStr: '2027-05-05', displayDate: '5 mai', items: [{ code: 'TP4', type: 'TP', room: '28.02.16', groups: ['TP4'] }, { code: 'P7, P8', type: 'P', groups: ['P7', 'P8'] }] },
+          thu: { dayNum: 6, dateStr: '2027-05-06', displayDate: '6 mai', items: [{ code: 'T20', type: 'T', room: '23.1.5', groups: ['T'] }, { code: 'TP3', type: 'TP', room: '23.3.15', groups: ['TP3'] }, { code: 'TP5', type: 'TP', room: '23.2.2', groups: ['TP5'] }, { code: 'P3', type: 'P', groups: ['P3'] }] },
+          fri: { dayNum: 7, dateStr: '2027-05-07', displayDate: '7 mai', items: [{ code: 'TP5', type: 'TP', groups: ['TP5'] }, { code: 'P2, P5, P9', type: 'P', groups: ['P2', 'P5', 'P9'] }] }
+        }
+      },
+      {
+        week: 14, label: '10 a 14 de maio', month: 5,
+        days: {
+          mon: { dayNum: 10, dateStr: '2027-05-10', displayDate: '10 mai', items: [{ code: 'P6', type: 'P', groups: ['P6'] }] },
+          tue: { dayNum: 11, dateStr: '2027-05-11', displayDate: '11 mai', items: [{ code: 'T21', type: 'T', room: '23.1.6', groups: ['T'] }, { code: 'TP1', type: 'TP', room: '23.3.10', groups: ['TP1'] }, { code: 'TP2', type: 'TP', room: '23.3.10', groups: ['TP2'] }, { code: 'P1, P4, P10', type: 'P', groups: ['P1', 'P4', 'P10'] }] },
+          wed: { dayNum: 12, dateStr: '2027-05-12', displayDate: '12 mai', items: [{ code: 'feriado Aveiro', type: 'HOLIDAY', groups: [] }] },
+          thu: { dayNum: 13, dateStr: '2027-05-13', displayDate: '13 mai', items: [{ code: 'T22', type: 'T', room: '23.1.5', groups: ['T'] }, { code: 'TP3', type: 'TP', room: '23.3.15', groups: ['TP3'] }, { code: 'TP5', type: 'TP', room: '23.2.2', groups: ['TP5'] }, { code: 'P3', type: 'P', groups: ['P3'] }] },
+          fri: { dayNum: 14, dateStr: '2027-05-14', displayDate: '14 mai', items: [{ code: 'TP5', type: 'TP', groups: ['TP5'] }, { code: 'P2, P5, P9', type: 'P', groups: ['P2', 'P5', 'P9'] }] }
+        }
+      },
+      {
+        week: 15, label: '17 a 21 de maio', month: 5,
+        days: {
+          mon: { dayNum: 17, dateStr: '2027-05-17', displayDate: '17 mai', items: [{ code: 'P6', type: 'P', groups: ['P6'] }] },
+          tue: { dayNum: 18, dateStr: '2027-05-18', displayDate: '18 mai', items: [{ code: 'T23', type: 'T', room: '23.1.6', groups: ['T'] }, { code: 'TP1', type: 'TP', room: '23.3.10', groups: ['TP1'] }, { code: 'TP2', type: 'TP', room: '23.3.10', groups: ['TP2'] }, { code: 'P1, P4, P10', type: 'P', groups: ['P1', 'P4', 'P10'] }] },
+          wed: { dayNum: 19, dateStr: '2027-05-19', displayDate: '19 mai', items: [{ code: 'TP4', type: 'TP', room: '28.02.16', groups: ['TP4'] }, { code: 'P7, P8', type: 'P', groups: ['P7', 'P8'] }] },
+          thu: { dayNum: 20, dateStr: '2027-05-20', displayDate: '20 mai', items: [{ code: 'T24', type: 'T', room: '23.1.5', groups: ['T'] }, { code: 'TP3', type: 'TP', room: '23.3.15', groups: ['TP3'] }, { code: 'TP5', type: 'TP', room: '23.2.2', groups: ['TP5'] }, { code: 'P3', type: 'P', groups: ['P3'] }] },
+          fri: { dayNum: 21, dateStr: '2027-05-21', displayDate: '21 mai', items: [{ code: 'TP5', type: 'TP', groups: ['TP5'] }, { code: 'P2, P5, P9', type: 'P', groups: ['P2', 'P5', 'P9'] }] }
+        }
+      },
+      {
+        week: 16, label: '24 a 28 de maio', month: 5,
+        days: {
+          mon: { dayNum: 24, dateStr: '2027-05-24', displayDate: '24 mai', items: [{ code: 'P6', type: 'P', groups: ['P6'] }] },
+          tue: { dayNum: 25, dateStr: '2027-05-25', displayDate: '25 mai', items: [{ code: 'T25', type: 'T', room: '23.1.6', groups: ['T'] }, { code: 'TP1', type: 'TP', room: '23.3.10', groups: ['TP1'] }, { code: 'TP2', type: 'TP', room: '23.3.10', groups: ['TP2'] }, { code: 'P1, P4, P10', type: 'P', groups: ['P1', 'P4', 'P10'] }] },
+          wed: { dayNum: 26, dateStr: '2027-05-26', displayDate: '26 mai', items: [{ code: 'TP4', type: 'TP', room: '28.02.16', groups: ['TP4'] }, { code: 'P7, P8', type: 'P', groups: ['P7', 'P8'] }] },
+          thu: { dayNum: 27, dateStr: '2027-05-27', displayDate: '27 mai', items: [{ code: 'feriado', type: 'HOLIDAY', groups: [] }] },
+          fri: { dayNum: 28, dateStr: '2027-05-28', displayDate: '28 mai', items: [{ code: 'TP5', type: 'TP', groups: ['TP5'] }, { code: 'P2, P5, P9', type: 'P', groups: ['P2', 'P5', 'P9'] }] }
+        }
+      },
+      {
+        week: 17, label: '31 de maio a 4 de junho', month: 6,
+        days: {
+          mon: { dayNum: 31, dateStr: '2027-05-31', displayDate: '31 mai', items: [{ code: 'P6', type: 'P', groups: ['P6'] }] },
+          tue: { dayNum: 1, dateStr: '2027-06-01', displayDate: '1 jun', items: [{ code: 'T26', type: 'T', room: '23.1.6', groups: ['T'] }, { code: 'TP1', type: 'TP', room: '23.3.10', groups: ['TP1'] }, { code: 'TP2', type: 'TP', room: '23.3.10', groups: ['TP2'] }, { code: 'P1, P4, P10', type: 'P', groups: ['P1', 'P4', 'P10'] }] },
+          wed: { dayNum: 2, dateStr: '2027-06-02', displayDate: '2 jun', items: [{ code: 'TP4', type: 'TP', room: '28.02.16', groups: ['TP4'] }, { code: 'P7, P8', type: 'P', groups: ['P7', 'P8'] }] },
+          thu: { dayNum: 3, dateStr: '2027-06-03', displayDate: '3 jun', items: [{ code: 'T27', type: 'T', room: '23.1.5', groups: ['T'] }, { code: 'TP3', type: 'TP', room: '23.3.15', groups: ['TP3'] }, { code: 'TP5', type: 'TP', room: '23.2.2', groups: ['TP5'] }, { code: 'P3', type: 'P', groups: ['P3'] }] },
+          fri: { dayNum: 4, dateStr: '2027-06-04', displayDate: '4 jun (Fim)', items: [{ code: 'TP5', type: 'TP', groups: ['TP5'] }, { code: 'P2, P5, P9', type: 'P', groups: ['P2', 'P5', 'P9'] }] }
+        }
+      }
+    ];
+
+    const DAY_KEYS = ['mon', 'tue', 'wed', 'thu', 'fri'];
+    const DAY_NAMES_PT = { mon: '2.ª feira', tue: '3.ª feira', wed: '4.ª feira', thu: '5.ª feira', fri: '6.ª feira' };
+    const MONTHS_PT = { 2: 'Fevereiro 2027', 3: 'Março 2027', 4: 'Abril 2027', 5: 'Maio 2027', 6: 'Junho 2027' };
+
+    let notesStore = JSON.parse(localStorage.getItem('ce_26_27_notes_v1')) || {};
+    let currentView = 'weekly';
+    let currentMonth = 2;
+    let activeModalKey = null;
+
+    function saveNotes() {
+      localStorage.setItem('ce_26_27_notes_v1', JSON.stringify(notesStore));
+    }
+
+    function getBadgeStyle(type) {
+      switch (type) {
+        case 'T':
+          return 'bg-emerald-100 text-emerald-900 border-emerald-300 font-extrabold';
+        case 'TP':
+          return 'bg-amber-100 text-amber-950 border-amber-300 font-bold';
+        case 'P':
+          return 'bg-sky-100 text-sky-900 border-sky-300 font-semibold';
+        case 'TEST':
+          return 'bg-rose-100 text-rose-900 border-rose-300 font-extrabold';
+        case 'BREAK':
+          return 'bg-purple-100 text-purple-900 border-purple-300 font-bold';
+        case 'HOLIDAY':
+          return 'bg-orange-100 text-orange-950 border-orange-300 font-extrabold';
+        default:
+          return 'bg-slate-100 text-slate-700 border-slate-200';
+      }
+    }
+
+    function itemMatchesFilter(item, dayObj, weekObj) {
+      const typeFilter = document.getElementById('filterType').value;
+      const groupFilter = document.getElementById('filterGroup').value;
+      const query = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+
+      if (typeFilter !== 'ALL') {
+        if (typeFilter === 'EVENT') {
+          if (!['TEST', 'BREAK', 'HOLIDAY'].includes(item.type)) return false;
+        } else if (item.type !== typeFilter) {
+          return false;
+        }
+      }
+
+      if (groupFilter !== 'ALL') {
+        if (groupFilter === 'T') {
+          if (item.type !== 'T') return false;
+        } else {
+          const groups = item.groups || [];
+          const matchesGroup = groups.includes(groupFilter) || item.code.includes(groupFilter);
+          if (!matchesGroup) return false;
+        }
+      }
+
+      if (query) {
+        const noteObj = notesStore[dayObj.dateStr] || {};
+        const haystack = [
+          item.code,
+          item.room || '',
+          dayObj.displayDate,
+          weekObj.label,
+          `semana ${weekObj.week}`,
+          noteObj.note || ''
+        ].join(' ').toLowerCase();
+        if (!haystack.includes(query)) return false;
+      }
+
+      return true;
+    }
+
+    function renderWeeklyGrid() {
+      const container = document.getElementById('weeklyRowsContainer');
+      container.innerHTML = '';
+
+      SEMESTER_WEEKS.forEach(w => {
+        const rowEl = document.createElement('div');
+        rowEl.className = 'week-grid-5 bg-white border border-slate-200 rounded-xl p-2.5 shadow-2xs items-stretch';
+
+        // Coluna Semana
+        const weekCell = document.createElement('div');
+        weekCell.className = 'bg-slate-50 border border-slate-200/80 rounded-lg p-2.5 flex flex-col justify-center';
+        weekCell.innerHTML = `
+          <span class="mono text-[10px] font-extrabold uppercase tracking-wider text-sky-700">Semana ${w.week}</span>
+          <span class="text-xs font-bold text-slate-800 mt-0.5 leading-snug">${w.label}</span>
+        `;
+        rowEl.appendChild(weekCell);
+
+        // 5 Colunas de Dias (largura idêntica)
+        DAY_KEYS.forEach(dk => {
+          const d = w.days[dk];
+          const noteObj = notesStore[d.dateStr] || { note: '', taught: false };
+          const matchingItems = d.items.filter(it => itemMatchesFilter(it, d, w));
+
+          const dayCell = document.createElement('div');
+          dayCell.className = `day-col rounded-lg border p-2 flex flex-col justify-between gap-1.5 cursor-pointer transition hover:border-sky-400 ${
+            noteObj.taught ? 'bg-emerald-50/35 border-emerald-300' : 'bg-slate-50/40 border-slate-200/80'
+          }`;
+          dayCell.onclick = () => openDayModal(w, dk, d);
+
+          const topBar = document.createElement('div');
+          topBar.className = 'flex items-center justify-between gap-1';
+          topBar.innerHTML = `
+            <span class="mono text-[11px] font-extrabold text-slate-700">${d.displayDate}</span>
+            ${noteObj.taught ? '<span class="mono text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-emerald-600 text-white">FEITO</span>' : ''}
+          `;
+          dayCell.appendChild(topBar);
+
+          const badgesWrap = document.createElement('div');
+          badgesWrap.className = 'flex flex-wrap gap-1';
+
+          if (matchingItems.length === 0) {
+            const emptyBadge = document.createElement('span');
+            emptyBadge.className = 'text-[10px] text-slate-400 italic';
+            emptyBadge.textContent = d.items.length > 0 ? 'Filtrado' : '—';
+            badgesWrap.appendChild(emptyBadge);
+          } else {
+            matchingItems.forEach(it => {
+              const badge = document.createElement('span');
+              badge.className = `mono text-[10px] px-1.5 py-0.5 rounded border leading-tight ${getBadgeStyle(it.type)}`;
+              badge.textContent = it.room ? `${it.code} (${it.room})` : it.code;
+              badgesWrap.appendChild(badge);
+            });
+          }
+          dayCell.appendChild(badgesWrap);
+
+          if (noteObj.note && noteObj.note.trim()) {
+            const notePreview = document.createElement('div');
+            notePreview.className = 'text-[10px] text-slate-600 bg-white border border-slate-200 rounded px-1.5 py-1 line-clamp-2';
+            notePreview.textContent = noteObj.note.trim();
+            dayCell.appendChild(notePreview);
+          }
+
+          rowEl.appendChild(dayCell);
+        });
+
+        container.appendChild(rowEl);
+      });
+    }
+
+    function renderMonthSelector() {
+      const wrap = document.getElementById('monthSelectorButtons');
+      wrap.innerHTML = '';
+      Object.entries(MONTHS_PT).forEach(([mNum, mLabel]) => {
+        const m = parseInt(mNum, 10);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = mLabel;
+        btn.className = m === currentMonth
+          ? 'px-3 py-1.5 rounded-xl bg-sky-700 text-white font-bold text-xs cursor-pointer'
+          : 'px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs border border-slate-200 cursor-pointer';
+        btn.onclick = () => {
+          currentMonth = m;
+          renderMonthSelector();
+          renderMonthlyGrid();
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderMonthlyGrid() {
+      const grid = document.getElementById('monthlyCalendarGrid');
+      grid.innerHTML = '';
+
+      // Mapeia dias de 2.ª a 6.ª do mês selecionado a partir de SEMESTER_WEEKS
+      const dayMap = {};
+      SEMESTER_WEEKS.forEach(w => {
+        DAY_KEYS.forEach(dk => {
+          const d = w.days[dk];
+          const [y, mStr, dayStr] = d.dateStr.split('-');
+          if (parseInt(mStr, 10) === currentMonth) {
+            dayMap[parseInt(dayStr, 10)] = { week: w, dk, d };
+          }
+        });
+      });
+
+      const year = 2027;
+      const firstOfMonth = new Date(year, currentMonth - 1, 1);
+      // Converte getDay() (0=Dom..6=Sáb) para índice 0=2.ª..6=Dom
+      const startOffset = (firstOfMonth.getDay() + 6) % 7;
+      const daysInMonth = new Date(year, currentMonth, 0).getDate();
+
+      for (let i = 0; i < startOffset; i++) {
+        const blank = document.createElement('div');
+        blank.className = 'min-h-[92px] rounded-xl bg-slate-50/50 border border-slate-100';
+        grid.appendChild(blank);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const cell = document.createElement('div');
+        const entry = dayMap[day];
+        const dateIso = `${year}-${String(currentMonth).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const noteObj = notesStore[dateIso] || { note: '', taught: false };
+
+        cell.className = `min-h-[92px] rounded-xl border p-2 flex flex-col justify-between gap-1 ${
+          entry ? 'bg-white border-slate-200 hover:border-sky-400 cursor-pointer' : 'bg-slate-50/70 border-slate-100 text-slate-400'
+        }`;
+
+        cell.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="mono text-xs font-extrabold ${entry ? 'text-slate-800' : 'text-slate-400'}">${day}</span>
+            ${entry ? `<span class="mono text-[9px] text-slate-400">S${entry.week.week}</span>` : ''}
+            ${noteObj.taught ? '<span class="w-2 h-2 rounded-full bg-emerald-500"></span>' : ''}
+          </div>
+        `;
+
+        if (entry) {
+          cell.onclick = () => openDayModal(entry.week, entry.dk, entry.d);
+          const filteredItems = entry.d.items.filter(it => itemMatchesFilter(it, entry.d, entry.week));
+          const listDiv = document.createElement('div');
+          listDiv.className = 'flex flex-wrap gap-1';
+          filteredItems.forEach(it => {
+            const b = document.createElement('span');
+            b.className = `mono text-[9px] px-1 py-0.5 rounded border ${getBadgeStyle(it.type)}`;
+            b.textContent = it.code;
+            listDiv.appendChild(b);
+          });
+          cell.appendChild(listDiv);
+        }
+
+        grid.appendChild(cell);
+      }
+    }
+
+    function renderSyllabusList() {
+      const list = document.getElementById('syllabusList');
+      list.innerHTML = '';
+
+      SEMESTER_WEEKS.forEach(w => {
+        DAY_KEYS.forEach(dk => {
+          const d = w.days[dk];
+          const noteObj = notesStore[d.dateStr] || { note: '', taught: false };
+          const hasSpecialOrTheory = d.items.some(it => ['T', 'TEST', 'BREAK', 'HOLIDAY'].includes(it.type));
+          if (!hasSpecialOrTheory && !noteObj.note && !noteObj.taught) return;
+
+          const itemRow = document.createElement('div');
+          itemRow.className = 'bg-slate-50 border border-slate-200 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3';
+          const codesText = d.items.map(i => i.code).join(' &bull; ');
+
+          itemRow.innerHTML = `
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="mono text-xs font-extrabold text-sky-800">${d.displayDate} (${DAY_NAMES_PT[dk]})</span>
+                <span class="mono text-[10px] text-slate-500">Semana ${w.week}</span>
+                <span class="mono text-xs font-bold text-slate-800">${codesText}</span>
+                ${noteObj.taught ? '<span class="mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Lecionado</span>' : ''}
+              </div>
+              <p class="text-xs text-slate-600">${noteObj.note ? noteObj.note : '<span class="italic text-slate-400">Sem sumário registado</span>'}</p>
+            </div>
+            <button type="button" class="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 font-semibold text-xs border border-slate-300 cursor-pointer shrink-0 self-start sm:self-center">
+              Editar
+            </button>
+          `;
+          itemRow.querySelector('button').onclick = () => openDayModal(w, dk, d);
+          list.appendChild(itemRow);
+        });
+      });
+    }
+
+    function openDayModal(weekObj, dk, dayObj) {
+      activeModalKey = dayObj.dateStr;
+      const noteObj = notesStore[activeModalKey] || { note: '', taught: false };
+
+      document.getElementById('modalWeekBadge').textContent = `Semana ${weekObj.week} — ${weekObj.label}`;
+      document.getElementById('modalTitle').textContent = `${DAY_NAMES_PT[dk]} — ${dayObj.displayDate}`;
+
+      const eventsBox = document.getElementById('modalEventsList');
+      eventsBox.innerHTML = '';
+      dayObj.items.forEach(it => {
+        const div = document.createElement('div');
+        div.className = `px-3 py-2 rounded-xl border text-xs flex items-center justify-between ${getBadgeStyle(it.type)}`;
+        div.innerHTML = `
+          <span>${it.code}</span>
+          ${it.room ? `<span class="mono text-[11px] opacity-80">Sala ${it.room}</span>` : ''}
+        `;
+        eventsBox.appendChild(div);
+      });
+
+      document.getElementById('modalNoteInput').value = noteObj.note || '';
+      document.getElementById('modalTaughtCheckbox').checked = Boolean(noteObj.taught);
+      document.getElementById('dayModal').classList.remove('hidden');
+    }
+
+    function closeDayModal() {
+      activeModalKey = null;
+      document.getElementById('dayModal').classList.add('hidden');
+    }
+
+    document.getElementById('closeModalBtn').onclick = closeDayModal;
+    document.getElementById('cancelModalBtn').onclick = closeDayModal;
+
+    document.getElementById('saveModalBtn').onclick = () => {
+      if (!activeModalKey) return;
+      const noteVal = document.getElementById('modalNoteInput').value;
+      const taughtVal = document.getElementById('modalTaughtCheckbox').checked;
+
+      if (!noteVal.trim() && !taughtVal) {
+        delete notesStore[activeModalKey];
+      } else {
+        notesStore[activeModalKey] = { note: noteVal, taught: taughtVal };
+      }
+      saveNotes();
+      closeDayModal();
+      refreshAllViews();
+    };
+
+    document.querySelectorAll('.view-btn').forEach(btn => {
+      btn.onclick = () => {
+        currentView = btn.dataset.view;
+        document.querySelectorAll('.view-btn').forEach(b => {
+          b.className = b.dataset.view === currentView
+            ? 'view-btn px-3.5 py-2 rounded-xl bg-sky-700 text-white font-bold text-xs shadow-sm cursor-pointer transition'
+            : 'view-btn px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs border border-slate-200 cursor-pointer transition';
+        });
+        document.querySelectorAll('.view-panel').forEach(panel => {
+          panel.classList.toggle('hidden', panel.id !== `view-${currentView}`);
+        });
+        refreshAllViews();
+      };
+    });
+
+    ['filterType', 'filterGroup', 'searchInput'].forEach(id => {
+      document.getElementById(id).addEventListener('input', refreshAllViews);
+      document.getElementById(id).addEventListener('change', refreshAllViews);
+    });
+
+    document.getElementById('clearFiltersBtn').onclick = () => {
+      document.getElementById('filterType').value = 'ALL';
+      document.getElementById('filterGroup').value = 'ALL';
+      document.getElementById('searchInput').value = '';
+      refreshAllViews();
+    };
+
+    document.getElementById('exportJsonBtn').onclick = () => {
+      const blob = new Blob([JSON.stringify(notesStore, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'campo-eletromagnetico-26-27-notas.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    document.getElementById('importJsonInput').onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed && typeof parsed === 'object') {
+            notesStore = parsed;
+            saveNotes();
+            refreshAllViews();
+          }
+        } catch (err) {
+          alert('Ficheiro JSON inválido.');
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    function refreshAllViews() {
+      renderWeeklyGrid();
+      renderMonthlyGrid();
+      renderSyllabusList();
+    }
+
+    renderMonthSelector();
+    refreshAllViews();
+  </script>
+</body>
+</html>
