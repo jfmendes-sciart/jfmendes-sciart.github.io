@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Drum Sections — Aplicações de Bateria</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0b0f19;
+      color: #f1f5f9;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .app-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .app-card:hover {
+      transform: translateY(-4px);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-4 md:p-8">
+
+  <div class="max-w-5xl w-full mx-auto space-y-8">
+
+    <!-- CABEÇALHO -->
+    <header class="bg-slate-900/90 border border-slate-800 rounded-2xl p-6 md:p-8 shadow-2xl backdrop-blur-md">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 via-rose-500 to-violet-600 flex items-center justify-center shadow-lg shadow-rose-500/20 shrink-0">
+            <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M12 3v18M3 12h18"/>
+            </svg>
+          </div>
+          <div>
+            <span class="mono text-xs font-bold uppercase tracking-widest text-amber-400">Drum Sections</span>
+            <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">
+              ESTÚDIO &amp; FERRAMENTAS DE BATERIA
+            </h1>
+            <p class="text-sm text-slate-400 mt-1">
+              Seleciona uma das aplicações interativas abaixo para começar a praticar ou compor.
+            </p>
+          </div>
+        </div>
+
+        <a href="index.html" class="self-start sm:self-center inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M15 19l-7-7 7-7"/>
+          </svg>
+          Voltar ao Início
+        </a>
+      </div>
+    </header>
+
+    <!-- GRELHA DE APLICAÇÕES -->
+    <main class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+      <!-- APP 1: BATERIA ONLINE -->
+      <a href="bateria-online.html" class="app-card group bg-slate-900/90 border border-slate-800 hover:border-emerald-500/60 rounded-2xl p-6 shadow-xl flex flex-col justify-between">
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="w-12 h-12 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="3" y="4" width="18" height="16" rx="2"/>
+                <path d="M7 8h2v8H7zm4 3h2v5h-2zm4-2h2v7h-2z"/>
+              </svg>
+            </div>
+            <span class="mono text-[11px] font-bold uppercase px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              Sequenciador
+            </span>
+          </div>
+
+          <div>
+            <h2 class="text-xl font-extrabold text-white group-hover:text-emerald-300 transition">
+              Bateria Online
+            </h2>
+            <p class="text-sm text-slate-400 mt-2 leading-relaxed">
+              Sequenciador multi-barras com sintetizador de percussão em tempo real, ritmos predefinidos, fills, partitura dinâmica e transcrição de áudio.
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-bold text-emerald-400">
+          <span>Abrir aplicação</span>
+          <svg class="w-4 h-4 transform group-hover:translate-x-1 transition" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path d="M5 12h14M13 5l7 7-7 7"/>
+          </svg>
+        </div>
+      </a>
+
+      <!-- APP 2: COMPASSOS NA BATERIA INTERATIVO -->
+      <a href="compassos-bateria.html" class="app-card group bg-slate-900/90 border border-slate-800 hover:border-violet-500/60 rounded-2xl p-6 shadow-xl flex flex-col justify-between">
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="w-12 h-12 rounded-xl bg-violet-500/15 border border-violet-500/30 flex items-center justify-center text-violet-400">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M9 18V5l12-2v13"/>
+                <circle cx="6" cy="18" r="3"/>
+                <circle cx="18" cy="16" r="3"/>
+              </svg>
+            </div>
+            <span class="mono text-[11px] font-bold uppercase px-2.5 py-1 rounded-full bg-violet-500/15 text-violet-300 border border-violet-500/30">
+              Teoria &amp; Prática
+            </span>
+          </div>
+
+          <div>
+            <h2 class="text-xl font-extrabold text-white group-hover:text-violet-300 transition">
+              Compassos na Bateria Interativo
+            </h2>
+            <p class="text-sm text-slate-400 mt-2 leading-relaxed">
+              Explora e pratica diferentes fórmulas de compasso, subdivisões rítmicas e acentuações na bateria de forma visual e auditiva.
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-bold text-violet-400">
+          <span>Abrir aplicação</span>
+          <svg class="w-4 h-4 transform group-hover:translate-x-1 transition" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path d="M5 12h14M13 5l7 7-7 7"/>
+          </svg>
+        </div>
+      </a>
+
+      <!-- ESPAÇO RESERVADO PARA FUTURAS APPS (Para ativar, basta duplicar um dos cartões acima) -->
+      <div class="border border-dashed border-slate-800 rounded-2xl p-6 flex flex-col items-center justify-center text-center text-slate-500 min-h-[200px]">
+        <div class="w-10 h-10 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center mb-3 text-slate-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </div>
+        <p class="text-sm font-semibold text-slate-400">Novas Aplicações em Breve</p>
+        <p class="text-xs text-slate-600 mt-1 max-w-xs">
+          Esta secção está preparada para receber novas ferramentas de estudo e ritmo.
+        </p>
+      </div>
+
+    </main>
+
+  </div>
+
+  <footer class="max-w-5xl w-full mx-auto mt-10 pt-4 border-t border-slate-800/60 text-center text-xs text-slate-500">
+    Desenvolvido e Desenhado por JFM &bull; Drum Sections
+  </footer>
+
+</body>
+</html>
