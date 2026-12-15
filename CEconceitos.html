@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mapa de Conceitos e Fórmulas — Eletromagnetismo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .katex-display {
+      margin: 0.45rem 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.25rem 0;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-4 md:p-6">
+
+  <div class="max-w-7xl w-full mx-auto space-y-6">
+
+    <!-- CABEÇALHO -->
+    <header class="bg-white border border-slate-200 rounded-2xl p-5 md:p-6 shadow-sm">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="mono text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-200">
+              Universidade de Aveiro
+            </span>
+            <span class="mono text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+              Campo Eletromagnético
+            </span>
+            <span class="mono text-[11px] font-semibold text-slate-500">
+              Cheatsheet Dinâmico
+            </span>
+          </div>
+          <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900">
+            Mapa de Conceitos e Fórmulas — Eletromagnetismo
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-600 max-w-3xl">
+            Equações fundamentais, hipóteses e condições de validade, relações constitutivas e ligações entre grandezas físicas em Eletrostática, Dielétricos, Magnetostática e Indução &amp; Equações de Maxwell.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="toggleStudyModeBtn" type="button" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-xs border border-amber-300 cursor-pointer transition">
+            Modo Autoavaliação: OFF
+          </button>
+          <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs border border-slate-300 cursor-pointer transition">
+            Imprimir
+          </button>
+          <a href="campo-eletromagnetico.html" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs border border-slate-200 transition">
+            Calendário CE
+          </a>
+          <a href="teaching.html" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs transition">
+            Teaching
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- INSPETOR DE GRANDEZAS FÍSICAS -->
+    <section class="bg-white border border-slate-200 rounded-2xl p-4 md:p-5 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-sky-800">
+            Inspetor Interativo de Grandezas Físicas
+          </h2>
+          <p class="text-xs text-slate-500">
+            Clica numa grandeza para ver a definição física, unidades SI, relação com outras grandezas e filtrar as fórmulas associadas.
+          </p>
+        </div>
+        <button id="clearQtyFilterBtn" type="button" class="hidden px-3 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 font-bold text-xs border border-sky-200 cursor-pointer">
+          Limpar filtro de grandeza
+        </button>
+      </div>
+
+      <div id="quantitiesStrip" class="flex flex-wrap gap-2"></div>
+
+      <div id="quantityDetailBox" class="hidden bg-sky-50/70 border border-sky-200 rounded-xl p-4 text-xs sm:text-sm space-y-1.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div id="qtyDetailTitle" class="font-extrabold text-slate-900"></div>
+          <span id="qtyDetailUnit" class="mono text-xs font-bold px-2.5 py-0.5 rounded-full bg-white text-sky-800 border border-sky-200"></span>
+        </div>
+        <p id="qtyDetailDesc" class="text-slate-700 leading-relaxed"></p>
+        <div id="qtyDetailRel" class="text-xs text-slate-600 pt-1"></div>
+      </div>
+    </section>
+
+    <!-- FILTROS POR TÓPICO E PESQUISA -->
+    <section class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-3">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div id="topicTabs" class="flex flex-wrap items-center gap-1.5"></div>
+
+        <div class="flex items-center gap-2">
+          <input id="formulaSearchInput" type="text" placeholder="Pesquisar (ex.: Gauss, Ampère, Faraday, dielétrico)..." class="bg-slate-50 border border-slate-300 rounded-xl px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-sky-600 w-full sm:w-72">
+          <button id="resetAllBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs border border-slate-200 cursor-pointer shrink-0">
+            Repor
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- GRELHA DE CARTÕES DE CONCEITOS E FÓRMULAS -->
+    <main id="formulasGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></main>
+
+    <div id="emptyState" class="hidden bg-white border border-slate-200 rounded-2xl p-10 text-center space-y-2">
+      <p class="text-sm font-bold text-slate-800">Nenhuma fórmula encontrada com os filtros atuais</p>
+      <p class="text-xs text-slate-500">Experimenta limpar a pesquisa ou selecionar "Todos os tópicos".</p>
+    </div>
+
+  </div>
+
+  <footer class="max-w-7xl w-full mx-auto mt-10 pt-4 border-t border-slate-200 text-center text-xs text-slate-500">
+    Desenvolvido e Desenhado por JFM &bull; Mapa de Conceitos e Fórmulas — Eletromagnetismo
+  </footer>
+
+  <script>
+    const TOPICS = [
+      { id: 'ALL', label: 'Todos os tópicos' },
+      { id: 'ELECTROSTATICS', label: 'Eletrostática' },
+      { id: 'DIELECTRICS', label: 'Dielétricos' },
+      { id: 'MAGNETOSTATICS', label: 'Magnetostática' },
+      { id: 'INDUCTION_MAXWELL', label: 'Indução & Maxwell' }
+    ];
+
+    const QUANTITIES = [
+      { sym: 'E', latex: '\\vec{E}', name: 'Campo elétrico', unit: 'V/m (ou N/C)', desc: 'Força elétrica por unidade de carga de prova positiva em repouso; em regime variável liga-se à variação temporal de \\vec{B} e ao gradiente do potencial.', rel: 'Relaciona-se com \\vec{D} via \\vec{D} = \\varepsilon_0\\vec{E} + \\vec{P} e com V via \\vec{E} = -\\nabla V - \\frac{\\partial \\vec{A}}{\\partial t}.' },
+      { sym: 'D', latex: '\\vec{D}', name: 'Campo deslocamento elétrico', unit: 'C/m²', desc: 'Grandeza auxiliar em meios materiais que exclui explicitamente as cargas de polarização ligadas, acoplando diretamente às densidades de carga livre.', rel: '\\vec{D} = \\varepsilon_0\\vec{E} + \\vec{P} (em dielétricos lineares homogéneos e isótropos: \\vec{D} = \\varepsilon\\vec{E}).' },
+      { sym: 'B', latex: '\\vec{B}', name: 'Indução magnética', unit: 'T (Wb/m²)', desc: 'Campo magnético fundamental responsável pela força de Lorentz sobre cargas em movimento e pelo fluxo magnético através de superfícies.', rel: 'Solenoidal em geral (\\nabla \\cdot \\vec{B} = 0); escreve-se como \\vec{B} = \\nabla \\times \\vec{A} e liga-se a \\vec{H} por \\vec{B} = \\mu_0(\\vec{H} + \\vec{M}).' },
+      { sym: 'H', latex: '\\vec{H}', name: 'Intensidade de campo magnético', unit: 'A/m', desc: 'Campo magnético auxiliar em meios materiais cuja circulação fechada é determinada apenas pela corrente livre atravessada (mais a corrente de deslocamento em regimes variáveis).', rel: '\\vec{H} = \\frac{1}{\\mu_0}\\vec{B} - \\vec{M} (em meios lineares: \\vec{B} = \\mu\\vec{H}).' },
+      { sym: 'J', latex: '\\vec{J}', name: 'Densidade de corrente elétrica', unit: 'A/m²', desc: 'Fluxo de carga elétrica por unidade de área perpendicular ao movimento das cargas.', rel: 'Conservação da carga: \\nabla \\cdot \\vec{J}_l + \\frac{\\partial \\rho_l}{\\partial t} = 0. Lei de Ohm local: \\vec{J}_l = \\sigma\\vec{E}.' },
+      { sym: 'P', latex: '\\vec{P}', name: 'Polarização elétrica', unit: 'C/m²', desc: 'Momento dipolar elétrico por unidade de volume num dielétrico sujeito a campo elétrico.', rel: 'Gera densidades de carga ligada \\rho_p = -\\nabla \\cdot \\vec{P} e \\sigma_p = \\vec{P} \\cdot \\hat{n}; em dielétricos lineares: \\vec{P} = \\varepsilon_0\\chi_e\\vec{E}.' },
+      { sym: 'M', latex: '\\vec{M}', name: 'Magnetização', unit: 'A/m', desc: 'Momento dipolar magnético por unidade de volume num meio magnético.', rel: 'Gera densidades de corrente ligada \\vec{J}_m = \\nabla \\times \\vec{M} e \\vec{K}_m = \\vec{M} \\times \\hat{n}; em meios lineares: \\vec{M} = \\chi_m\\vec{H}.' },
+      { sym: 'rho_sigma', latex: '\\rho, \\sigma', name: 'Densidades de carga (volúmica e superficial)', unit: 'C/m³ e C/m²', desc: 'Distribuições contínuas de carga elétrica no volume ou sobre superfícies.', rel: 'Fontes de \\vec{E} e \\vec{D} (Lei de Gauss) e do potencial escalar V.' },
+      { sym: 'eps_mu', latex: '\\varepsilon, \\mu', name: 'Permissividade e permeabilidade', unit: 'F/m e H/m', desc: 'Parâmetros constitutivos que caracterizam a resposta elétrica e magnética de um meio.', rel: '\\varepsilon = \\varepsilon_0\\varepsilon_r = \\varepsilon_0(1 + \\chi_e); \\quad \\mu = \\mu_0\\mu_r = \\mu_0(1 + \\chi_m).' }
+    ];
+
+    const FORMULAS = [
+      // ELETROSTÁTICA
+      {
+        id: 'el-1',
+        topic: 'ELECTROSTATICS',
+        topicLabel: 'Eletrostática',
+        title: 'Lei de Coulomb e Campo Elétrico',
+        latex: '\\vec{E}(\\vec{r}) = \\frac{1}{4\\pi\\varepsilon_0} \\int \\frac{\\rho(\\vec{r}\')(\\vec{r} - \\vec{r}\')}{|\\vec{r} - \\vec{r}\'|^3}\\,d\\tau\'',
+        conditions: 'Regime eletrostático (\\partial/\\partial t = 0) no vácuo com distribuição de carga conhecida \\rho(\\vec{r}\').',
+        relations: 'Princípio da sobreposição; para carga pontual q em \\vec{r}\', \\vec{E}(\\vec{r}) = \\frac{q}{4\\pi\\varepsilon_0}\\frac{\\vec{r}-\\vec{r}\'}{|\\vec{r}-\\vec{r}\'|^3}.',
+        quantities: ['E', 'rho_sigma']
+      },
+      {
+        id: 'el-2',
+        topic: 'ELECTROSTATICS',
+        topicLabel: 'Eletrostática',
+        title: 'Lei de Gauss (Forma Integral e Diferencial)',
+        latex: '\\oint_S \\vec{E}\\cdot d\\vec{a} = \\frac{Q_{\\text{int}}}{\\varepsilon_0} \\quad \\Longleftrightarrow \\quad \\nabla \\cdot \\vec{E} = \\frac{\\rho}{\\varepsilon_0}',
+        conditions: 'Eletrostática no vácuo; a forma integral é especialmente útil com elevada simetria (esférica, cilíndrica ou planar).',
+        relations: 'Teorema da divergência; o fluxo de \\vec{E} depende apenas da carga total interior a S.',
+        quantities: ['E', 'rho_sigma']
+      },
+      {
+        id: 'el-3',
+        topic: 'ELECTROSTATICS',
+        topicLabel: 'Eletrostática',
+        title: 'Potencial Escalar Eletrostático e Equação de Poisson',
+        latex: '\\vec{E} = -\\nabla V, \\qquad \\nabla^2 V = -\\frac{\\rho}{\\varepsilon_0} \\quad (\\text{Laplace: } \\nabla^2 V = 0 \\text{ se } \\rho=0)',
+        conditions: 'Campo eletrostático irrotacional (\\nabla \\times \\vec{E} = \\vec{0}); escolha de referência V(\\infty)=0 quando as cargas são localizadas.',
+        relations: 'V(\\vec{r}) = \\frac{1}{4\\pi\\varepsilon_0}\\int \\frac{\\rho(\\vec{r}\')}{|\\vec{r}-\\vec{r}\'|}\\,d\\tau\'; o campo é perpendicular às superfícies equipotenciais.',
+        quantities: ['E', 'rho_sigma']
+      },
+      {
+        id: 'el-4',
+        topic: 'ELECTROSTATICS',
+        topicLabel: 'Eletrostática',
+        title: 'Condutores em Equilíbrio Eletrostático',
+        latex: '\\vec{E}_{\\text{int}} = \\vec{0}, \\quad \\rho_{\\text{int}} = 0, \\quad \\vec{E}_{\\text{sup}} = \\frac{\\sigma}{\\varepsilon_0}\\hat{n}',
+        conditions: 'Condutor ideal em equilíbrio eletrostático (sem correntes macroscópicas, \\vec{J} = \\vec{0}).',
+        relations: 'Toda a superfície do condutor é equipotencial; eventual carga líquida reside na superfície externa.',
+        quantities: ['E', 'rho_sigma', 'J']
+      },
+
+      // DIELÉTRICOS
+      {
+        id: 'di-1',
+        topic: 'DIELECTRICS',
+        topicLabel: 'Dielétricos',
+        title: 'Polarização e Cargas Ligadas',
+        latex: '\\rho_p = -\\nabla \\cdot \\vec{P}, \\qquad \\sigma_p = \\vec{P} \\cdot \\hat{n}',
+        conditions: 'Meio dielétrico polarizado com vetor polarização \\vec{P} (momento dipolar por unidade de volume).',
+        relations: 'A carga ligada total num volume é nula: \\int_{\\mathcal{V}} \\rho_p\\,d\\tau + \\oint_{\\partial\\mathcal{V}} \\sigma_p\\,da = 0.',
+        quantities: ['P', 'rho_sigma']
+      },
+      {
+        id: 'di-2',
+        topic: 'DIELECTRICS',
+        topicLabel: 'Dielétricos',
+        title: 'Campo Deslocamento D e Lei de Gauss em Dielétricos',
+        latex: '\\vec{D} = \\varepsilon_0\\vec{E} + \\vec{P}, \\qquad \\oint_S \\vec{D}\\cdot d\\vec{a} = Q_{\\text{livre, int}} \\quad (\\nabla \\cdot \\vec{D} = \\rho_l)',
+        conditions: 'Válida em geral (mesmo fora da eletrostática, na forma diferencial com \\rho_l), dependendo apenas da carga livre.',
+        relations: 'Em meios lineares, homogéneos e isótropos (LHI): \\vec{P} = \\varepsilon_0\\chi_e\\vec{E} e \\vec{D} = \\varepsilon\\vec{E} com \\varepsilon = \\varepsilon_0(1+\\chi_e).',
+        quantities: ['D', 'E', 'P', 'rho_sigma', 'eps_mu']
+      },
+      {
+        id: 'di-3',
+        topic: 'DIELECTRICS',
+        topicLabel: 'Dielétricos',
+        title: 'Condições de Fronteira para Campos Elétricos',
+        latex: 'D_{2\\perp} - D_{1\\perp} = \\sigma_l, \\qquad \\vec{E}_{2\\parallel} - \\vec{E}_{1\\parallel} = \\vec{0}',
+        conditions: 'Interface entre dois meios; sem cargas livres superficiais (\\sigma_l = 0), a componente normal de \\vec{D} é contínua.',
+        relations: 'Em meios LHI com permissividades \\varepsilon_1 e \\varepsilon_2 (sem \\sigma_l): \\varepsilon_1 E_{1\\perp} = \\varepsilon_2 E_{2\\perp} e \\tan\\theta_2 / \\tan\\theta_1 = \\varepsilon_2 / \\varepsilon_1.',
+        quantities: ['D', 'E', 'rho_sigma', 'eps_mu']
+      },
+
+      // MAGNETOSTÁTICA
+      {
+        id: 'ma-1',
+        topic: 'MAGNETOSTATICS',
+        topicLabel: 'Magnetostática',
+        title: 'Lei de Biot-Savart e Força de Lorentz',
+        latex: '\\vec{B}(\\vec{r}) = \\frac{\\mu_0}{4\\pi} \\int \\frac{\\vec{J}(\\vec{r}\') \\times (\\vec{r} - \\vec{r}\')}{|\\vec{r} - \\vec{r}\'|^3}\\,d\\tau\', \\qquad \\vec{F} = q(\\vec{E} + \\vec{v} \\times \\vec{B})',
+        conditions: 'Regime magnetostático (correntes estacionárias, \\nabla \\cdot \\vec{J} = 0) para a expressão de Biot-Savart; força de Lorentz é geral.',
+        relations: 'Para elemento de fio I\\,d\\vec{l}\': d\\vec{B} = \\frac{\\mu_0 I}{4\\pi}\\frac{d\\vec{l}\' \\times \\hat{\\mathfrak{r}}}{\\mathfrak{r}^2}.',
+        quantities: ['B', 'J', 'E', 'eps_mu']
+      },
+      {
+        id: 'ma-2',
+        topic: 'MAGNETOSTATICS',
+        topicLabel: 'Magnetostática',
+        title: 'Lei de Ampère e Solenoidalidade de B',
+        latex: '\\oint_C \\vec{B}\\cdot d\\vec{l} = \\mu_0 I_{\\text{enc}} \\quad (\\nabla \\times \\vec{B} = \\mu_0\\vec{J}), \\qquad \\nabla \\cdot \\vec{B} = 0',
+        conditions: 'Correntes estacionárias (magnetostática); forma integral útil em simetrias cilíndrica, toroidal ou planar infinita.',
+        relations: '\\nabla \\cdot \\vec{B} = 0 implica inexistência de monopolos magnéticos isolados e linhas de campo fechadas.',
+        quantities: ['B', 'J', 'eps_mu']
+      },
+      {
+        id: 'ma-3',
+        topic: 'MAGNETOSTATICS',
+        topicLabel: 'Magnetostática',
+        title: 'Potencial Vetor Magnético',
+        latex: '\\vec{B} = \\nabla \\times \\vec{A}, \\qquad \\vec{A}(\\vec{r}) = \\frac{\\mu_0}{4\\pi}\\int \\frac{\\vec{J}(\\vec{r}\')}{|\\vec{r}-\\vec{r}\'|}\\,d\\tau\'',
+        conditions: 'Magnetostática com calibre de Coulomb (\\nabla \\cdot \\vec{A} = 0) e correntes localizadas (\\vec{A}(\\infty) = \\vec{0}).',
+        relations: 'Em magnetostática, \\nabla^2 \\vec{A} = -\\mu_0\\vec{J}; fluxo magnético: \\Phi_B = \\int_S \\vec{B}\\cdot d\\vec{a} = \\oint_{\\partial S} \\vec{A}\\cdot d\\vec{l}.',
+        quantities: ['B', 'J', 'eps_mu']
+      },
+      {
+        id: 'ma-4',
+        topic: 'MAGNETOSTATICS',
+        topicLabel: 'Magnetostática',
+        title: 'Magnetização, Correntes Ligadas e Campo Auxiliar H',
+        latex: '\\vec{H} = \\frac{1}{\\mu_0}\\vec{B} - \\vec{M}, \\qquad \\vec{J}_m = \\nabla \\times \\vec{M}, \\qquad \\vec{K}_m = \\vec{M} \\times \\hat{n}',
+        conditions: 'Meios magnéticos; em magnetostática vale \\oint_C \\vec{H}\\cdot d\\vec{l} = I_{l,\\text{enc}} (apenas corrente livre).',
+        relations: 'Em meios lineares isotrópicos: \\vec{M} = \\chi_m\\vec{H} e \\vec{B} = \\mu_0(1+\\chi_m)\\vec{H} = \\mu\\vec{H}; fronteira (sem \\vec{K}_l): \\vec{H}_{2\\parallel} - \\vec{H}_{1\\parallel} = \\vec{0} e B_{2\\perp} = B_{1\\perp}.',
+        quantities: ['H', 'B', 'M', 'J', 'eps_mu']
+      },
+
+      // INDUÇÃO & EQUAÇÕES DE MAXWELL
+      {
+        id: 'mx-1',
+        topic: 'INDUCTION_MAXWELL',
+        topicLabel: 'Indução & Maxwell',
+        title: 'Lei de Faraday-Lenz e Corrente de Deslocamento',
+        latex: '\\varepsilon_{\\text{ind}} = -\\frac{d\\Phi_B}{dt}, \\qquad \\vec{J}_d = \\frac{\\partial \\vec{D}}{\\partial t}',
+        conditions: 'Campos variáveis no tempo; o sinal menos traduz a lei de Lenz (oposição à variação do fluxo magnético).',
+        relations: 'A introdução de \\vec{J}_d = \\partial\\vec{D}/\\partial t garante a consistência da lei de Ampère-Maxwell com a conservação da carga.',
+        quantities: ['B', 'D', 'E', 'J']
+      },
+      {
+        id: 'mx-2',
+        topic: 'INDUCTION_MAXWELL',
+        topicLabel: 'Indução & Maxwell',
+        title: 'Equações de Maxwell (Forma Diferencial)',
+        latex: '\\begin{aligned} \\nabla \\cdot \\vec{D} &= \\rho_l, & \\nabla \\times \\vec{E} &= -\\frac{\\partial \\vec{B}}{\\partial t} \\\\ \\nabla \\cdot \\vec{B} &= 0, & \\nabla \\times \\vec{H} &= \\vec{J}_l + \\frac{\\partial \\vec{D}}{\\partial t} \\end{aligned}',
+        conditions: 'Válidas em geral para campos eletromagnéticos macroscópicos em meios materiais (com \\vec{D} e \\vec{H}).',
+        relations: 'A divergência do rotacional de Ampère-Maxwell reproduz a equação da continuidade: \\nabla\\cdot\\vec{J}_l + \\partial\\rho_l/\\partial t = 0.',
+        quantities: ['D', 'E', 'B', 'H', 'J', 'rho_sigma']
+      },
+      {
+        id: 'mx-3',
+        topic: 'INDUCTION_MAXWELL',
+        topicLabel: 'Indução & Maxwell',
+        title: 'Equações de Maxwell (Forma Integral)',
+        latex: '\\begin{aligned} \\oint_S \\vec{D}\\cdot d\\vec{a} &= Q_{l,\\text{int}}, & \\oint_C \\vec{E}\\cdot d\\vec{l} &= -\\frac{d}{dt}\\int_S \\vec{B}\\cdot d\\vec{a} \\\\ \\oint_S \\vec{B}\\cdot d\\vec{a} &= 0, & \\oint_C \\vec{H}\\cdot d\\vec{l} &= I_{l,\\text{enc}} + \\frac{d}{dt}\\int_S \\vec{D}\\cdot d\\vec{a} \\end{aligned}',
+        conditions: 'Superfícies S fechadas ou abertas delimitando o contorno fechado C (com orientação dada pela regra da mão direita).',
+        relations: 'Teoremas de Gauss e de Stokes; generalizam diretamente as leis de Gauss, Faraday e Ampère a regimes dinâmicos.',
+        quantities: ['D', 'E', 'B', 'H', 'J', 'rho_sigma']
+      }
+    ];
+
+    let selectedTopic = 'ALL';
+    let selectedQuantity = null;
+    let searchQuery = '';
+    let studyMode = false;
+    let revealedCards = {};
+
+    function renderQuantitiesStrip() {
+      const strip = document.getElementById('quantitiesStrip');
+      strip.innerHTML = '';
+
+      QUANTITIES.forEach(q => {
+        const isSelected = selectedQuantity === q.sym;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = isSelected
+          ? 'px-3 py-1.5 rounded-xl bg-sky-700 text-white font-bold text-xs shadow-xs cursor-pointer transition'
+          : 'px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs border border-slate-200 cursor-pointer transition';
+        btn.innerHTML = `<span class="mono">$${q.latex}$</span> <span class="font-normal opacity-80">&bull; ${q.name}</span>`;
+        btn.onclick = () => {
+          selectedQuantity = (selectedQuantity === q.sym) ? null : q.sym;
+          renderQuantitiesStrip();
+          renderQuantityDetail();
+          renderFormulas();
+        };
+        strip.appendChild(btn);
+      });
+
+      typesetMath(strip);
+    }
+
+    function renderQuantityDetail() {
+      const box = document.getElementById('quantityDetailBox');
+      const clearBtn = document.getElementById('clearQtyFilterBtn');
+      if (!selectedQuantity) {
+        box.classList.add('hidden');
+        clearBtn.classList.add('hidden');
+        return;
+      }
+
+      const q = QUANTITIES.find(item => item.sym === selectedQuantity);
+      if (!q) return;
+
+      clearBtn.classList.remove('hidden');
+      box.classList.remove('hidden');
+      document.getElementById('qtyDetailTitle').innerHTML = `$${q.latex}$ — ${q.name}`;
+      document.getElementById('qtyDetailUnit').textContent = `Unidade: ${q.unit}`;
+      document.getElementById('qtyDetailDesc').innerHTML = q.desc.replace(/\\vec\{([A-Za-z]+)\}/g, '$$\\vec{$1}$$').replace(/\\nabla/g, '$$\\nabla$$').replace(/\\partial/g, '$$\\partial$$');
+      document.getElementById('qtyDetailRel').innerHTML = `<strong>Relações chave:</strong> ${q.rel.replace(/\\vec\{([A-Za-z]+)\}/g, '$$\\vec{$1}$$').replace(/\\nabla/g, '$$\\nabla$$').replace(/\\partial/g, '$$\\partial$$')}`;
+      typesetMath(box);
+    }
+
+    function renderTopicTabs() {
+      const wrap = document.getElementById('topicTabs');
+      wrap.innerHTML = '';
+
+      TOPICS.forEach(t => {
+        const active = selectedTopic === t.id;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = t.label;
+        btn.className = active
+          ? 'px-3 py-1.5 rounded-xl bg-sky-700 text-white font-bold text-xs cursor-pointer transition'
+          : 'px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs border border-slate-200 cursor-pointer transition';
+        btn.onclick = () => {
+          selectedTopic = t.id;
+          renderTopicTabs();
+          renderFormulas();
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function getTopicPillStyle(topic) {
+      switch (topic) {
+        case 'ELECTROSTATICS':
+          return 'bg-sky-100 text-sky-900 border-sky-200';
+        case 'DIELECTRICS':
+          return 'bg-emerald-100 text-emerald-900 border-emerald-200';
+        case 'MAGNETOSTATICS':
+          return 'bg-amber-100 text-amber-950 border-amber-200';
+        case 'INDUCTION_MAXWELL':
+          return 'bg-indigo-100 text-indigo-900 border-indigo-200';
+        default:
+          return 'bg-slate-100 text-slate-800 border-slate-200';
+      }
+    }
+
+    function renderFormulas() {
+      const grid = document.getElementById('formulasGrid');
+      const empty = document.getElementById('emptyState');
+      const qLower = searchQuery.trim().toLowerCase();
+
+      const filtered = FORMULAS.filter(f => {
+        if (selectedTopic !== 'ALL' && f.topic !== selectedTopic) return false;
+        if (selectedQuantity && !f.quantities.includes(selectedQuantity)) return false;
+        if (qLower) {
+          const text = [f.title, f.topicLabel, f.conditions, f.relations, f.latex].join(' ').toLowerCase();
+          if (!text.includes(qLower)) return false;
+        }
+        return true;
+      });
+
+      grid.innerHTML = '';
+      if (filtered.length === 0) {
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      filtered.forEach(f => {
+        const isHiddenInStudy = studyMode && !revealedCards[f.id];
+
+        const card = document.createElement('article');
+        card.className = 'bg-white border border-slate-200 rounded-2xl p-5 shadow-xs flex flex-col justify-between gap-4 hover:border-sky-300 transition';
+
+        const qtyBadges = f.quantities.map(sym => {
+          const qObj = QUANTITIES.find(x => x.sym === sym);
+          return `<span class="mono text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200">$${qObj ? qObj.latex : sym}$</span>`;
+        }).join('');
+
+        card.innerHTML = `
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${getTopicPillStyle(f.topic)}">${f.topicLabel}</span>
+              <div class="flex flex-wrap gap-1">${qtyBadges}</div>
+            </div>
+
+            <h3 class="text-base font-extrabold text-slate-900">${f.title}</h3>
+
+            <div class="bg-slate-50 border border-slate-200/80 rounded-xl px-4 py-3 text-center">
+              ${isHiddenInStudy
+                ? `<button type="button" data-reveal="${f.id}" class="reveal-btn px-3.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-xs border border-amber-300 cursor-pointer">
+                    Revelar equação
+                  </button>`
+                : `<div>$$${f.latex}$$</div>`
+              }
+            </div>
+
+            <div class="space-y-2 text-xs text-slate-700 leading-relaxed pt-1">
+              <div>
+                <span class="font-bold uppercase tracking-wider text-[10px] text-slate-500 block">Hipóteses &amp; Condições de Validade</span>
+                <span>${f.conditions.replace(/\\vec\{([A-Za-z]+)\}/g, '$$\\vec{$1}$$').replace(/\\nabla/g, '$$\\nabla$$').replace(/\\partial/g, '$$\\partial$$')}</span>
+              </div>
+              <div>
+                <span class="font-bold uppercase tracking-wider text-[10px] text-slate-500 block">Relações &amp; Notas</span>
+                <span>${f.relations.replace(/\\vec\{([A-Za-z]+)\}/g, '$$\\vec{$1}$$').replace(/\\nabla/g, '$$\\nabla$$').replace(/\\partial/g, '$$\\partial$$')}</span>
+              </div>
+            </div>
+          </div>
+        `;
+
+        grid.appendChild(card);
+      });
+
+      document.querySelectorAll('.reveal-btn').forEach(btn => {
+        btn.onclick = () => {
+          revealedCards[btn.dataset.reveal] = true;
+          renderFormulas();
+        };
+      });
+
+      typesetMath(grid);
+    }
+
+    function typesetMath(el) {
+      if (window.renderMathInElement) {
+        window.renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    document.getElementById('clearQtyFilterBtn').onclick = () => {
+      selectedQuantity = null;
+      renderQuantitiesStrip();
+      renderQuantityDetail();
+      renderFormulas();
+    };
+
+    document.getElementById('formulaSearchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderFormulas();
+    });
+
+    document.getElementById('toggleStudyModeBtn').onclick = (e) => {
+      studyMode = !studyMode;
+      revealedCards = {};
+      e.target.textContent = `Modo Autoavaliação: ${studyMode ? 'ON' : 'OFF'}`;
+      e.target.className = studyMode
+        ? 'px-3.5 py-2 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-xs border border-amber-600 cursor-pointer transition'
+        : 'px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-xs border border-amber-300 cursor-pointer transition';
+      renderFormulas();
+    };
+
+    document.getElementById('resetAllBtn').onclick = () => {
+      selectedTopic = 'ALL';
+      selectedQuantity = null;
+      searchQuery = '';
+      studyMode = false;
+      revealedCards = {};
+      document.getElementById('formulaSearchInput').value = '';
+      const studyBtn = document.getElementById('toggleStudyModeBtn');
+      studyBtn.textContent = 'Modo Autoavaliação: OFF';
+      studyBtn.className = 'px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-xs border border-amber-300 cursor-pointer transition';
+      renderQuantitiesStrip();
+      renderQuantityDetail();
+      renderTopicTabs();
+      renderFormulas();
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderQuantitiesStrip();
+      renderQuantityDetail();
+      renderTopicTabs();
+      renderFormulas();
+    });
+  </script>
+</body>
+</html>
