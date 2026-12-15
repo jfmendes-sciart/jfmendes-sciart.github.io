@@ -1,1 +1,1829 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Golf Studio Pro — Caddy, Scorecard, Estatísticas, Ritmo &amp; Vídeo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0b0f19;
+      color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+    }
+
+    @media (min-width: 1024px) {
+      body {
+        padding-bottom: 2rem;
+      }
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Evita zoom automático no Safari iOS ao focar inputs */
+    input, select {
+      font-size: 16px !important;
+    }
+    @media (min-width: 768px) {
+      input, select {
+        font-size: 0.875rem !important;
+      }
+    }
+
+    input[type="date"] {
+      color-scheme: dark;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+      border-radius: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #475569;
+      border-radius: 6px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+      height: 28px;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #1e293b;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      margin-top: -7px;
+      background-color: #10b981;
+      height: 22px;
+      width: 22px;
+      border-radius: 50%;
+      border: 2px solid #0f172a;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.6);
+    }
+
+    .tempo-step {
+      transition: all 0.12s ease;
+    }
+    .tempo-active {
+      transform: scale(1.03);
+      box-shadow: 0 0 22px rgba(16, 185, 129, 0.5);
+    }
+
+    #swingCanvas {
+      touch-action: none;
+    }
+
+    .bottom-nav {
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-3 sm:p-4 md:p-6">
+
+  <div class="max-w-7xl w-full mx-auto space-y-4 md:space-y-6">
+
+    <!-- CABEÇALHO COMPACTO -->
+    <header class="bg-slate-900/95 border border-slate-800 rounded-2xl p-3.5 sm:p-5 shadow-2xl backdrop-blur-md">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-emerald-400 via-teal-500 to-cyan-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0">
+            <svg class="w-5 h-5 sm:w-6 sm:h-6 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path d="M5 21V4l11 4-11 4"/>
+              <circle cx="17" cy="18" r="2.5"/>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent truncate">
+              GOLF STUDIO PRO
+            </h1>
+            <p class="text-[11px] sm:text-xs text-emerald-300 font-medium truncate">
+              Caddy, Scorecard, Estatísticas &amp; Análise de Swing
+            </p>
+          </div>
+        </div>
+
+        <!-- Navegação Desktop -->
+        <nav class="hidden lg:flex items-center gap-2">
+          <button data-tab="caddy" class="tab-btn px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs transition cursor-pointer">
+            1. Caddy &amp; Saco
+          </button>
+          <button data-tab="scorecard" class="tab-btn px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs border border-slate-700 transition cursor-pointer">
+            2. Scorecard
+          </button>
+          <button data-tab="stats" class="tab-btn px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs border border-slate-700 transition cursor-pointer">
+            3. Estatísticas
+          </button>
+          <button data-tab="tempo" class="tab-btn px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs border border-slate-700 transition cursor-pointer">
+            4. Ritmo (3:1)
+          </button>
+          <button data-tab="video" class="tab-btn px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs border border-slate-700 transition cursor-pointer">
+            5. Vídeo Swing
+          </button>
+          <a href="index.html" class="px-3.5 py-2 rounded-xl bg-slate-950 hover:bg-slate-800 text-slate-400 hover:text-white font-semibold text-xs border border-slate-800 transition">
+            Início
+          </a>
+        </nav>
+
+        <a href="index.html" class="lg:hidden px-3 py-2 rounded-xl bg-slate-800 active:bg-slate-700 text-slate-200 font-semibold text-xs border border-slate-700 shrink-0">
+          Início
+        </a>
+      </div>
+    </header>
+
+    <!-- =====================================================================
+         SEPARADOR 1: CADDY INTELIGENTE & MATRIZ DE DISTÂNCIAS
+         ===================================================================== -->
+    <main id="section-caddy" class="tab-section space-y-4 md:space-y-6">
+
+      <!-- CARTÃO DE RECOMENDAÇÃO DO CADDY -->
+      <section class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold uppercase tracking-wider text-white">Caddy em Tempo Real</h2>
+            <p class="text-[11px] sm:text-xs text-slate-400">Distância efetiva ("Plays Like") com declive e vento</p>
+          </div>
+          <div class="flex items-center gap-1 bg-slate-950 border border-slate-800 rounded-xl p-1 text-xs shrink-0">
+            <button id="unitMetersBtn" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-bold cursor-pointer">Metros</button>
+            <button id="unitYardsBtn" class="px-3 py-1.5 rounded-lg text-slate-400 hover:text-white font-semibold cursor-pointer">Jardas</button>
+          </div>
+        </div>
+
+        <!-- Resultado Destacado -->
+        <div class="bg-gradient-to-br from-emerald-950/70 via-slate-950 to-slate-900 border border-emerald-500/40 rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3 shadow-lg">
+          <div class="space-y-1 min-w-0">
+            <span class="text-[10px] sm:text-[11px] font-bold uppercase tracking-widest text-emerald-400">Taco Recomendado</span>
+            <div id="recommendedClub" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight truncate">
+              Ferro 7
+            </div>
+            <p id="recommendedShotType" class="text-xs text-slate-300 font-medium">
+              Full Swing (100%) &bull; Carry base: 140 m
+            </p>
+          </div>
+
+          <div class="text-right bg-slate-950/90 border border-slate-800 rounded-xl px-3.5 py-2.5 sm:px-4 sm:py-3 shrink-0">
+            <span class="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Joga como</span>
+            <span id="playsLikeDist" class="mono text-xl sm:text-2xl font-extrabold text-amber-400">135 m</span>
+            <span id="adjustmentBadge" class="block mono text-[10px] text-slate-400 mt-0.5">Sem ajuste</span>
+          </div>
+        </div>
+
+        <!-- Controlos Táteis -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+          
+          <!-- Distância Flag -->
+          <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Distância Flag</span>
+              <span id="targetDistVal" class="mono text-base font-extrabold text-amber-400">135 m</span>
+            </div>
+            <input id="targetDistSlider" type="range" min="25" max="260" value="135" class="w-full">
+            <div class="grid grid-cols-4 gap-1.5 pt-1">
+              <button type="button" data-target="targetDistSlider" data-delta="-5" class="step-adjust-btn py-1.5 rounded-lg bg-slate-800 active:bg-slate-700 text-slate-200 mono text-xs font-bold border border-slate-700 cursor-pointer">-5</button>
+              <button type="button" data-target="targetDistSlider" data-delta="-1" class="step-adjust-btn py-1.5 rounded-lg bg-slate-800 active:bg-slate-700 text-slate-200 mono text-xs font-bold border border-slate-700 cursor-pointer">-1</button>
+              <button type="button" data-target="targetDistSlider" data-delta="1" class="step-adjust-btn py-1.5 rounded-lg bg-slate-800 active:bg-slate-700 text-slate-200 mono text-xs font-bold border border-slate-700 cursor-pointer">+1</button>
+              <button type="button" data-target="targetDistSlider" data-delta="5" class="step-adjust-btn py-1.5 rounded-lg bg-slate-800 active:bg-slate-700 text-slate-200 mono text-xs font-bold border border-slate-700 cursor-pointer">+5</button>
+            </div>
+          </div>
+
+          <!-- Declive -->
+          <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Declive</span>
+              <span id="slopeVal" class="mono text-sm font-extrabold text-cyan-400">0 m (Plano)</span>
+            </div>
+            <input id="slopeSlider" type="range" min="-20" max="20" value="0" class="w-full">
+            <div class="grid grid-cols-3 gap-1.5 pt-1">
+              <button type="button" data-target="slopeSlider" data-delta="-1" class="step-adjust-btn py-1.5 rounded-lg bg-slate-800 active:bg-slate-700 text-emerald-300 mono text-xs font-bold border border-slate-700 cursor-pointer">-1 Descida</button>
+              <button type="button" data-target="slopeSlider" data-set="0" class="step-adjust-btn py-1.5 rounded-lg bg-slate-900 active:bg-slate-800 text-slate-400 mono text-xs font-bold border border-slate-800 cursor-pointer">Plano (0)</button>
+              <button type="button" data-target="slopeSlider" data-delta="1" class="step-adjust-btn py-1.5 rounded-lg bg-slate-800 active:bg-slate-700 text-amber-300 mono text-xs font-bold border border-slate-700 cursor-pointer">+1 Subida</button>
+            </div>
+          </div>
+
+          <!-- Vento -->
+          <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Vento</span>
+              <span id="windVal" class="mono text-sm font-extrabold text-slate-300">0 km/h</span>
+            </div>
+            <input id="windSlider" type="range" min="-35" max="35" value="0" class="w-full">
+            <div class="grid grid-cols-3 gap-1.5 pt-1">
+              <button type="button" data-target="windSlider" data-delta="-5" class="step-adjust-btn py-1.5 rounded-lg bg-slate-800 active:bg-slate-700 text-sky-300 mono text-xs font-bold border border-slate-700 cursor-pointer">-5 A favor</button>
+              <button type="button" data-target="windSlider" data-set="0" class="step-adjust-btn py-1.5 rounded-lg bg-slate-900 active:bg-slate-800 text-slate-400 mono text-xs font-bold border border-slate-800 cursor-pointer">Calmo (0)</button>
+              <button type="button" data-target="windSlider" data-delta="5" class="step-adjust-btn py-1.5 rounded-lg bg-slate-800 active:bg-slate-700 text-rose-300 mono text-xs font-bold border border-slate-700 cursor-pointer">+5 Contra</button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- MATRIZ DO SACO & CLOCK SYSTEM DE WEDGES -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 md:gap-6">
+        <section class="lg:col-span-7 bg-slate-900/95 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold uppercase tracking-wider text-slate-200">O Meu Saco (Distâncias)</h3>
+              <p class="text-[11px] text-slate-400">Toca no número para editar o teu carry médio</p>
+            </div>
+            <button id="resetBagBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 active:bg-slate-700 text-xs font-semibold text-slate-300 border border-slate-700 cursor-pointer shrink-0">
+              Repor Padrão
+            </button>
+          </div>
+          <div id="bagGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+        </section>
+
+        <section class="lg:col-span-5 bg-slate-900/95 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+          <div>
+            <h3 class="text-sm font-bold uppercase tracking-wider text-amber-400">Matriz de Wedges (Clock System)</h3>
+            <p class="text-[11px] text-slate-400">Distâncias de referência para pancadas parciais</p>
+          </div>
+          <div class="overflow-hidden rounded-xl border border-slate-800">
+            <table class="w-full text-xs text-left">
+              <thead class="bg-slate-950 text-slate-400 uppercase text-[10px]">
+                <tr>
+                  <th class="py-2.5 px-3">Wedge</th>
+                  <th class="py-2.5 px-2 text-center text-sky-400">9h (Meio)</th>
+                  <th class="py-2.5 px-2 text-center text-amber-400">10h30 (3/4)</th>
+                  <th class="py-2.5 px-2 text-center text-emerald-400">Full</th>
+                </tr>
+              </thead>
+              <tbody id="wedgeMatrixBody" class="divide-y divide-slate-800/80 bg-slate-950/50 mono"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- =====================================================================
+         SEPARADOR 2: SCORECARD DIGITAL & GUARDAR VOLTA
+         ===================================================================== -->
+    <section id="section-scorecard" class="tab-section hidden space-y-4">
+      <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-2xl space-y-4">
+        
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3.5">
+          <div>
+            <h2 class="text-sm sm:text-base font-extrabold uppercase tracking-wider text-white">Scorecard &amp; Stableford</h2>
+            <p class="text-[11px] sm:text-xs text-slate-400">Regista a volta e guarda para gerar as tuas estatísticas</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="saveRoundBtn" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow-lg shadow-emerald-500/20 cursor-pointer transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/>
+                <polyline points="17 21 17 13 7 13 7 21"/>
+                <polyline points="7 3 7 8 15 8"/>
+              </svg>
+              Guardar Volta
+            </button>
+            <button id="exportScorecardBtn" class="px-3 py-2 rounded-xl bg-slate-800 active:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 cursor-pointer">
+              CSV
+            </button>
+            <button id="resetScorecardBtn" class="px-3 py-2 rounded-xl bg-rose-950/60 active:bg-rose-900/70 text-xs font-semibold text-rose-300 border border-rose-800/60 cursor-pointer">
+              Limpar
+            </button>
+          </div>
+        </div>
+
+        <!-- Notificação de Volta Guardada -->
+        <div id="roundSavedToast" class="hidden rounded-xl bg-emerald-500/15 border border-emerald-500/40 px-4 py-2.5 text-xs font-semibold text-emerald-300 flex items-center justify-between">
+          <span id="roundSavedMsg">Volta guardada com sucesso nas Estatísticas!</span>
+          <button type="button" data-tab="stats" class="tab-jump-btn underline font-bold text-white ml-2 cursor-pointer">Ver Estatísticas &rarr;</button>
+        </div>
+
+        <!-- Configuração da Volta (Nome do Campo, Data, Formato, Handicap) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3">
+            <label for="courseNameInput" class="block text-[10px] font-bold uppercase tracking-wider text-emerald-400 mb-1">Nome do Campo</label>
+            <input id="courseNameInput" type="text" placeholder="Ex.: Quinta do Lago / Miramar" value="Campo Principal" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-white focus:outline-none focus:border-emerald-400">
+          </div>
+
+          <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3">
+            <label for="roundDateInput" class="block text-[10px] font-bold uppercase tracking-wider text-sky-400 mb-1">Data da Volta</label>
+            <input id="roundDateInput" type="date" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 mono text-sm font-semibold text-white focus:outline-none focus:border-sky-400">
+          </div>
+
+          <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3">
+            <label for="holesCountSelect" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Formato</label>
+            <select id="holesCountSelect" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm font-bold text-cyan-400 focus:outline-none">
+              <option value="18" selected>18 Buracos</option>
+              <option value="9">9 Buracos</option>
+            </select>
+          </div>
+
+          <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3">
+            <label for="playingHcpInput" class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Playing Handicap</label>
+            <input id="playingHcpInput" type="number" inputmode="numeric" min="-5" max="54" value="18" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 mono text-sm font-extrabold text-amber-400 focus:outline-none focus:border-amber-400">
+          </div>
+        </div>
+
+        <!-- Painel de Resumo Fixo no Topo do Cartão -->
+        <div class="grid grid-cols-4 gap-2 sticky top-2 z-20 bg-slate-900/95 p-2 rounded-xl border border-slate-700/80 shadow-lg backdrop-blur">
+          <div class="text-center">
+            <span class="block text-[9px] uppercase text-slate-400 font-bold">Par</span>
+            <span id="scTotalPar" class="mono text-base sm:text-lg font-extrabold text-slate-200">72</span>
+          </div>
+          <div class="text-center border-l border-slate-800">
+            <span class="block text-[9px] uppercase text-slate-400 font-bold">Gross</span>
+            <span id="scTotalGross" class="mono text-base sm:text-lg font-extrabold text-white">0</span>
+          </div>
+          <div class="text-center border-l border-slate-800">
+            <span class="block text-[9px] uppercase text-slate-400 font-bold">Net</span>
+            <span id="scTotalNet" class="mono text-base sm:text-lg font-extrabold text-cyan-400">0</span>
+          </div>
+          <div class="text-center border-l border-slate-800">
+            <span class="block text-[9px] uppercase text-emerald-400 font-bold">Stableford</span>
+            <span id="scTotalStb" class="mono text-base sm:text-lg font-extrabold text-emerald-400">0 pts</span>
+          </div>
+        </div>
+
+        <!-- Cartões Táteis Buraco a Buraco -->
+        <div id="scorecardMobileCards" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SEPARADOR 3: ESTATÍSTICAS & HISTÓRICO DE VOLTAS
+         ===================================================================== -->
+    <section id="section-stats" class="tab-section hidden space-y-4 md:space-y-6">
+      <div class="bg-slate-900/95 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-2xl space-y-5">
+        
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+          <div>
+            <h2 class="text-base font-extrabold uppercase tracking-wider text-white">As Minhas Estatísticas de Golfe</h2>
+            <p class="text-xs text-slate-400">Análise automática gerada a partir das voltas guardadas no Scorecard</p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="statsCourseFilter" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-emerald-400 focus:outline-none">
+              <option value="ALL">Todos os Campos</option>
+            </select>
+            <button id="exportStatsJsonBtn" class="px-3 py-2 rounded-xl bg-slate-800 active:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 cursor-pointer">
+              Backup JSON
+            </button>
+            <label class="px-3 py-2 rounded-xl bg-slate-800 active:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 cursor-pointer">
+              Restaurar
+              <input id="importStatsJsonInput" type="file" accept=".json" class="hidden">
+            </label>
+          </div>
+        </div>
+
+        <!-- Estado Vazio -->
+        <div id="statsEmptyState" class="bg-slate-950/70 border border-dashed border-slate-800 rounded-2xl p-8 text-center space-y-3">
+          <div class="w-12 h-12 rounded-full bg-slate-900 border border-slate-800 flex items-center justify-center mx-auto text-emerald-400">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path d="M18 20V10M12 20V4M6 20v-6"/>
+            </svg>
+          </div>
+          <h3 class="text-sm font-bold text-slate-200">Ainda não tens voltas guardadas</h3>
+          <p class="text-xs text-slate-400 max-w-md mx-auto">
+            Preenche os resultados no separador <strong>Scorecard</strong> com o nome do campo e a data, e clica em <strong>Guardar Volta</strong> para veres aqui a tua evolução.
+          </p>
+          <button type="button" data-tab="scorecard" class="tab-jump-btn inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs cursor-pointer">
+            Ir para o Scorecard
+          </button>
+        </div>
+
+        <!-- Conteúdo das Estatísticas (Visível quando há voltas) -->
+        <div id="statsContent" class="hidden space-y-5">
+          
+          <!-- KPIs Principais -->
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5">
+              <span class="block text-[10px] uppercase font-bold text-slate-400">Voltas Jogadas</span>
+              <span id="kpiRoundsCount" class="mono text-2xl font-extrabold text-white mt-1 block">0</span>
+              <span id="kpiHolesCount" class="text-[10px] text-slate-500">0 buracos</span>
+            </div>
+
+            <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5">
+              <span class="block text-[10px] uppercase font-bold text-slate-400">Média Gross (18b)</span>
+              <span id="kpiAvgGross" class="mono text-2xl font-extrabold text-amber-400 mt-1 block">-</span>
+              <span id="kpiBestGross" class="text-[10px] text-slate-400">Melhor: -</span>
+            </div>
+
+            <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5">
+              <span class="block text-[10px] uppercase font-bold text-slate-400">Média Stableford</span>
+              <span id="kpiAvgStb" class="mono text-2xl font-extrabold text-emerald-400 mt-1 block">-</span>
+              <span id="kpiBestStb" class="text-[10px] text-slate-400">Recorde: -</span>
+            </div>
+
+            <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5">
+              <span class="block text-[10px] uppercase font-bold text-slate-400">Média Putts / Buraco</span>
+              <span id="kpiAvgPuttsHole" class="mono text-2xl font-extrabold text-cyan-400 mt-1 block">-</span>
+              <span id="kpiAvgPuttsRound" class="text-[10px] text-slate-400">~- por 18b</span>
+            </div>
+
+            <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] uppercase font-bold text-slate-400">Precisão FIR</span>
+                <span id="kpiFirPct" class="mono text-sm font-extrabold text-sky-400">0%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mt-2">
+                <div id="kpiFirBar" class="h-full bg-sky-400 rounded-full" style="width: 0%"></div>
+              </div>
+              <span id="kpiFirDetail" class="text-[10px] text-slate-500 mt-1.5 block">0 / 0 fairways</span>
+            </div>
+
+            <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[10px] uppercase font-bold text-slate-400">Precisão GIR</span>
+                <span id="kpiGirPct" class="mono text-sm font-extrabold text-emerald-400">0%</span>
+              </div>
+              <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mt-2">
+                <div id="kpiGirBar" class="h-full bg-emerald-400 rounded-full" style="width: 0%"></div>
+              </div>
+              <span id="kpiGirDetail" class="text-[10px] text-slate-500 mt-1.5 block">0 / 0 greens</span>
+            </div>
+          </div>
+
+          <!-- Distribuição de Resultados por Buraco & Evolução -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            
+            <!-- Gráfico de Barras das Últimas Voltas -->
+            <div class="lg:col-span-7 bg-slate-950/70 border border-slate-800 rounded-2xl p-4 space-y-3">
+              <div class="flex items-center justify-between">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Evolução Stableford (Últimas Voltas)</h3>
+                <span class="text-[10px] text-slate-500">Linha verde = 36 pts (Par do Handicap)</span>
+              </div>
+              <div id="statsChartContainer" class="h-44 flex items-end gap-2 pt-6 pb-2 px-2 border-b border-slate-800 relative"></div>
+            </div>
+
+            <!-- Distribuição de Pancadas vs Par -->
+            <div class="lg:col-span-5 bg-slate-950/70 border border-slate-800 rounded-2xl p-4 space-y-3">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Distribuição por Buraco</h3>
+              <div id="scoreDistBars" class="space-y-2.5 text-xs"></div>
+            </div>
+
+          </div>
+
+          <!-- Lista do Histórico de Voltas Guardadas -->
+          <div class="space-y-2.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Histórico de Voltas Guardadas</h3>
+            <div id="savedRoundsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SEPARADOR 4: TREINADOR DE RITMO DE SWING (3:1 e 2:1)
+         ===================================================================== -->
+    <section id="section-tempo" class="tab-section hidden bg-slate-900/95 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-2xl space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+        <div>
+          <h2 class="text-base font-extrabold uppercase tracking-wider text-white">Treinador de Ritmo (3:1)</h2>
+          <p class="text-xs text-slate-400">Verifica se o botão lateral de silêncio do iPhone está desligado para ouvir os tons</p>
+        </div>
+
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <button id="tempoStartBtn" class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-emerald-500 active:bg-emerald-400 text-slate-950 font-bold text-xs transition cursor-pointer shadow-lg shadow-emerald-500/20">
+            Iniciar Loop
+          </button>
+          <button id="tempoStopBtn" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-slate-800 active:bg-slate-700 text-slate-200 font-semibold text-xs border border-slate-700 transition cursor-pointer">
+            Parar
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-2.5">
+          <label class="text-xs font-bold uppercase tracking-wider text-slate-400">Tipo de Pancada</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="modeLongBtn" class="py-2.5 px-3 rounded-lg bg-emerald-500/20 border border-emerald-500 text-emerald-300 font-bold text-xs cursor-pointer">
+              Full Swing (3:1)
+            </button>
+            <button id="modePuttBtn" class="py-2.5 px-3 rounded-lg bg-slate-900 border border-slate-700 text-slate-400 font-semibold text-xs cursor-pointer">
+              Putting / Chip (2:1)
+            </button>
+          </div>
+        </div>
+
+        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label for="tempoSpeedSelect" class="text-xs font-bold uppercase tracking-wider text-slate-400">Velocidade</label>
+            <span id="tempoSecondsLabel" class="mono text-xs text-amber-400 font-bold">Total: 1.07s</span>
+          </div>
+          <select id="tempoSpeedSelect" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs font-semibold text-slate-200 focus:outline-none">
+            <option value="27">27 / 9 — Lento &amp; Suave (Ernie Els)</option>
+            <option value="24" selected>24 / 8 — Padrão Tour (Tiger / Rory)</option>
+            <option value="21">21 / 7 — Rápido (Jon Rahm)</option>
+            <option value="18">18 / 6 — Muito Rápido</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2.5 sm:gap-4 pt-1">
+        <div id="phase1Card" class="tempo-step bg-slate-950/80 border border-slate-800 rounded-2xl p-3.5 sm:p-5 text-center space-y-1">
+          <span class="mono text-[11px] font-bold text-sky-400">TOM 1</span>
+          <div class="text-sm sm:text-lg font-extrabold text-white">1. Início</div>
+          <p class="text-[10px] sm:text-xs text-slate-400 hidden sm:block">Takeaway suave</p>
+        </div>
+
+        <div id="phase2Card" class="tempo-step bg-slate-950/80 border border-slate-800 rounded-2xl p-3.5 sm:p-5 text-center space-y-1">
+          <span id="phase2Time" class="mono text-[11px] font-bold text-amber-400">0.80s</span>
+          <div class="text-sm sm:text-lg font-extrabold text-white">2. Topo</div>
+          <p class="text-[10px] sm:text-xs text-slate-400 hidden sm:block">Transição</p>
+        </div>
+
+        <div id="phase3Card" class="tempo-step bg-slate-950/80 border border-slate-800 rounded-2xl p-3.5 sm:p-5 text-center space-y-1">
+          <span id="phase3Time" class="mono text-[11px] font-bold text-emerald-400">1.07s</span>
+          <div class="text-sm sm:text-lg font-extrabold text-white">3. Impacto</div>
+          <p class="text-[10px] sm:text-xs text-slate-400 hidden sm:block">Contacto na bola</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         SEPARADOR 5: ANALISADOR DE VÍDEO DE SWING
+         ===================================================================== -->
+    <section id="section-video" class="tab-section hidden bg-slate-900/95 border border-slate-800 rounded-2xl p-4 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3.5">
+        <div>
+          <h2 class="text-base font-extrabold uppercase tracking-wider text-white">Analisador de Swing</h2>
+          <p class="text-xs text-slate-400">Importa vídeo da galeria do iPhone e desenha linhas com o dedo</p>
+        </div>
+
+        <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 active:bg-emerald-400 text-slate-950 font-bold text-xs transition cursor-pointer shadow-lg shadow-emerald-500/20">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+          </svg>
+          Escolher Vídeo
+          <input id="swingVideoInput" type="file" accept="video/*" class="hidden">
+        </label>
+      </div>
+
+      <!-- Barra de Ferramentas -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5 bg-slate-950/80 border border-slate-800 rounded-xl p-2.5 text-xs">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button data-tool="line" class="draw-tool-btn px-2.5 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold cursor-pointer">
+            Linha
+          </button>
+          <button data-tool="circle" class="draw-tool-btn px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-300 font-semibold cursor-pointer">
+            Círculo
+          </button>
+          <select id="drawColorSelect" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-xs font-semibold text-slate-200 focus:outline-none">
+            <option value="#fbbf24">Amarelo</option>
+            <option value="#38bdf8">Azul</option>
+            <option value="#10b981">Verde</option>
+            <option value="#f43f5e">Vermelho</option>
+          </select>
+          <button id="undoDrawBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-800 active:bg-slate-700 text-slate-300 font-semibold cursor-pointer">
+            Desfazer
+          </button>
+          <button id="clearDrawBtn" class="px-2.5 py-1.5 rounded-lg bg-rose-950/60 active:bg-rose-900/70 text-rose-300 font-semibold cursor-pointer">
+            Limpar
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="videoPlayPauseBtn" class="px-3 py-1.5 rounded-lg bg-emerald-600 active:bg-emerald-500 text-white font-bold cursor-pointer">
+            Play/Pausa
+          </button>
+          <button id="prevFrameBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-800 active:bg-slate-700 text-slate-200 mono font-bold cursor-pointer">
+            &lt; Frame
+          </button>
+          <button id="nextFrameBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-800 active:bg-slate-700 text-slate-200 mono font-bold cursor-pointer">
+            Frame &gt;
+          </button>
+          <select id="videoSpeedSelect" class="bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 mono text-xs font-bold text-cyan-400 focus:outline-none">
+            <option value="1">1.0x</option>
+            <option value="0.5" selected>0.5x</option>
+            <option value="0.25">0.25x</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Contentor do Vídeo + Canvas -->
+      <div class="relative w-full bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden flex items-center justify-center min-h-[280px] sm:min-h-[380px]">
+        <div id="videoPlaceholder" class="text-center p-6 space-y-2">
+          <p class="text-sm font-bold text-slate-300">Nenhum vídeo selecionado</p>
+          <p class="text-xs text-slate-500 max-w-sm">
+            Toca em "Escolher Vídeo" para abrir um swing da galeria e traçar linhas de plano sobre a imagem.
+          </p>
+        </div>
+
+        <div id="videoWrapper" class="relative hidden max-w-full flex items-center justify-center">
+          <video id="swingVideoPlayer" class="max-h-[65vh] w-auto block" playsinline muted loop></video>
+          <canvas id="swingCanvas" class="absolute inset-0 w-full h-full cursor-crosshair"></canvas>
+        </div>
+      </div>
+
+      <div id="videoScrubberContainer" class="hidden flex items-center gap-3 bg-slate-950/80 border border-slate-800 rounded-xl px-3.5 py-2">
+        <span id="videoTimeDisplay" class="mono text-[11px] text-slate-400 w-24 shrink-0">0.00s / 0.00s</span>
+        <input id="videoScrubber" type="range" min="0" max="1000" value="0" class="flex-1">
+      </div>
+    </section>
+
+  </div>
+
+  <!-- BARRA DE NAVEGAÇÃO INFERIOR FIXA PARA IPHONE / MOBILE -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 border-t border-slate-800 backdrop-blur-lg bottom-nav">
+    <div class="grid grid-cols-5 h-16 max-w-lg mx-auto">
+      <button data-tab="caddy" class="mobile-tab-btn flex flex-col items-center justify-center gap-0.5 text-emerald-400 font-bold">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path d="M5 21V4l11 4-11 4"/>
+          <circle cx="17" cy="18" r="2.5"/>
+        </svg>
+        <span class="text-[9px] tracking-tight">Caddy</span>
+      </button>
+
+      <button data-tab="scorecard" class="mobile-tab-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 font-medium">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <rect x="4" y="3" width="16" height="18" rx="2"/>
+          <path d="M8 7h8M8 11h8M8 15h5"/>
+        </svg>
+        <span class="text-[9px] tracking-tight">Cartão</span>
+      </button>
+
+      <button data-tab="stats" class="mobile-tab-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 font-medium">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M18 20V10M12 20V4M6 20v-6"/>
+        </svg>
+        <span class="text-[9px] tracking-tight">Stats</span>
+      </button>
+
+      <button data-tab="tempo" class="mobile-tab-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 font-medium">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M12 3L5 21h14L12 3z"/>
+          <path d="M12 16l4-7"/>
+        </svg>
+        <span class="text-[9px] tracking-tight">Ritmo</span>
+      </button>
+
+      <button data-tab="video" class="mobile-tab-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 font-medium">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+        </svg>
+        <span class="text-[9px] tracking-tight">Vídeo</span>
+      </button>
+    </div>
+  </nav>
+
+  <footer class="hidden lg:block max-w-7xl w-full mx-auto mt-8 pt-4 border-t border-slate-800/60 text-center text-xs text-slate-500">
+    Desenvolvido e Desenhado por JFM &bull; Golf Studio Pro
+  </footer>
+
+  <script>
+    /* =========================================================================
+       NAVEGAÇÃO UNIFICADA (DESKTOP + IPHONE BOTTOM BAR)
+       ========================================================================= */
+    const desktopTabBtns = document.querySelectorAll('.tab-btn');
+    const mobileTabBtns = document.querySelectorAll('.mobile-tab-btn');
+    const tabSections = document.querySelectorAll('.tab-section');
+
+    function switchTab(target) {
+      if (target !== 'tempo') stopTempoLoop();
+
+      desktopTabBtns.forEach(b => {
+        if (b.dataset.tab === target) {
+          b.className = 'tab-btn px-3.5 py-2 rounded-xl bg-emerald-500 text-slate-950 font-bold text-xs transition cursor-pointer';
+        } else {
+          b.className = 'tab-btn px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs border border-slate-700 transition cursor-pointer';
+        }
+      });
+
+      mobileTabBtns.forEach(b => {
+        if (b.dataset.tab === target) {
+          b.className = 'mobile-tab-btn flex flex-col items-center justify-center gap-0.5 text-emerald-400 font-bold';
+        } else {
+          b.className = 'mobile-tab-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 font-medium';
+        }
+      });
+
+      tabSections.forEach(sec => {
+        if (sec.id === `section-${target}`) {
+          sec.classList.remove('hidden');
+          if (target === 'video') resizeCanvasOverlay();
+          if (target === 'stats') renderStats();
+        } else {
+          sec.classList.add('hidden');
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    desktopTabBtns.forEach(btn => btn.onclick = () => switchTab(btn.dataset.tab));
+    mobileTabBtns.forEach(btn => btn.onclick = () => switchTab(btn.dataset.tab));
+    document.querySelectorAll('.tab-jump-btn').forEach(btn => {
+      btn.onclick = () => switchTab(btn.dataset.tab);
+    });
+
+    /* =========================================================================
+       1. CADDY & MATRIZ DE DISTÂNCIAS
+       ========================================================================= */
+    const DEFAULT_BAG = [
+      { id: 'dr', name: 'Driver', dist: 225 },
+      { id: '3w', name: 'Madeira 3', dist: 205 },
+      { id: '4h', name: 'Híbrido 4', dist: 185 },
+      { id: '5i', name: 'Ferro 5', dist: 165 },
+      { id: '6i', name: 'Ferro 6', dist: 152 },
+      { id: '7i', name: 'Ferro 7', dist: 140 },
+      { id: '8i', name: 'Ferro 8', dist: 128 },
+      { id: '9i', name: 'Ferro 9', dist: 116 },
+      { id: 'pw', name: 'PW (46°)', dist: 105 },
+      { id: 'gw', name: 'GW (50°)', dist: 92 },
+      { id: 'sw', name: 'SW (54°)', dist: 80 },
+      { id: 'lw', name: 'LW (58°)', dist: 65 }
+    ];
+
+    let unit = 'm';
+    let bag = JSON.parse(localStorage.getItem('golf_studio_bag_v3')) || JSON.parse(JSON.stringify(DEFAULT_BAG));
+
+    function saveBag() {
+      localStorage.setItem('golf_studio_bag_v3', JSON.stringify(bag));
+    }
+
+    function formatDist(meters) {
+      const val = unit === 'm' ? Math.round(meters) : Math.round(meters * 1.09361);
+      return `${val} ${unit}`;
+    }
+
+    function renderBag() {
+      const grid = document.getElementById('bagGrid');
+      grid.innerHTML = '';
+
+      bag.forEach((club, idx) => {
+        const displayVal = unit === 'm' ? club.dist : Math.round(club.dist * 1.09361);
+        const card = document.createElement('div');
+        card.className = 'bg-slate-950/80 border border-slate-800 rounded-xl px-3 py-2.5 flex items-center justify-between gap-2';
+        card.innerHTML = `
+          <span class="text-xs font-bold text-slate-200">${club.name}</span>
+          <div class="flex items-center gap-1">
+            <input type="number" inputmode="numeric" min="20" max="350" value="${displayVal}" data-idx="${idx}"
+              class="club-dist-input w-16 bg-slate-900 border border-slate-700 rounded-lg px-2 py-1 text-right mono font-bold text-emerald-400 focus:outline-none focus:border-emerald-400">
+            <span class="text-[11px] text-slate-500 mono">${unit}</span>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+
+      document.querySelectorAll('.club-dist-input').forEach(input => {
+        input.onchange = (e) => {
+          const i = parseInt(e.target.dataset.idx, 10);
+          let val = parseInt(e.target.value, 10) || 100;
+          bag[i].dist = unit === 'm' ? val : Math.round(val / 1.09361);
+          saveBag();
+          updateCaddy();
+          renderWedgeMatrix();
+        };
+      });
+    }
+
+    function renderWedgeMatrix() {
+      const tbody = document.getElementById('wedgeMatrixBody');
+      const wedges = bag.filter(c => ['pw', 'gw', 'sw', 'lw'].includes(c.id));
+      tbody.innerHTML = '';
+
+      wedges.forEach(w => {
+        const d9 = formatDist(w.dist * 0.58);
+        const d1030 = formatDist(w.dist * 0.78);
+        const dFull = formatDist(w.dist);
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td class="py-3 px-3 font-sans font-bold text-slate-200">${w.name}</td>
+          <td class="py-3 px-2 text-center text-sky-300 font-semibold">${d9}</td>
+          <td class="py-3 px-2 text-center text-amber-300 font-semibold">${d1030}</td>
+          <td class="py-3 px-2 text-center text-emerald-300 font-bold">${dFull}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function updateCaddy() {
+      const targetMeters = parseInt(document.getElementById('targetDistSlider').value, 10);
+      const slopeMeters = parseInt(document.getElementById('slopeSlider').value, 10);
+      const windKmh = parseInt(document.getElementById('windSlider').value, 10);
+
+      document.getElementById('targetDistVal').textContent = formatDist(targetMeters);
+
+      const slopeEl = document.getElementById('slopeVal');
+      if (slopeMeters === 0) {
+        slopeEl.textContent = '0 m (Plano)';
+        slopeEl.className = 'mono text-sm font-extrabold text-cyan-400';
+      } else if (slopeMeters > 0) {
+        slopeEl.textContent = `+${slopeMeters} m (Subida)`;
+        slopeEl.className = 'mono text-sm font-extrabold text-amber-400';
+      } else {
+        slopeEl.textContent = `${slopeMeters} m (Descida)`;
+        slopeEl.className = 'mono text-sm font-extrabold text-emerald-400';
+      }
+
+      const windEl = document.getElementById('windVal');
+      if (windKmh === 0) {
+        windEl.textContent = '0 km/h';
+        windEl.className = 'mono text-sm font-extrabold text-slate-300';
+      } else if (windKmh > 0) {
+        windEl.textContent = `${windKmh} km/h Contra`;
+        windEl.className = 'mono text-sm font-extrabold text-rose-400';
+      } else {
+        windEl.textContent = `${Math.abs(windKmh)} km/h A favor`;
+        windEl.className = 'mono text-sm font-extrabold text-sky-400';
+      }
+
+      const slopeAdj = slopeMeters * 1.1;
+      const windFactor = windKmh >= 0 ? (windKmh * 0.0065) : (windKmh * 0.004);
+      const windAdj = targetMeters * windFactor;
+      const effectiveMeters = Math.max(15, targetMeters + slopeAdj + windAdj);
+      const diffMeters = Math.round(effectiveMeters - targetMeters);
+
+      document.getElementById('playsLikeDist').textContent = formatDist(effectiveMeters);
+      const adjBadge = document.getElementById('adjustmentBadge');
+      if (diffMeters === 0) {
+        adjBadge.textContent = 'Sem ajuste';
+      } else {
+        const sign = diffMeters > 0 ? '+' : '';
+        adjBadge.textContent = `${sign}${formatDist(diffMeters)} de ajuste`;
+      }
+
+      let bestClub = bag[bag.length - 1];
+      let minDiff = Infinity;
+
+      bag.forEach(c => {
+        const d = Math.abs(c.dist - effectiveMeters);
+        if (d < minDiff) {
+          minDiff = d;
+          bestClub = c;
+        }
+      });
+
+      const lw = bag.find(c => c.id === 'lw') || bag[bag.length - 1];
+      if (effectiveMeters < lw.dist * 0.92) {
+        const ratio = effectiveMeters / lw.dist;
+        const clockLabel = ratio <= 0.65 ? 'Swing 9h (Meio)' : 'Swing 10h30 (3/4)';
+        document.getElementById('recommendedClub').textContent = lw.name;
+        document.getElementById('recommendedShotType').textContent = `${clockLabel} • Full: ${formatDist(lw.dist)}`;
+      } else {
+        const pct = Math.round((effectiveMeters / bestClub.dist) * 100);
+        const swingNote = pct > 103 ? 'Swing firme (100%)' : pct < 94 ? 'Swing controlado (3/4)' : 'Full Swing (100%)';
+        document.getElementById('recommendedClub').textContent = bestClub.name;
+        document.getElementById('recommendedShotType').textContent = `${swingNote} • Carry base: ${formatDist(bestClub.dist)}`;
+      }
+    }
+
+    document.querySelectorAll('.step-adjust-btn').forEach(btn => {
+      btn.onclick = () => {
+        const slider = document.getElementById(btn.dataset.target);
+        if (!slider) return;
+        if (btn.dataset.set !== undefined) {
+          slider.value = btn.dataset.set;
+        } else {
+          const delta = parseInt(btn.dataset.delta, 10) || 0;
+          const min = parseInt(slider.min, 10);
+          const max = parseInt(slider.max, 10);
+          slider.value = Math.min(max, Math.max(min, parseInt(slider.value, 10) + delta));
+        }
+        updateCaddy();
+      };
+    });
+
+    document.getElementById('unitMetersBtn').onclick = () => {
+      unit = 'm';
+      document.getElementById('unitMetersBtn').className = 'px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-bold cursor-pointer';
+      document.getElementById('unitYardsBtn').className = 'px-3 py-1.5 rounded-lg text-slate-400 hover:text-white font-semibold cursor-pointer';
+      renderBag();
+      renderWedgeMatrix();
+      updateCaddy();
+    };
+
+    document.getElementById('unitYardsBtn').onclick = () => {
+      unit = 'yd';
+      document.getElementById('unitYardsBtn').className = 'px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-bold cursor-pointer';
+      document.getElementById('unitMetersBtn').className = 'px-3 py-1.5 rounded-lg text-slate-400 hover:text-white font-semibold cursor-pointer';
+      renderBag();
+      renderWedgeMatrix();
+      updateCaddy();
+    };
+
+    document.getElementById('targetDistSlider').oninput = updateCaddy;
+    document.getElementById('slopeSlider').oninput = updateCaddy;
+    document.getElementById('windSlider').oninput = updateCaddy;
+
+    document.getElementById('resetBagBtn').onclick = () => {
+      bag = JSON.parse(JSON.stringify(DEFAULT_BAG));
+      saveBag();
+      renderBag();
+      renderWedgeMatrix();
+      updateCaddy();
+    };
+
+    /* =========================================================================
+       2. SCORECARD TÁTIL & GUARDAR VOLTAS NO HISTÓRICO
+       ========================================================================= */
+    const DEFAULT_HOLES = [
+      { hole: 1,  par: 4, si: 7,  strokes: 0, putts: 2, fir: true },
+      { hole: 2,  par: 5, si: 13, strokes: 0, putts: 2, fir: true },
+      { hole: 3,  par: 3, si: 15, strokes: 0, putts: 2, fir: false },
+      { hole: 4,  par: 4, si: 3,  strokes: 0, putts: 2, fir: true },
+      { hole: 5,  par: 4, si: 9,  strokes: 0, putts: 2, fir: false },
+      { hole: 6,  par: 4, si: 1,  strokes: 0, putts: 2, fir: true },
+      { hole: 7,  par: 3, si: 17, strokes: 0, putts: 2, fir: false },
+      { hole: 8,  par: 5, si: 5,  strokes: 0, putts: 2, fir: true },
+      { hole: 9,  par: 4, si: 11, strokes: 0, putts: 2, fir: true },
+      { hole: 10, par: 4, si: 8,  strokes: 0, putts: 2, fir: true },
+      { hole: 11, par: 4, si: 4,  strokes: 0, putts: 2, fir: false },
+      { hole: 12, par: 3, si: 16, strokes: 0, putts: 2, fir: false },
+      { hole: 13, par: 5, si: 10, strokes: 0, putts: 2, fir: true },
+      { hole: 14, par: 4, si: 2,  strokes: 0, putts: 2, fir: true },
+      { hole: 15, par: 4, si: 12, strokes: 0, putts: 2, fir: false },
+      { hole: 16, par: 3, si: 18, strokes: 0, putts: 2, fir: false },
+      { hole: 17, par: 4, si: 6,  strokes: 0, putts: 2, fir: true },
+      { hole: 18, par: 5, si: 14, strokes: 0, putts: 2, fir: true }
+    ];
+
+    let scorecardData = JSON.parse(localStorage.getItem('golf_studio_scorecard_v3')) || JSON.parse(JSON.stringify(DEFAULT_HOLES));
+    let savedRounds = JSON.parse(localStorage.getItem('golf_studio_saved_rounds_v1')) || [];
+
+    // Preenche a data atual por defeito
+    const roundDateInput = document.getElementById('roundDateInput');
+    if (roundDateInput && !roundDateInput.value) {
+      const today = new Date();
+      roundDateInput.value = today.toISOString().split('T')[0];
+    }
+
+    function saveScorecard() {
+      localStorage.setItem('golf_studio_scorecard_v3', JSON.stringify(scorecardData));
+    }
+
+    function saveRoundsToStorage() {
+      localStorage.setItem('golf_studio_saved_rounds_v1', JSON.stringify(savedRounds));
+    }
+
+    function getStrokesReceived(hcp, si, numHoles) {
+      const effectiveHcp = numHoles === 9 ? Math.round(hcp / 2) : hcp;
+      if (effectiveHcp === 0) return 0;
+      if (effectiveHcp > 0) {
+        const base = Math.floor(effectiveHcp / 18);
+        const rem = effectiveHcp % 18;
+        return base + (si <= rem ? 1 : 0);
+      } else {
+        const absHcp = Math.abs(effectiveHcp);
+        const base = Math.floor(absHcp / 18);
+        const rem = absHcp % 18;
+        return -(base + ((19 - si) <= rem ? 1 : 0));
+      }
+    }
+
+    function renderScorecard() {
+      const numHoles = parseInt(document.getElementById('holesCountSelect').value, 10);
+      const hcp = parseInt(document.getElementById('playingHcpInput').value, 10) || 0;
+      const cardsContainer = document.getElementById('scorecardMobileCards');
+      cardsContainer.innerHTML = '';
+
+      let sumPar = 0;
+      let sumGross = 0;
+      let sumNet = 0;
+      let sumStb = 0;
+
+      for (let i = 0; i < numHoles; i++) {
+        const h = scorecardData[i];
+        const vant = getStrokesReceived(hcp, h.si, numHoles);
+        sumPar += h.par;
+
+        const hasScore = h.strokes > 0;
+        const net = hasScore ? (h.strokes - vant) : 0;
+        const stb = hasScore ? Math.max(0, 2 + (h.par - net)) : 0;
+        const isGir = hasScore && ((h.strokes - h.putts) <= (h.par - 2));
+
+        if (hasScore) {
+          sumGross += h.strokes;
+          sumNet += net;
+          sumStb += stb;
+        }
+
+        const card = document.createElement('div');
+        card.className = `rounded-2xl border p-3.5 space-y-3 transition ${
+          hasScore ? 'bg-slate-950/90 border-slate-700' : 'bg-slate-950/50 border-slate-800/80'
+        }`;
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between border-b border-slate-800/80 pb-2">
+            <div class="flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-slate-800 text-white mono text-xs font-extrabold flex items-center justify-center">
+                ${h.hole}
+              </span>
+              <div class="flex items-center gap-1.5 text-xs">
+                <span class="text-slate-400 font-semibold">Par</span>
+                <select data-idx="${i}" class="sc-par bg-slate-900 border border-slate-700 rounded-md px-1.5 py-0.5 text-slate-200 font-bold">
+                  <option value="3" ${h.par === 3 ? 'selected' : ''}>3</option>
+                  <option value="4" ${h.par === 4 ? 'selected' : ''}>4</option>
+                  <option value="5" ${h.par === 5 ? 'selected' : ''}>5</option>
+                </select>
+                <span class="text-slate-500 ml-1">SI</span>
+                <input type="number" inputmode="numeric" min="1" max="18" value="${h.si}" data-idx="${i}"
+                  class="sc-si w-11 bg-slate-900 border border-slate-700 rounded-md px-1 py-0.5 text-center mono text-slate-300">
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 mono text-xs">
+              <span class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 font-bold" title="Pancadas recebidas">
+                ${vant > 0 ? '+' + vant : vant}
+              </span>
+              <span class="px-2 py-0.5 rounded font-extrabold ${
+                !hasScore ? 'bg-slate-900 text-slate-500' : stb >= 3 ? 'bg-emerald-500/20 text-emerald-300' : stb === 2 ? 'bg-slate-800 text-white' : 'bg-rose-500/15 text-rose-300'
+              }">
+                ${hasScore ? stb + ' pts' : '-'}
+              </span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2 flex flex-col items-center">
+              <span class="text-[10px] uppercase font-bold text-slate-400 mb-1">Pancadas</span>
+              <div class="flex items-center gap-2">
+                <button type="button" data-idx="${i}" data-field="strokes" data-delta="-1"
+                  class="sc-step-btn w-9 h-9 rounded-lg bg-slate-800 active:bg-slate-700 text-white font-extrabold text-base border border-slate-700 cursor-pointer">-</button>
+                <span class="mono text-lg font-extrabold w-7 text-center ${hasScore ? 'text-white' : 'text-slate-600'}">
+                  ${hasScore ? h.strokes : '-'}
+                </span>
+                <button type="button" data-idx="${i}" data-field="strokes" data-delta="1"
+                  class="sc-step-btn w-9 h-9 rounded-lg bg-emerald-600 active:bg-emerald-500 text-white font-extrabold text-base cursor-pointer">+</button>
+              </div>
+            </div>
+
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-2 flex flex-col items-center">
+              <span class="text-[10px] uppercase font-bold text-slate-400 mb-1">Putts</span>
+              <div class="flex items-center gap-2">
+                <button type="button" data-idx="${i}" data-field="putts" data-delta="-1"
+                  class="sc-step-btn w-9 h-9 rounded-lg bg-slate-800 active:bg-slate-700 text-white font-extrabold text-base border border-slate-700 cursor-pointer">-</button>
+                <span class="mono text-lg font-extrabold w-7 text-center text-amber-400">
+                  ${h.putts}
+                </span>
+                <button type="button" data-idx="${i}" data-field="putts" data-delta="1"
+                  class="sc-step-btn w-9 h-9 rounded-lg bg-slate-800 active:bg-slate-700 text-white font-extrabold text-base border border-slate-700 cursor-pointer">+</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-xs pt-0.5">
+            ${h.par === 3
+              ? '<span class="text-[11px] text-slate-500">Par 3 (Sem FIR)</span>'
+              : `<button type="button" data-idx="${i}" class="sc-fir-toggle px-2.5 py-1 rounded-lg font-bold text-[11px] border transition cursor-pointer ${
+                  h.fir ? 'bg-sky-500/20 border-sky-500/50 text-sky-300' : 'bg-slate-900 border-slate-800 text-slate-500'
+                }">FIR: ${h.fir ? 'Sim ✓' : 'Não'}</button>`
+            }
+
+            <div class="flex items-center gap-3 mono text-[11px]">
+              <span class="${isGir ? 'text-emerald-400 font-bold' : 'text-slate-500'}">
+                GIR: ${hasScore ? (isGir ? 'Sim ✓' : 'Não') : '-'}
+              </span>
+              <span class="text-slate-400">Net: <strong class="text-amber-300">${hasScore ? net : '-'}</strong></span>
+            </div>
+          </div>
+        `;
+        cardsContainer.appendChild(card);
+      }
+
+      document.getElementById('scTotalPar').textContent = sumPar;
+      document.getElementById('scTotalGross').textContent = sumGross;
+      document.getElementById('scTotalNet').textContent = sumNet;
+      document.getElementById('scTotalStb').textContent = `${sumStb} pts`;
+
+      document.querySelectorAll('.sc-step-btn').forEach(btn => {
+        btn.onclick = () => {
+          const idx = parseInt(btn.dataset.idx, 10);
+          const field = btn.dataset.field;
+          const delta = parseInt(btn.dataset.delta, 10);
+          const holeObj = scorecardData[idx];
+
+          if (field === 'strokes') {
+            if (holeObj.strokes === 0 && delta > 0) {
+              holeObj.strokes = holeObj.par;
+            } else {
+              holeObj.strokes = Math.max(0, Math.min(15, holeObj.strokes + delta));
+            }
+          } else if (field === 'putts') {
+            holeObj.putts = Math.max(0, Math.min(8, holeObj.putts + delta));
+          }
+
+          saveScorecard();
+          renderScorecard();
+        };
+      });
+
+      document.querySelectorAll('.sc-fir-toggle').forEach(btn => {
+        btn.onclick = () => {
+          const idx = parseInt(btn.dataset.idx, 10);
+          scorecardData[idx].fir = !scorecardData[idx].fir;
+          saveScorecard();
+          renderScorecard();
+        };
+      });
+
+      document.querySelectorAll('.sc-par').forEach(el => {
+        el.onchange = (e) => {
+          scorecardData[e.target.dataset.idx].par = parseInt(e.target.value, 10);
+          saveScorecard();
+          renderScorecard();
+        };
+      });
+
+      document.querySelectorAll('.sc-si').forEach(el => {
+        el.onchange = (e) => {
+          scorecardData[e.target.dataset.idx].si = Math.min(18, Math.max(1, parseInt(e.target.value, 10) || 1));
+          saveScorecard();
+          renderScorecard();
+        };
+      });
+    }
+
+    document.getElementById('holesCountSelect').onchange = renderScorecard;
+    document.getElementById('playingHcpInput').onchange = renderScorecard;
+
+    // Guardar Volta para Estatísticas
+    document.getElementById('saveRoundBtn').onclick = () => {
+      const numHoles = parseInt(document.getElementById('holesCountSelect').value, 10);
+      const hcp = parseInt(document.getElementById('playingHcpInput').value, 10) || 0;
+      const courseName = (document.getElementById('courseNameInput').value || '').trim() || 'Campo Sem Nome';
+      const roundDate = document.getElementById('roundDateInput').value || new Date().toISOString().split('T')[0];
+
+      const playedHoles = scorecardData.slice(0, numHoles).filter(h => h.strokes > 0);
+      if (playedHoles.length === 0) {
+        alert('Introduz primeiro as pancadas em pelo menos um buraco antes de guardar a volta.');
+        return;
+      }
+
+      let totalPar = 0;
+      let totalGross = 0;
+      let totalNet = 0;
+      let totalStb = 0;
+      let totalPutts = 0;
+      let firHit = 0;
+      let firPossible = 0;
+      let girHit = 0;
+      let eaglesOrBetter = 0;
+      let birdies = 0;
+      let pars = 0;
+      let bogeys = 0;
+      let doublePlus = 0;
+
+      const holesSnapshot = [];
+
+      for (let i = 0; i < numHoles; i++) {
+        const h = scorecardData[i];
+        const vant = getStrokesReceived(hcp, h.si, numHoles);
+        const hasScore = h.strokes > 0;
+        const net = hasScore ? (h.strokes - vant) : 0;
+        const stb = hasScore ? Math.max(0, 2 + (h.par - net)) : 0;
+        const isGir = hasScore && ((h.strokes - h.putts) <= (h.par - 2));
+
+        if (hasScore) {
+          totalPar += h.par;
+          totalGross += h.strokes;
+          totalNet += net;
+          totalStb += stb;
+          totalPutts += h.putts;
+
+          if (h.par > 3) {
+            firPossible++;
+            if (h.fir) firHit++;
+          }
+          if (isGir) girHit++;
+
+          const diffToPar = h.strokes - h.par;
+          if (diffToPar <= -2) eaglesOrBetter++;
+          else if (diffToPar === -1) birdies++;
+          else if (diffToPar === 0) pars++;
+          else if (diffToPar === 1) bogeys++;
+          else doublePlus++;
+        }
+
+        holesSnapshot.push({ ...h });
+      }
+
+      const roundRecord = {
+        id: Date.now(),
+        course: courseName,
+        date: roundDate,
+        numHoles,
+        holesPlayed: playedHoles.length,
+        hcp,
+        totalPar,
+        totalGross,
+        totalNet,
+        totalStb,
+        totalPutts,
+        firHit,
+        firPossible,
+        girHit,
+        breakdown: { eaglesOrBetter, birdies, pars, bogeys, doublePlus },
+        holes: holesSnapshot
+      };
+
+      savedRounds.unshift(roundRecord);
+      saveRoundsToStorage();
+
+      const toast = document.getElementById('roundSavedToast');
+      document.getElementById('roundSavedMsg').textContent =
+        `✓ Volta em "${courseName}" (${roundDate}) guardada — ${totalGross} Gross / ${totalStb} pts!`;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 6000);
+    };
+
+    document.getElementById('resetScorecardBtn').onclick = () => {
+      scorecardData.forEach(h => { h.strokes = 0; h.putts = 2; });
+      saveScorecard();
+      renderScorecard();
+    };
+
+    document.getElementById('exportScorecardBtn').onclick = () => {
+      const numHoles = parseInt(document.getElementById('holesCountSelect').value, 10);
+      const hcp = parseInt(document.getElementById('playingHcpInput').value, 10) || 0;
+      const course = document.getElementById('courseNameInput').value || 'Campo';
+      const dateStr = document.getElementById('roundDateInput').value || '';
+
+      let csv = `Campo,${course}\nData,${dateStr}\nPlaying HCP,${hcp}\n\nBuraco,Par,SI,Vantagem,Gross,Putts,FIR,Net,Stableford\n`;
+      for (let i = 0; i < numHoles; i++) {
+        const h = scorecardData[i];
+        const vant = getStrokesReceived(hcp, h.si, numHoles);
+        const net = h.strokes > 0 ? (h.strokes - vant) : 0;
+        const stb = h.strokes > 0 ? Math.max(0, 2 + (h.par - net)) : 0;
+        const firTxt = h.par === 3 ? '-' : (h.fir ? 'Sim' : 'Nao');
+        csv += `${h.hole},${h.par},${h.si},${vant},${h.strokes},${h.putts},${firTxt},${net},${stb}\n`;
+      }
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `scorecard-${course.toLowerCase().replace(/\s+/g, '-')}-${dateStr}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    /* =========================================================================
+       3. ESTATÍSTICAS & HISTÓRICO DE VOLTAS
+       ========================================================================= */
+    function renderStats() {
+      const emptyEl = document.getElementById('statsEmptyState');
+      const contentEl = document.getElementById('statsContent');
+      const filterSelect = document.getElementById('statsCourseFilter');
+
+      // Atualiza lista de campos únicos no filtro
+      const currentFilter = filterSelect.value || 'ALL';
+      const uniqueCourses = [...new Set(savedRounds.map(r => r.course))];
+      filterSelect.innerHTML = `<option value="ALL">Todos os Campos (${savedRounds.length})</option>`;
+      uniqueCourses.forEach(c => {
+        const count = savedRounds.filter(r => r.course === c).length;
+        const opt = document.createElement('option');
+        opt.value = c;
+        opt.textContent = `${c} (${count})`;
+        if (c === currentFilter) opt.selected = true;
+        filterSelect.appendChild(opt);
+      });
+
+      const filtered = filterSelect.value === 'ALL'
+        ? savedRounds
+        : savedRounds.filter(r => r.course === filterSelect.value);
+
+      if (filtered.length === 0) {
+        emptyEl.classList.remove('hidden');
+        contentEl.classList.add('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      contentEl.classList.remove('hidden');
+
+      let totalHoles = 0;
+      let normGrossSum = 0;
+      let bestGross18 = Infinity;
+      let normStbSum = 0;
+      let bestStb18 = -Infinity;
+      let totalPutts = 0;
+      let totalFirHit = 0;
+      let totalFirPossible = 0;
+      let totalGirHit = 0;
+
+      let totEagles = 0, totBirdies = 0, totPars = 0, totBogeys = 0, totDoublePlus = 0;
+
+      filtered.forEach(r => {
+        const holes = r.holesPlayed || r.numHoles || 18;
+        const factor18 = 18 / holes;
+        const gross18 = Math.round(r.totalGross * factor18);
+        const stb18 = Math.round(r.totalStb * factor18);
+
+        totalHoles += holes;
+        normGrossSum += gross18;
+        if (gross18 < bestGross18) bestGross18 = gross18;
+
+        normStbSum += stb18;
+        if (stb18 > bestStb18) bestStb18 = stb18;
+
+        totalPutts += r.totalPutts;
+        totalFirHit += r.firHit;
+        totalFirPossible += r.firPossible;
+        totalGirHit += r.girHit;
+
+        if (r.breakdown) {
+          totEagles += r.breakdown.eaglesOrBetter || 0;
+          totBirdies += r.breakdown.birdies || 0;
+          totPars += r.breakdown.pars || 0;
+          totBogeys += r.breakdown.bogeys || 0;
+          totDoublePlus += r.breakdown.doublePlus || 0;
+        }
+      });
+
+      const count = filtered.length;
+      const avgGross = (normGrossSum / count).toFixed(1);
+      const avgStb = (normStbSum / count).toFixed(1);
+      const avgPuttsHole = (totalPutts / totalHoles).toFixed(2);
+      const avgPutts18 = ((totalPutts / totalHoles) * 18).toFixed(1);
+      const firPct = totalFirPossible > 0 ? Math.round((totalFirHit / totalFirPossible) * 100) : 0;
+      const girPct = totalHoles > 0 ? Math.round((totalGirHit / totalHoles) * 100) : 0;
+
+      document.getElementById('kpiRoundsCount').textContent = count;
+      document.getElementById('kpiHolesCount').textContent = `${totalHoles} buracos registados`;
+      document.getElementById('kpiAvgGross').textContent = avgGross;
+      document.getElementById('kpiBestGross').textContent = `Melhor (18b): ${bestGross18}`;
+      document.getElementById('kpiAvgStb').textContent = `${avgStb} pts`;
+      document.getElementById('kpiBestStb').textContent = `Recorde (18b): ${bestStb18} pts`;
+      document.getElementById('kpiAvgPuttsHole').textContent = avgPuttsHole;
+      document.getElementById('kpiAvgPuttsRound').textContent = `~${avgPutts18} por 18b`;
+
+      document.getElementById('kpiFirPct').textContent = `${firPct}%`;
+      document.getElementById('kpiFirBar').style.width = `${firPct}%`;
+      document.getElementById('kpiFirDetail').textContent = `${totalFirHit} / ${totalFirPossible} fairways`;
+
+      document.getElementById('kpiGirPct').textContent = `${girPct}%`;
+      document.getElementById('kpiGirBar').style.width = `${girPct}%`;
+      document.getElementById('kpiGirDetail').textContent = `${totalGirHit} / ${totalHoles} greens`;
+
+      // Gráfico de Evolução (até últimas 10 voltas em ordem cronológica)
+      const chartContainer = document.getElementById('statsChartContainer');
+      chartContainer.innerHTML = '';
+      const recentRounds = [...filtered].slice(0, 10).reverse();
+      const maxBarVal = Math.max(45, ...recentRounds.map(r => Math.round(r.totalStb * (18 / (r.holesPlayed || r.numHoles || 18)))));
+
+      recentRounds.forEach(r => {
+        const holes = r.holesPlayed || r.numHoles || 18;
+        const stb18 = Math.round(r.totalStb * (18 / holes));
+        const heightPct = Math.max(10, Math.round((stb18 / maxBarVal) * 100));
+        const shortDate = r.date ? r.date.slice(5) : '';
+
+        const col = document.createElement('div');
+        col.className = 'flex-1 flex flex-col items-center justify-end h-full gap-1 min-w-[24px]';
+        col.innerHTML = `
+          <span class="mono text-[10px] font-bold ${stb18 >= 36 ? 'text-emerald-400' : 'text-amber-300'}">${stb18}</span>
+          <div class="w-full max-w-[34px] rounded-t-lg transition-all ${
+            stb18 >= 36 ? 'bg-gradient-to-t from-emerald-600 to-emerald-400' : 'bg-gradient-to-t from-sky-700 to-sky-400'
+          }" style="height: ${heightPct}%" title="${r.course} (${r.date}): ${stb18} pts"></div>
+          <span class="mono text-[9px] text-slate-500 truncate max-w-full">${shortDate}</span>
+        `;
+        chartContainer.appendChild(col);
+      });
+
+      // Barras de Distribuição (Eagle, Birdie, Par, Bogey, Double+)
+      const distContainer = document.getElementById('scoreDistBars');
+      const distItems = [
+        { label: 'Eagle ou melhor', val: totEagles, color: 'bg-amber-400', text: 'text-amber-300' },
+        { label: 'Birdie (-1)', val: totBirdies, color: 'bg-emerald-400', text: 'text-emerald-300' },
+        { label: 'Par (0)', val: totPars, color: 'bg-sky-400', text: 'text-sky-300' },
+        { label: 'Bogey (+1)', val: totBogeys, color: 'bg-slate-400', text: 'text-slate-300' },
+        { label: 'Double Bogey+', val: totDoublePlus, color: 'bg-rose-500', text: 'text-rose-400' }
+      ];
+
+      distContainer.innerHTML = '';
+      distItems.forEach(item => {
+        const pct = totalHoles > 0 ? Math.round((item.val / totalHoles) * 100) : 0;
+        const row = document.createElement('div');
+        row.className = 'space-y-1';
+        row.innerHTML = `
+          <div class="flex justify-between text-[11px]">
+            <span class="font-semibold text-slate-300">${item.label}</span>
+            <span class="mono font-bold ${item.text}">${item.val} (${pct}%)</span>
+          </div>
+          <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+            <div class="h-full ${item.color} rounded-full" style="width: ${pct}%"></div>
+          </div>
+        `;
+        distContainer.appendChild(row);
+      });
+
+      // Lista de Cartões Guardados
+      const listEl = document.getElementById('savedRoundsList');
+      listEl.innerHTML = '';
+
+      filtered.forEach(r => {
+        const card = document.createElement('div');
+        card.className = 'bg-slate-950/80 border border-slate-800 rounded-2xl p-4 flex flex-col justify-between gap-3';
+        const rFirPct = r.firPossible > 0 ? Math.round((r.firHit / r.firPossible) * 100) : 0;
+        const rGirPct = r.holesPlayed > 0 ? Math.round((r.girHit / r.holesPlayed) * 100) : 0;
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-sm font-extrabold text-white">${r.course}</div>
+              <div class="mono text-[11px] text-slate-400">${r.date} &bull; ${r.holesPlayed} buracos &bull; HCP ${r.hcp}</div>
+            </div>
+            <div class="text-right mono">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-extrabold">
+                ${r.totalStb} pts
+              </span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-4 gap-2 bg-slate-900/90 border border-slate-800/80 rounded-xl p-2 text-center mono text-xs">
+            <div>
+              <span class="block text-[9px] text-slate-500 uppercase font-sans">Gross</span>
+              <strong class="text-white">${r.totalGross}</strong>
+            </div>
+            <div>
+              <span class="block text-[9px] text-slate-500 uppercase font-sans">Net</span>
+              <strong class="text-cyan-400">${r.totalNet}</strong>
+            </div>
+            <div>
+              <span class="block text-[9px] text-slate-500 uppercase font-sans">Putts</span>
+              <strong class="text-amber-400">${r.totalPutts}</strong>
+            </div>
+            <div>
+              <span class="block text-[9px] text-slate-500 uppercase font-sans">FIR / GIR</span>
+              <strong class="text-slate-200">${rFirPct}% / ${rGirPct}%</strong>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end gap-2 pt-1">
+            <button type="button" data-id="${r.id}" class="load-round-btn px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-sky-300 border border-slate-700 cursor-pointer">
+              Abrir no Cartão
+            </button>
+            <button type="button" data-id="${r.id}" class="delete-round-btn px-3 py-1.5 rounded-lg bg-rose-950/60 hover:bg-rose-900/70 text-xs font-semibold text-rose-300 border border-rose-800/60 cursor-pointer">
+              Eliminar
+            </button>
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+
+      document.querySelectorAll('.load-round-btn').forEach(btn => {
+        btn.onclick = () => {
+          const id = parseInt(btn.dataset.id, 10);
+          const found = savedRounds.find(item => item.id === id);
+          if (!found || !found.holes) return;
+
+          document.getElementById('courseNameInput').value = found.course;
+          document.getElementById('roundDateInput').value = found.date;
+          document.getElementById('holesCountSelect').value = String(found.numHoles || 18);
+          document.getElementById('playingHcpInput').value = found.hcp;
+
+          found.holes.forEach((h, idx) => {
+            if (scorecardData[idx]) scorecardData[idx] = { ...h };
+          });
+          saveScorecard();
+          renderScorecard();
+          switchTab('scorecard');
+        };
+      });
+
+      document.querySelectorAll('.delete-round-btn').forEach(btn => {
+        btn.onclick = () => {
+          const id = parseInt(btn.dataset.id, 10);
+          savedRounds = savedRounds.filter(item => item.id !== id);
+          saveRoundsToStorage();
+          renderStats();
+        };
+      });
+    }
+
+    document.getElementById('statsCourseFilter').onchange = renderStats;
+
+    document.getElementById('exportStatsJsonBtn').onclick = () => {
+      const blob = new Blob([JSON.stringify(savedRounds, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `golf-historico-voltas-${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    document.getElementById('importStatsJsonInput').onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (Array.isArray(parsed)) {
+            savedRounds = parsed;
+            saveRoundsToStorage();
+            renderStats();
+          } else {
+            alert('Ficheiro de histórico inválido.');
+          }
+        } catch (err) {
+          alert('Não foi possível ler o ficheiro JSON.');
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    /* =========================================================================
+       4. TREINADOR DE RITMO DE SWING (3:1 e 2:1)
+       ========================================================================= */
+    let golfAudioCtx = null;
+    let tempoRatio = 3;
+    let tempoInterval = null;
+    let tempoTimeouts = [];
+
+    function playTone(freq, duration, type = 'sine') {
+      if (!golfAudioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        golfAudioCtx = new AudioContext();
+      }
+      if (golfAudioCtx.state === 'suspended') golfAudioCtx.resume();
+
+      const now = golfAudioCtx.currentTime;
+      const osc = golfAudioCtx.createOscillator();
+      const gain = golfAudioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.55, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(golfAudioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function updateTempoLabels() {
+      const backFrames = parseInt(document.getElementById('tempoSpeedSelect').value, 10);
+      const downFrames = Math.round(backFrames / tempoRatio);
+      const backSec = backFrames / 30;
+      const downSec = downFrames / 30;
+      const totalSec = backSec + downSec;
+
+      document.getElementById('tempoSecondsLabel').textContent = `Total: ${totalSec.toFixed(2)}s`;
+      document.getElementById('phase2Time').textContent = `${backSec.toFixed(2)}s`;
+      document.getElementById('phase3Time').textContent = `${totalSec.toFixed(2)}s`;
+    }
+
+    function highlightPhase(phaseNum) {
+      ['phase1Card', 'phase2Card', 'phase3Card'].forEach((id, idx) => {
+        const el = document.getElementById(id);
+        if (idx + 1 === phaseNum) {
+          el.classList.add('tempo-active', 'border-emerald-400', 'bg-emerald-950/50');
+        } else {
+          el.classList.remove('tempo-active', 'border-emerald-400', 'bg-emerald-950/50');
+        }
+      });
+    }
+
+    function triggerSingleSwingTempo() {
+      const backFrames = parseInt(document.getElementById('tempoSpeedSelect').value, 10);
+      const downFrames = Math.round(backFrames / tempoRatio);
+      const backMs = (backFrames / 30) * 1000;
+      const downMs = (downFrames / 30) * 1000;
+
+      highlightPhase(1);
+      playTone(520, 0.12, 'triangle');
+
+      const t2 = setTimeout(() => {
+        highlightPhase(2);
+        playTone(680, 0.12, 'triangle');
+      }, backMs);
+
+      const t3 = setTimeout(() => {
+        highlightPhase(3);
+        playTone(1040, 0.16, 'sine');
+      }, backMs + downMs);
+
+      const tClear = setTimeout(() => highlightPhase(0), backMs + downMs + 350);
+      tempoTimeouts.push(t2, t3, tClear);
+    }
+
+    function stopTempoLoop() {
+      clearInterval(tempoInterval);
+      tempoInterval = null;
+      tempoTimeouts.forEach(clearTimeout);
+      tempoTimeouts = [];
+      highlightPhase(0);
+    }
+
+    document.getElementById('tempoStartBtn').onclick = () => {
+      stopTempoLoop();
+      const backFrames = parseInt(document.getElementById('tempoSpeedSelect').value, 10);
+      const downFrames = Math.round(backFrames / tempoRatio);
+      const cycleMs = ((backFrames + downFrames) / 30) * 1000 + 1300;
+
+      triggerSingleSwingTempo();
+      tempoInterval = setInterval(triggerSingleSwingTempo, cycleMs);
+    };
+
+    document.getElementById('tempoStopBtn').onclick = stopTempoLoop;
+
+    document.getElementById('modeLongBtn').onclick = () => {
+      tempoRatio = 3;
+      document.getElementById('modeLongBtn').className = 'py-2.5 px-3 rounded-lg bg-emerald-500/20 border border-emerald-500 text-emerald-300 font-bold text-xs cursor-pointer';
+      document.getElementById('modePuttBtn').className = 'py-2.5 px-3 rounded-lg bg-slate-900 border border-slate-700 text-slate-400 font-semibold text-xs cursor-pointer';
+      updateTempoLabels();
+    };
+
+    document.getElementById('modePuttBtn').onclick = () => {
+      tempoRatio = 2;
+      document.getElementById('modePuttBtn').className = 'py-2.5 px-3 rounded-lg bg-emerald-500/20 border border-emerald-500 text-emerald-300 font-bold text-xs cursor-pointer';
+      document.getElementById('modeLongBtn').className = 'py-2.5 px-3 rounded-lg bg-slate-900 border border-slate-700 text-slate-400 font-semibold text-xs cursor-pointer';
+      updateTempoLabels();
+    };
+
+    document.getElementById('tempoSpeedSelect').onchange = updateTempoLabels;
+
+    /* =========================================================================
+       5. ANALISADOR DE VÍDEO DE SWING + DESENHO TÁTIL
+       ========================================================================= */
+    const videoPlayer = document.getElementById('swingVideoPlayer');
+    const swingCanvas = document.getElementById('swingCanvas');
+    const ctx = swingCanvas.getContext('2d');
+    const scrubber = document.getElementById('videoScrubber');
+
+    let currentTool = 'line';
+    let shapes = [];
+    let isDrawingShape = false;
+    let currentShape = null;
+
+    function resizeCanvasOverlay() {
+      if (!videoPlayer.videoWidth) return;
+      swingCanvas.width = videoPlayer.clientWidth;
+      swingCanvas.height = videoPlayer.clientHeight;
+      redrawShapes();
+    }
+
+    window.addEventListener('resize', resizeCanvasOverlay);
+
+    function redrawShapes() {
+      ctx.clearRect(0, 0, swingCanvas.width, swingCanvas.height);
+      const allShapes = currentShape ? [...shapes, currentShape] : shapes;
+
+      allShapes.forEach(s => {
+        ctx.strokeStyle = s.color;
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+
+        if (s.type === 'line') {
+          ctx.moveTo(s.x1 * swingCanvas.width, s.y1 * swingCanvas.height);
+          ctx.lineTo(s.x2 * swingCanvas.width, s.y2 * swingCanvas.height);
+        } else if (s.type === 'circle') {
+          const cx = s.x1 * swingCanvas.width;
+          const cy = s.y1 * swingCanvas.height;
+          const ex = s.x2 * swingCanvas.width;
+          const ey = s.y2 * swingCanvas.height;
+          const r = Math.hypot(ex - cx, ey - cy);
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        }
+        ctx.stroke();
+      });
+    }
+
+    function getNormCoords(e) {
+      const rect = swingCanvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: Math.max(0, Math.min(1, (clientX - rect.left) / rect.width)),
+        y: Math.max(0, Math.min(1, (clientY - rect.top) / rect.height))
+      };
+    }
+
+    function startDraw(e) {
+      e.preventDefault();
+      const pos = getNormCoords(e);
+      isDrawingShape = true;
+      currentShape = {
+        type: currentTool,
+        color: document.getElementById('drawColorSelect').value,
+        x1: pos.x,
+        y1: pos.y,
+        x2: pos.x,
+        y2: pos.y
+      };
+      redrawShapes();
+    }
+
+    function moveDraw(e) {
+      if (!isDrawingShape || !currentShape) return;
+      e.preventDefault();
+      const pos = getNormCoords(e);
+      currentShape.x2 = pos.x;
+      currentShape.y2 = pos.y;
+      redrawShapes();
+    }
+
+    function endDraw() {
+      if (!isDrawingShape || !currentShape) return;
+      isDrawingShape = false;
+      shapes.push(currentShape);
+      currentShape = null;
+      redrawShapes();
+    }
+
+    swingCanvas.addEventListener('mousedown', startDraw);
+    swingCanvas.addEventListener('mousemove', moveDraw);
+    window.addEventListener('mouseup', endDraw);
+    swingCanvas.addEventListener('touchstart', startDraw, { passive: false });
+    swingCanvas.addEventListener('touchmove', moveDraw, { passive: false });
+    window.addEventListener('touchend', endDraw);
+
+    document.querySelectorAll('.draw-tool-btn').forEach(btn => {
+      btn.onclick = () => {
+        currentTool = btn.dataset.tool;
+        document.querySelectorAll('.draw-tool-btn').forEach(b => {
+          if (b.dataset.tool === currentTool) {
+            b.className = 'draw-tool-btn px-2.5 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold cursor-pointer';
+          } else {
+            b.className = 'draw-tool-btn px-2.5 py-1.5 rounded-lg bg-slate-800 text-slate-300 font-semibold cursor-pointer';
+          }
+        });
+      };
+    });
+
+    document.getElementById('undoDrawBtn').onclick = () => {
+      shapes.pop();
+      redrawShapes();
+    };
+
+    document.getElementById('clearDrawBtn').onclick = () => {
+      shapes = [];
+      redrawShapes();
+    };
+
+    document.getElementById('swingVideoInput').onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      videoPlayer.src = url;
+      videoPlayer.playbackRate = parseFloat(document.getElementById('videoSpeedSelect').value);
+
+      document.getElementById('videoPlaceholder').classList.add('hidden');
+      document.getElementById('videoWrapper').classList.remove('hidden');
+      document.getElementById('videoScrubberContainer').classList.remove('hidden');
+      document.getElementById('videoScrubberContainer').classList.add('flex');
+
+      videoPlayer.onloadedmetadata = () => {
+        resizeCanvasOverlay();
+        videoPlayer.play();
+      };
+    };
+
+    document.getElementById('videoPlayPauseBtn').onclick = () => {
+      if (!videoPlayer.src) return;
+      if (videoPlayer.paused) videoPlayer.play();
+      else videoPlayer.pause();
+    };
+
+    document.getElementById('prevFrameBtn').onclick = () => {
+      if (!videoPlayer.src) return;
+      videoPlayer.pause();
+      videoPlayer.currentTime = Math.max(0, videoPlayer.currentTime - (1 / 30));
+    };
+
+    document.getElementById('nextFrameBtn').onclick = () => {
+      if (!videoPlayer.src) return;
+      videoPlayer.pause();
+      videoPlayer.currentTime = Math.min(videoPlayer.duration || 0, videoPlayer.currentTime + (1 / 30));
+    };
+
+    document.getElementById('videoSpeedSelect').onchange = (e) => {
+      videoPlayer.playbackRate = parseFloat(e.target.value);
+    };
+
+    videoPlayer.ontimeupdate = () => {
+      if (!videoPlayer.duration) return;
+      scrubber.value = Math.round((videoPlayer.currentTime / videoPlayer.duration) * 1000);
+      document.getElementById('videoTimeDisplay').textContent =
+        `${videoPlayer.currentTime.toFixed(2)}s / ${videoPlayer.duration.toFixed(2)}s`;
+    };
+
+    scrubber.oninput = (e) => {
+      if (!videoPlayer.duration) return;
+      videoPlayer.currentTime = (parseInt(e.target.value, 10) / 1000) * videoPlayer.duration;
+    };
+
+    // Inicializar todas as vistas
+    renderBag();
+    renderWedgeMatrix();
+    updateCaddy();
+    renderScorecard();
+    renderStats();
+    updateTempoLabels();
+  </script>
+</body>
+</html>
 
