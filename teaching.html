@@ -476,6 +476,31 @@
             font-weight: bold;
         }
 
+        .calendar-link-wrap {
+            margin-bottom: 1.25rem;
+        }
+
+        .calendar-link-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background-color: #f0f9ff;
+            color: var(--secondary);
+            border: 1px solid #bae6fd;
+            text-decoration: none;
+            padding: 0.5rem 0.9rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+        }
+
+        .calendar-link-btn:hover {
+            background-color: #e0f2fe;
+            border-color: var(--secondary);
+            color: var(--primary);
+        }
+
         .course-footer {
             border-top: 1px solid #f1f5f9;
             padding-top: 1rem;
@@ -806,6 +831,11 @@
                             <li>Magnetic materials, magnetization, and auxiliary field H</li>
                             <li>Electrodynamics: Faraday's induction and Maxwell's equations</li>
                         </ul>
+                        <div class="calendar-link-wrap">
+                            <a href="campo-eletromagnetico.html" class="calendar-link-btn">
+                                📅 Calendário Interativo (2026/27 — 2.º Semestre) &rarr;
+                            </a>
+                        </div>
                     </div>
                     <div class="course-footer">
                         <span class="course-meta-text">Theoretical Physics</span>
@@ -852,54 +882,12 @@
                     In physics education, mathematical formalism and physical intuition must evolve in tandem. My objective across all levels of instruction is to help students transcend formula memorization and develop <strong>independent physical insight</strong>: the capacity to look at a complex phenomenon, construct a simplified model, identify the governing symmetries and conservation laws, and critically appraise analytical approximations.
                 </p>
                 <p>
-                    Whether introducing wave propagation, thermal processes, and electromagnetism in <em>Fundamentos de Física</em>, establishing vector calculus rigor in <em>Campo Eletromagnético</em>, or decomposing complex vibrations into normal modes in <em>Ondas</em>, I emphasize physics as a unified and harmonious discipline. Students are encouraged to cultivate analytical discipline, curiosity, and clarity in their scientific communication.
+                    Whether introducing wave propagation, thermal processes, and electromagnetism in <em>Fundamentos de Física</em>, establishing
                 </p>
             </div>
         </section>
 
-        <!-- Secção 3: Orientação e Mentoria -->
-        <section class="section-block" id="supervision">
-            <h2 class="section-title">Mentoring &amp; Student Supervision</h2>
-            <div class="supervision-grid">
-                <div class="supervision-card">
-                    <h4>Postdoctoral Fellows</h4>
-                    <p>Guidance in complex network theory, non-equilibrium phase transitions, and collaborative high-impact research within the Associated Laboratory i3N-Aveiro.</p>
-                </div>
-                <div class="supervision-card">
-                    <h4>Doctoral Dissertations (PhD)</h4>
-                    <p>Supervising doctoral theses addressing percolation, multiplex network dynamics, and critical phenomena in interconnected physical systems.</p>
-                </div>
-                <div class="supervision-card">
-                    <h4>Master's Theses (MSc) &amp; Research Fellowships</h4>
-                    <p>Mentoring graduate and undergraduate students in statistical mechanics, theoretical modeling, and scientific computing.</p>
-                </div>
-            </div>
-        </section>
-
     </main>
-
-    <!-- Footer -->
-    <footer>
-        <p>&copy; 2026 José Fernando Mendes </p>
-    </footer>
-
-    <!-- Mobile Navigation Toggle Script -->
-    <script>
-        const navToggle = document.querySelector('.nav-toggle');
-        const navMenu = document.querySelector('.nav-menu');
-
-        if (navToggle && navMenu) {
-            navToggle.addEventListener('click', () => {
-                navMenu.classList.toggle('nav-open');
-            });
-
-            navMenu.querySelectorAll('a').forEach(link => {
-                link.addEventListener('click', () => {
-                    navMenu.classList.remove('nav-open');
-                });
-            });
-        }
-    </script>
 
 </body>
 </html>
