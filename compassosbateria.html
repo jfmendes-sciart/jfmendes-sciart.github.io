@@ -1,1 +1,1233 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Estúdio de Compassos na Bateria — Partitura e Áudio Sincronizado</title>
+  <style>
+    :root {
+      --bg-paper: #F4EFE6;
+      --card-bg: #FAF8F5;
+      --ink-dark: #1E1E1E;
+      --ink-muted: #5A5650;
+      --border-soft: #E0D8CA;
+      --teal: #2C6E9B;
+      --teal-light: #E4F0F7;
+      --orange: #D97736;
+      --orange-light: #FAEDE3;
+      --playhead: #0F5288;
+      --shadow-sm: 0 2px 8px rgba(30, 30, 30, 0.06);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-paper);
+      color: var(--ink-dark);
+      line-height: 1.5;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    header {
+      text-align: center;
+      padding: 8px 0 4px;
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+    }
+
+    header p {
+      color: var(--ink-muted);
+      font-size: 0.95rem;
+      margin-top: 4px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Seletor de Compassos */
+    .rhythm-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 8px;
+    }
+
+    .rhythm-btn {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 9px 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .rhythm-btn:hover {
+      border-color: var(--teal);
+      transform: translateY(-1px);
+    }
+
+    .rhythm-btn.active {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(44, 110, 155, 0.25);
+    }
+
+    .rhythm-btn .sig {
+      font-weight: 800;
+      font-size: 1rem;
+    }
+
+    .rhythm-btn .sub {
+      font-size: 0.78rem;
+      opacity: 0.85;
+    }
+
+    /* Controles de Reprodução */
+    .transport-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .play-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      background: var(--teal);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 22px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.15s;
+    }
+
+    .btn-primary:hover {
+      background: #23587D;
+    }
+
+    .btn-primary.playing {
+      background: var(--orange);
+    }
+
+    .btn-primary.playing:hover {
+      background: #BE6327;
+    }
+
+    .btn-secondary {
+      background: #FFFFFF;
+      color: var(--ink-dark);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--ink-dark);
+    }
+
+    .bpm-control {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #FFFFFF;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-soft);
+    }
+
+    .bpm-control label {
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .bpm-control input[type="range"] {
+      width: 130px;
+      accent-color: var(--teal);
+      cursor: pointer;
+    }
+
+    .bpm-value {
+      font-variant-numeric: tabular-nums;
+      font-weight: 800;
+      color: var(--teal);
+      min-width: 64px;
+    }
+
+    .toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1.5px solid var(--border-soft);
+      background: #FFFFFF;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-pill.active {
+      border-color: var(--teal);
+      background: var(--teal-light);
+      color: var(--teal);
+    }
+
+    /* Info do Compasso */
+    .rhythm-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+
+    .rhythm-title h2 {
+      font-size: 1.3rem;
+      font-weight: 800;
+    }
+
+    .rhythm-title p {
+      color: var(--ink-muted);
+      font-size: 0.9rem;
+    }
+
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .badge {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .badge-teal {
+      background: var(--teal-light);
+      color: var(--teal);
+    }
+
+    .badge-orange {
+      background: var(--orange-light);
+      color: var(--orange);
+    }
+
+    /* Partitura SVG */
+    .staff-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 12px 8px;
+    }
+
+    svg#staffSvg {
+      width: 100%;
+      min-width: 720px;
+      height: auto;
+      display: block;
+    }
+
+    /* Sequenciador Interativo */
+    .sequencer-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--ink-muted);
+    }
+
+    .seq-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-x: auto;
+    }
+
+    .seq-row {
+      display: grid;
+      align-items: center;
+      gap: 6px;
+      min-width: 680px;
+    }
+
+    .seq-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      width: 115px;
+    }
+
+    .seq-cells {
+      display: grid;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .seq-cell {
+      height: 36px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-soft);
+      background: #FFFFFF;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      transition: transform 0.08s, background 0.12s;
+      user-select: none;
+    }
+
+    .seq-cell:hover {
+      border-color: var(--ink-dark);
+    }
+
+    .seq-cell.group-0 {
+      border-bottom: 3px solid var(--teal);
+    }
+
+    .seq-cell.group-1 {
+      border-bottom: 3px solid var(--orange);
+    }
+
+    .seq-cell.active-hit.group-0 {
+      background: var(--teal);
+      color: #FFFFFF;
+      border-color: var(--teal);
+    }
+
+    .seq-cell.active-hit.group-1 {
+      background: var(--orange);
+      color: #FFFFFF;
+      border-color: var(--orange);
+    }
+
+    .seq-cell.accent-hit {
+      box-shadow: inset 0 0 0 2px #1E1E1E;
+    }
+
+    .seq-cell.ghost-hit {
+      opacity: 0.65;
+      font-style: italic;
+    }
+
+    .seq-cell.current-step {
+      outline: 3px solid var(--playhead);
+      outline-offset: 1px;
+      transform: scale(1.04);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      margin-top: 12px;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Partitura &amp; Metrónomo de Bateria</h1>
+      <p>Escolhe um compasso, acompanha a barra de leitura na pauta e ouve as acentuações do bombo e da tarola</p>
+    </header>
+
+    <!-- Seletor de Ritmos -->
+    <section class="card">
+      <div class="rhythm-grid" id="rhythmSelector"></div>
+    </section>
+
+    <!-- Barra de Transporte e Misturador -->
+    <section class="card transport-bar">
+      <div class="play-controls">
+        <button id="playBtn" class="btn-primary">▶ Tocar</button>
+        <button id="resetBtn" class="btn-secondary">↺ Repor Padrão</button>
+      </div>
+
+      <div class="bpm-control">
+        <label for="bpmSlider">Andamento:</label>
+        <input type="range" id="bpmSlider" min="50" max="180" value="105" />
+        <span class="bpm-value" id="bpmDisplay">105 BPM</span>
+      </div>
+
+      <div class="toggles">
+        <label class="toggle-pill active" id="toggleHat">
+          <input type="checkbox" checked hidden /> Prato (Hi-Hat)
+        </label>
+        <label class="toggle-pill active" id="toggleSnare">
+          <input type="checkbox" checked hidden /> Tarola
+        </label>
+        <label class="toggle-pill active" id="toggleKick">
+          <input type="checkbox" checked hidden /> Bombo
+        </label>
+        <label class="toggle-pill" id="toggleClick">
+          <input type="checkbox" hidden /> Clique Subdivisão
+        </label>
+      </div>
+    </section>
+
+    <!-- Pauta Visual Sincronizada -->
+    <section class="card">
+      <div class="rhythm-header">
+        <div class="rhythm-title">
+          <h2 id="infoTitle">3/4 — Compasso Simples (Ternário)</h2>
+          <p id="infoDesc">Sente-se a 3 tempos (Valsa): 1 - 2 - 3 • Exemplo: Valsa / 'Manic Depression' (Jimi Hendrix)</p>
+        </div>
+        <div class="badges">
+          <span class="badge badge-teal" id="badgeGroups">Agrupamento: 2 + 2 + 2</span>
+          <span class="badge badge-orange" id="badgeFeel">3 tempos binários</span>
+        </div>
+      </div>
+
+      <div class="staff-wrapper">
+        <svg id="staffSvg" viewBox="0 0 920 225" xmlns="http://www.w3.org/2000/svg"></svg>
+      </div>
+
+      <div class="legend">
+        <span><i class="dot" style="background: var(--teal);"></i> Bloco de subdivisão A</span>
+        <span><i class="dot" style="background: var(--orange);"></i> Bloco de subdivisão B (alternado)</span>
+        <span><strong>&gt;</strong> Acento forte</span>
+        <span><strong>(o)</strong> Nota fantasma (ghost note)</span>
+      </div>
+    </section>
+
+    <!-- Sequenciador Editável -->
+    <section class="card">
+      <div class="sequencer-title">
+        <span>Grelha Interativa (clica nas células para ativar, acentuar &gt; ou silenciar notas)</span>
+        <span id="stepIndicator">Passo: —</span>
+      </div>
+      <div class="seq-grid" id="sequencerGrid"></div>
+    </section>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. DEFINIÇÃO DOS COMPASSOS E PADRÕES
+    // ==========================================
+    // Valores das células: 0 = silêncio, 1 = toque normal, 2 = acento (>), 3 = nota fantasma (ghost)
+    const RHYTHMS = [
+      {
+        id: '3_4',
+        sigTop: '3',
+        sigBottom: '4',
+        label: '3/4 Simples',
+        sub: 'Valsa (2+2+2)',
+        title: '3/4 — Compasso Simples (Ternário)',
+        desc: "Sente-se a 3 tempos binários: 1 e 2 e 3 e • Ex.: Valsa / 'Manic Depression' (Jimi Hendrix)",
+        feel: '3 tempos binários',
+        groups: [2, 2, 2],
+        defaultBpm: 105,
+        counts: ['1', 'e', '2', 'e', '3', 'e'],
+        hat:   [2, 1, 2, 1, 2, 1],
+        snare: [0, 0, 2, 0, 2, 0],
+        kick:  [2, 0, 0, 0, 0, 0]
+      },
+      {
+        id: '6_8',
+        sigTop: '6',
+        sigBottom: '8',
+        label: '6/8 Composto',
+        sub: 'Balada / Blues (3+3)',
+        title: '6/8 — Compasso Composto (Binário)',
+        desc: "Sente-se a 2 tempos ternários: [1 2 3] [4 5 6] • Ex.: 'We Are the Champions' (Queen)",
+        feel: '2 tempos ternários',
+        groups: [3, 3],
+        defaultBpm: 96,
+        counts: ['1', '2', '3', '4', '5', '6'],
+        hat:   [2, 1, 1, 2, 1, 1],
+        snare: [0, 0, 0, 2, 0, 0],
+        kick:  [2, 0, 0, 0, 0, 1]
+      },
+      {
+        id: '4_4',
+        sigTop: '4',
+        sigBottom: '4',
+        label: '4/4 Simples',
+        sub: 'Rock / Pop (2+2+2+2)',
+        title: '4/4 — Compasso Simples (Regular)',
+        desc: "Backbeat clássico com bombo no 1 e 3 e tarola no 2 e 4 • Ex.: 'Billie Jean' / 'Back In Black'",
+        feel: '4 tempos iguais',
+        groups: [2, 2, 2, 2],
+        defaultBpm: 112,
+        counts: ['1', 'e', '2', 'e', '3', 'e', '4', 'e'],
+        hat:   [2, 1, 2, 1, 2, 1, 2, 1],
+        snare: [0, 0, 2, 0, 0, 0, 2, 0],
+        kick:  [2, 0, 0, 0, 2, 0, 0, 0]
+      },
+      {
+        id: '8_8',
+        sigTop: '8',
+        sigBottom: '8',
+        label: '8/8 Assimétrico',
+        sub: 'Tresillo (3+3+2)',
+        title: '8/8 — Compasso Assimétrico (Tresillo)',
+        desc: "Acentos sincopados em 3 + 3 + 2 (colcheias 1, 4 e 7) • Ex.: 'Clocks' (Coldplay)",
+        feel: 'Sincopado (3+3+2)',
+        groups: [3, 3, 2],
+        defaultBpm: 118,
+        counts: ['1', '2', '3', '4', '5', '6', '7', '8'],
+        hat:   [2, 1, 1, 2, 1, 1, 2, 1],
+        snare: [0, 0, 3, 2, 0, 3, 0, 0],
+        kick:  [2, 0, 0, 0, 0, 0, 2, 0]
+      },
+      {
+        id: '5_4',
+        sigTop: '5',
+        sigBottom: '4',
+        label: '5/4 Jazz',
+        sub: 'Ímpar (3+2 semínimas)',
+        title: '5/4 — Compasso Ímpar (Jazz Clássico)',
+        desc: "Divisão em 3 + 2 tempos largos • Ex.: 'Take Five' (Dave Brubeck Quartet)",
+        feel: 'Assimétrico (3+2)',
+        groups: [3, 2],
+        defaultBpm: 115,
+        counts: ['1', '2', '3', '4', '5'],
+        hat:   [2, 1, 2, 2, 1],
+        snare: [0, 3, 2, 0, 2],
+        kick:  [2, 0, 0, 2, 0]
+      },
+      {
+        id: '7_8',
+        sigTop: '7',
+        sigBottom: '8',
+        label: '7/8 Prog/Fusion',
+        sub: 'Ímpar (2+2+3)',
+        title: '7/8 — Compasso Ímpar (Prog / Fusion)',
+        desc: "Dois passos curtos e um passo longo no fim (2 + 2 + 3) • Ex.: 'Money' (Pink Floyd)",
+        feel: 'Assimétrico (2+2+3)',
+        groups: [2, 2, 3],
+        defaultBpm: 120,
+        counts: ['1', '2', '3', '4', '5', '6', '7'],
+        hat:   [2, 1, 2, 1, 2, 1, 1],
+        snare: [0, 0, 2, 0, 0, 3, 0],
+        kick:  [2, 0, 0, 0, 2, 0, 0]
+      },
+      {
+        id: '9_8_aksak',
+        sigTop: '9',
+        sigBottom: '8',
+        label: '9/8 Jazz/Balcãs',
+        sub: 'Aksak (2+2+2+3)',
+        title: '9/8 — Compasso Assimétrico (2 + 2 + 2 + 3)',
+        desc: "Três grupos binários seguidos de um grupo ternário • Ex.: 'Blue Rondo à la Turk'",
+        feel: 'Assimétrico (2+2+2+3)',
+        groups: [2, 2, 2, 3],
+        defaultBpm: 125,
+        counts: ['1', '2', '3', '4', '5', '6', '7', '8', '9'],
+        hat:   [2, 1, 2, 1, 2, 1, 2, 1, 1],
+        snare: [0, 0, 2, 0, 0, 0, 2, 0, 0],
+        kick:  [2, 0, 0, 0, 2, 0, 0, 0, 1]
+      },
+      {
+        id: '9_8_comp',
+        sigTop: '9',
+        sigBottom: '8',
+        label: '9/8 Valsa Comp.',
+        sub: 'Ternário (3+3+3)',
+        title: '9/8 — Compasso Composto Regular (3 + 3 + 3)',
+        desc: "Três tempos ternários iguais (valsa com balanço shuffle) • Ex.: 'Down to the Waterline'",
+        feel: '3 tempos ternários',
+        groups: [3, 3, 3],
+        defaultBpm: 110,
+        counts: ['1', '2', '3', '4', '5', '6', '7', '8', '9'],
+        hat:   [2, 1, 1, 2, 1, 1, 2, 1, 1],
+        snare: [0, 0, 0, 2, 0, 0, 2, 0, 0],
+        kick:  [2, 0, 0, 0, 0, 0, 0, 0, 0]
+      },
+      {
+        id: '12_8',
+        sigTop: '12',
+        sigBottom: '8',
+        label: '12/8 Shuffle',
+        sub: 'Blues / Jazz (3+3+3+3)',
+        title: '12/8 — Compasso Composto (Shuffle / Blues)',
+        desc: "Quatro tempos ternários: [1 2 3] [4 5 6] [7 8 9] [10 11 12] • Ex.: 'The Thrill Is Gone'",
+        feel: '4 tempos ternários',
+        groups: [3, 3, 3, 3],
+        defaultBpm: 100,
+        counts: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'],
+        hat:   [2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1],
+        snare: [0, 0, 0, 2, 0, 3, 0, 0, 0, 2, 0, 3],
+        kick:  [2, 0, 0, 0, 0, 0, 2, 0, 1, 0, 0, 0]
+      },
+      {
+        id: '11_8_a',
+        sigTop: '11',
+        sigBottom: '8',
+        label: '11/8 (3+3+3+2)',
+        sub: '12/8 encurtado',
+        title: '11/8 — Divisão 3 + 3 + 3 + 2',
+        desc: "Soa como um 12/8 a que falta a última colcheia • Ex.: 'Whipping Post' (Allman Brothers)",
+        feel: 'Ímpar longo (3+3+3+2)',
+        groups: [3, 3, 3, 2],
+        defaultBpm: 118,
+        counts: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11'],
+        hat:   [2, 1, 1, 2, 1, 1, 2, 1, 1, 2, 1],
+        snare: [0, 0, 0, 2, 0, 0, 0, 0, 0, 2, 0],
+        kick:  [2, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0]
+      },
+      {
+        id: '11_8_b',
+        sigTop: '11',
+        sigBottom: '8',
+        label: '11/8 (4+4+3)',
+        sub: '4/4 + 3/8',
+        title: '11/8 — Divisão 4 + 4 + 3',
+        desc: "Oito colcheias diretas (4/4) seguidas de uma virada curta de 3 colcheias",
+        feel: '4/4 + cauda de 3/8',
+        groups: [4, 4, 3],
+        defaultBpm: 115,
+        counts: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11'],
+        hat:   [2, 1, 2, 1, 2, 1, 2, 1, 2, 1, 1],
+        snare: [0, 0, 2, 0, 0, 0, 2, 0, 0, 2, 0],
+        kick:  [2, 0, 0, 0, 2, 0, 0, 0, 2, 0, 0]
+      },
+      {
+        id: '11_8_c',
+        sigTop: '11',
+        sigBottom: '8',
+        label: '11/8 Kopanitsa',
+        sub: 'Balcãs (2+2+3+2+2)',
+        title: '11/8 — Divisão Kopanitsa (2 + 2 + 3 + 2 + 2)',
+        desc: "Dança tradicional balcânica com pulso longo central no tempo 5",
+        feel: 'Kopanitsa (2+2+3+2+2)',
+        groups: [2, 2, 3, 2, 2],
+        defaultBpm: 122,
+        counts: ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11'],
+        hat:   [2, 1, 2, 1, 2, 1, 1, 2, 1, 2, 1],
+        snare: [0, 0, 2, 0, 0, 0, 0, 2, 0, 0, 0],
+        kick:  [2, 0, 0, 0, 2, 0, 0, 0, 0, 2, 0]
+      }
+    ];
+
+    // ==========================================
+    // 2. ESTADO DA APLICAÇÃO
+    // ==========================================
+    let currentRhythmIndex = 0;
+    let state = {
+      hat: [],
+      snare: [],
+      kick: [],
+      bpm: 105,
+      isPlaying: false,
+      currentStep: -1,
+      muteHat: false,
+      muteSnare: false,
+      muteKick: false,
+      enableClick: false
+    };
+
+    let audioCtx = null;
+    let schedulerTimer = null;
+    let animFrameId = null;
+    let nextNoteTime = 0;
+    let scheduledStep = 0;
+    let stepQueue = []; // Para sincronizar a barra visual com o áudio preciso
+
+    // ==========================================
+    // 3. SÍNTESE DE ÁUDIO (WEB AUDIO API)
+    // ==========================================
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playKick(time, level) {
+      if (state.muteKick || level === 0) return;
+      const gainVal = level === 2 ? 0.95 : level === 3 ? 0.3 : 0.65;
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(145, time);
+      osc.frequency.exponentialRampToValueAtTime(42, time + 0.08);
+      osc.frequency.exponentialRampToValueAtTime(28, time + 0.25);
+
+      gain.gain.setValueAtTime(gainVal, time);
+      gain.gain.exponentialRampToValueAtTime(0.001, time + 0.28);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(time);
+      osc.stop(time + 0.29);
+    }
+
+    function playSnare(time, level) {
+      if (state.muteSnare || level === 0) return;
+      const gainVal = level === 2 ? 0.85 : level === 3 ? 0.22 : 0.55;
+
+      // Ruído branco filtrado (esteira da tarola)
+      const bufferSize = audioCtx.sampleRate * 0.2;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'highpass';
+      filter.frequency.value = 900;
+
+      const noiseGain = audioCtx.createGain();
+      noiseGain.gain.setValueAtTime(gainVal, time);
+      noiseGain.gain.exponentialRampToValueAtTime(0.001, time + 0.18);
+
+      noise.connect(filter);
+      filter.connect(noiseGain);
+      noiseGain.connect(audioCtx.destination);
+      noise.start(time);
+
+      // Corpo tonal do tambor
+      const osc = audioCtx.createOscillator();
+      const oscGain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(195, time);
+      osc.frequency.exponentialRampToValueAtTime(110, time + 0.09);
+
+      oscGain.gain.setValueAtTime(gainVal * 0.65, time);
+      oscGain.gain.exponentialRampToValueAtTime(0.001, time + 0.11);
+
+      osc.connect(oscGain);
+      oscGain.connect(audioCtx.destination);
+      osc.start(time);
+      osc.stop(time + 0.12);
+    }
+
+    function playHiHat(time, level) {
+      if (state.muteHat || level === 0) return;
+      const gainVal = level === 2 ? 0.42 : level === 3 ? 0.12 : 0.24;
+      const duration = level === 2 ? 0.09 : 0.055;
+
+      const bufferSize = audioCtx.sampleRate * duration;
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'highpass';
+      filter.frequency.value = 6500;
+
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(gainVal, time);
+      gain.gain.exponentialRampToValueAtTime(0.001, time + duration);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+      noise.start(time);
+    }
+
+    function playClick(time, isGroupStart) {
+      if (!state.enableClick) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(isGroupStart ? 1320 : 880, time);
+
+      gain.gain.setValueAtTime(isGroupStart ? 0.28 : 0.14, time);
+      gain.gain.exponentialRampToValueAtTime(0.001, time + 0.04);
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(time);
+      osc.stop(time + 0.045);
+    }
+
+    // ==========================================
+    // 4. MOTOR DE TEMPO E ANIMAÇÃO DA BARRA
+    // ==========================================
+    function getStepDuration() {
+      const r = RHYTHMS[currentRhythmIndex];
+      // Se denominador for 4, cada passo na tabela é 1 colcheia (exceto no 5/4 que usa 5 semínimas)
+      if (r.id === '5_4') {
+        return 60.0 / state.bpm;
+      }
+      return (60.0 / state.bpm) / 2.0; // duração de 1 colcheia
+    }
+
+    function getGroupMap(groups) {
+      const map = [];
+      groups.forEach((len, gIdx) => {
+        for (let i = 0; i < len; i++) {
+          map.push({ groupIndex: gIdx, isGroupStart: i === 0, groupLen: len, posInGroup: i });
+        }
+      });
+      return map;
+    }
+
+    function scheduler() {
+      const r = RHYTHMS[currentRhythmIndex];
+      const totalSteps = r.counts.length;
+      const groupMap = getGroupMap(r.groups);
+
+      while (nextNoteTime < audioCtx.currentTime + 0.1) {
+        const step = scheduledStep % totalSteps;
+        const info = groupMap[step];
+
+        playHiHat(nextNoteTime, state.hat[step]);
+        playSnare(nextNoteTime, state.snare[step]);
+        playKick(nextNoteTime, state.kick[step]);
+        playClick(nextNoteTime, info.isGroupStart);
+
+        stepQueue.push({
+          step: step,
+          time: nextNoteTime,
+          duration: getStepDuration()
+        });
+
+        nextNoteTime += getStepDuration();
+        scheduledStep++;
+      }
+    }
+
+    function updateVisualPlayhead() {
+      if (!state.isPlaying) return;
+      const now = audioCtx.currentTime;
+
+      // Encontrar o passo atual na fila
+      while (stepQueue.length > 1 && stepQueue[1].time <= now) {
+        stepQueue.shift();
+      }
+
+      if (stepQueue.length > 0) {
+        const current = stepQueue[0];
+        const progress = Math.min(1, Math.max(0, (now - current.time) / current.duration));
+        movePlayheadBar(current.step, progress);
+
+        if (state.currentStep !== current.step) {
+          state.currentStep = current.step;
+          highlightSequencerStep(current.step);
+        }
+      }
+
+      animFrameId = requestAnimationFrame(updateVisualPlayhead);
+    }
+
+    function startPlayback() {
+      ensureAudioContext();
+      state.isPlaying = true;
+      scheduledStep = 0;
+      stepQueue = [];
+      nextNoteTime = audioCtx.currentTime + 0.04;
+
+      const playBtn = document.getElementById('playBtn');
+      playBtn.textContent = '⏹ Parar';
+      playBtn.classList.add('playing');
+
+      scheduler();
+      schedulerTimer = setInterval(scheduler, 25);
+      animFrameId = requestAnimationFrame(updateVisualPlayhead);
+    }
+
+    function stopPlayback() {
+      state.isPlaying = false;
+      clearInterval(schedulerTimer);
+      cancelAnimationFrame(animFrameId);
+      state.currentStep = -1;
+
+      const playBtn = document.getElementById('playBtn');
+      playBtn.textContent = '▶ Tocar';
+      playBtn.classList.remove('playing');
+
+      const bar = document.getElementById('playheadLine');
+      if (bar) bar.setAttribute('opacity', '0');
+      highlightSequencerStep(-1);
+    }
+
+    // ==========================================
+    // 5. DESENHO DA PAUTA MUSICAL (SVG)
+    // ==========================================
+    let noteXPositions = [];
+    let staffStartX = 135;
+    let staffEndX = 890;
+
+    function renderStaff() {
+      const svg = document.getElementById('staffSvg');
+      const r = RHYTHMS[currentRhythmIndex];
+      const steps = r.counts.length;
+      const groupMap = getGroupMap(r.groups);
+
+      const width = 920;
+      const topLineY = 58;
+      const lineSpacing = 14; // 5 linhas: Y = 58, 72, 86, 100, 114
+      const bottomLineY = topLineY + 4 * lineSpacing;
+
+      staffStartX = 135;
+      staffEndX = 885;
+      const usableWidth = staffEndX - staffStartX;
+      const stepWidth = usableWidth / steps;
+
+      noteXPositions = [];
+      for (let i = 0; i < steps; i++) {
+        noteXPositions.push(staffStartX + stepWidth * (i + 0.5));
+      }
+
+      let html = '';
+
+      // Fundo suave alternado por grupo de subdivisão
+      let cursorStep = 0;
+      r.groups.forEach((gLen, gIdx) => {
+        const x1 = staffStartX + cursorStep * stepWidth + 3;
+        const w = gLen * stepWidth - 6;
+        const fill = gIdx % 2 === 0 ? 'rgba(44, 110, 155, 0.06)' : 'rgba(217, 119, 54, 0.07)';
+        html += `<rect x="${x1}" y="28" width="${w}" height="128" rx="8" fill="${fill}" />`;
+        cursorStep += gLen;
+      });
+
+      // 5 Linhas da Pauta
+      for (let l = 0; l < 5; l++) {
+        const y = topLineY + l * lineSpacing;
+        html += `<line x1="25" y1="${y}" x2="${staffEndX + 10}" y2="${y}" stroke="#2B2B2B" stroke-width="1.3" />`;
+      }
+
+      // Barra vertical inicial e final (repetição)
+      html += `<line x1="25" y1="${topLineY}" x2="25" y2="${bottomLineY}" stroke="#1E1E1E" stroke-width="2.5" />`;
+      html += `<line x1="${staffEndX + 4}" y1="${topLineY}" x2="${staffEndX + 4}" y2="${bottomLineY}" stroke="#1E1E1E" stroke-width="1.5" />`;
+      html += `<line x1="${staffEndX + 10}" y1="${topLineY}" x2="${staffEndX + 10}" y2="${bottomLineY}" stroke="#1E1E1E" stroke-width="3.5" />`;
+
+      // Clave de Percussão (duas barras verticais grossas)
+      html += `<rect x="42" y="${topLineY + 13}" width="6" height="30" fill="#1E1E1E" />`;
+      html += `<rect x="53" y="${topLineY + 13}" width="6" height="30" fill="#1E1E1E" />`;
+
+      // Fórmula de Compasso (Numerador / Denominador)
+      html += `<text x="86" y="${topLineY + 25}" font-size="31" font-weight="900" text-anchor="middle" fill="#1E1E1E">${r.sigTop}</text>`;
+      html += `<text x="86" y="${topLineY + 53}" font-size="31" font-weight="900" text-anchor="middle" fill="#1E1E1E">${r.sigBottom}</text>`;
+
+      // Desenhar notas e hastes superiores (Prato de Choque)
+      const hatY = topLineY - 7; // Acima da linha superior
+      const beamY = 26;
+
+      // Barras horizontais de ligação (Beams) para o Prato de Choque (exceto 5/4 que usa semínimas)
+      if (r.id !== '5_4') {
+        let idx = 0;
+        r.groups.forEach((gLen, gIdx) => {
+          const color = gIdx % 2 === 0 ? '#2C6E9B' : '#D97736';
+          const firstX = noteXPositions[idx] + 5;
+          const lastX = noteXPositions[idx + gLen - 1] + 5;
+          html += `<line x1="${firstX}" y1="${beamY}" x2="${lastX}" y2="${beamY}" stroke="${color}" stroke-width="4.5" stroke-linecap="round" />`;
+          idx += gLen;
+        });
+      }
+
+      // Notas individuais por passo
+      for (let i = 0; i < steps; i++) {
+        const x = noteXPositions[i];
+        const info = groupMap[i];
+        const color = info.groupIndex % 2 === 0 ? '#2C6E9B' : '#D97736';
+
+        // 1. Prato de Choque (cabeça em X no topo)
+        const hatVal = state.hat[i];
+        if (hatVal > 0) {
+          html += `<line x1="${x + 5}" y1="${hatY}" x2="${x + 5}" y2="${beamY}" stroke="${color}" stroke-width="2" />`;
+          html += `<text x="${x}" y="${hatY + 5}" font-size="16" font-weight="900" text-anchor="middle" fill="${color}">×</text>`;
+          if (hatVal === 2) {
+            html += `<text x="${x}" y="${beamY - 7}" font-size="14" font-weight="900" text-anchor="middle" fill="${color}">&gt;</text>`;
+          }
+        }
+
+        // 2. Tarola (3.º espaço a contar de baixo: Y = topLineY + 21)
+        const snareVal = state.snare[i];
+        const snareY = topLineY + 21;
+        if (snareVal > 0) {
+          if (snareVal === 3) {
+            // Ghost note entre parênteses
+            html += `<text x="${x}" y="${snareY + 4}" font-size="13" font-weight="700" text-anchor="middle" fill="#666">(●)</text>`;
+          } else {
+            html += `<ellipse cx="${x}" cy="${snareY}" rx="6.2" ry="4.6" transform="rotate(-18 ${x} ${snareY})" fill="${color}" />`;
+            html += `<line x1="${x + 5}" y1="${snareY}" x2="${x + 5}" y2="${beamY}" stroke="${color}" stroke-width="1.8" />`;
+            if (snareVal === 2) {
+              html += `<text x="${x}" y="${snareY - 9}" font-size="14" font-weight="900" text-anchor="middle" fill="#1E1E1E">&gt;</text>`;
+            }
+          }
+        }
+
+        // 3. Bombo (espaço inferior: Y = topLineY + 49, haste para baixo)
+        const kickVal = state.kick[i];
+        const kickY = topLineY + 49;
+        if (kickVal > 0) {
+          html += `<ellipse cx="${x}" cy="${kickY}" rx="6.2" ry="4.6" transform="rotate(-18 ${x} ${kickY})" fill="${color}" />`;
+          html += `<line x1="${x - 5}" y1="${kickY}" x2="${x - 5}" y2="${kickY + 24}" stroke="${color}" stroke-width="2" />`;
+          if (kickVal === 2) {
+            html += `<text x="${x}" y="${kickY + 36}" font-size="14" font-weight="900" text-anchor="middle" fill="#1E1E1E">&gt;</text>`;
+          }
+        }
+
+        // Contagem e Etiquetas por baixo da pauta
+        const countY = 175;
+        const isStart = info.isGroupStart;
+        html += `<text x="${x}" y="${countY}" font-size="${isStart ? '15' : '13'}" font-weight="${isStart ? '900' : '600'}" text-anchor="middle" fill="${isStart ? color : '#333'}">${r.counts[i]}</text>`;
+
+        // Rótulo de Bombo / Tarola
+        let roleText = '';
+        if (kickVal > 0 && snareVal > 0) roleText = 'B+T';
+        else if (kickVal === 2) roleText = 'Bombo';
+        else if (snareVal === 2) roleText = 'Tarola';
+
+        if (roleText) {
+          html += `<text x="${x}" y="${countY + 18}" font-size="11" font-weight="700" text-anchor="middle" fill="#5A5650">${roleText}</text>`;
+        }
+
+        // Divisória tracejada entre grupos
+        if (info.isGroupStart && i > 0) {
+          const divX = x - stepWidth / 2;
+          html += `<line x1="${divX}" y1="158" x2="${divX}" y2="195" stroke="#B8B0A2" stroke-width="1.2" stroke-dasharray="3,3" />`;
+        }
+      }
+
+      // Barra de Leitura Deslizante (Playhead)
+      html += `
+        <g id="playheadLine" opacity="0">
+          <line x1="${staffStartX}" y1="16" x2="${staffStartX}" y2="205" stroke="#0F5288" stroke-width="3" />
+          <polygon points="${staffStartX - 6},12 ${staffStartX + 6},12 ${staffStartX},21" fill="#0F5288" />
+        </g>
+      `;
+
+      svg.innerHTML = html;
+    }
+
+    function movePlayheadBar(stepIndex, progress) {
+      const bar = document.getElementById('playheadLine');
+      if (!bar || noteXPositions.length === 0) return;
+
+      const r = RHYTHMS[currentRhythmIndex];
+      const steps = r.counts.length;
+      const stepWidth = (staffEndX - staffStartX) / steps;
+      const startX = staffStartX + stepIndex * stepWidth;
+      const currentX = startX + progress * stepWidth;
+
+      bar.setAttribute('opacity', '1');
+      bar.setAttribute('transform', `translate(${currentX - staffStartX}, 0)`);
+    }
+
+    // ==========================================
+    // 6. SEQUENCIADOR E INTERFACE
+    // ==========================================
+    function renderSelector() {
+      const container = document.getElementById('rhythmSelector');
+      container.innerHTML = RHYTHMS.map((r, idx) => `
+        <button class="rhythm-btn ${idx === currentRhythmIndex ? 'active' : ''}" data-idx="${idx}">
+          <span class="sig">${r.label}</span>
+          <span class="sub">${r.sub}</span>
+        </button>
+      `).join('');
+
+      container.querySelectorAll('.rhythm-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectRhythm(parseInt(btn.dataset.idx, 10));
+        });
+      });
+    }
+
+    function renderSequencer() {
+      const r = RHYTHMS[currentRhythmIndex];
+      const steps = r.counts.length;
+      const groupMap = getGroupMap(r.groups);
+      const grid = document.getElementById('sequencerGrid');
+
+      const tracks = [
+        { key: 'hat', name: 'Prato (Hi-Hat)' },
+        { key: 'snare', name: 'Tarola' },
+        { key: 'kick', name: 'Bombo' }
+      ];
+
+      grid.innerHTML = tracks.map(track => {
+        const cells = state[track.key].map((val, stepIdx) => {
+          const gParity = groupMap[stepIdx].groupIndex % 2;
+          let cls = `seq-cell group-${gParity}`;
+          let symbol = '';
+          if (val === 1) { cls += ' active-hit'; symbol = '●'; }
+          else if (val === 2) { cls += ' active-hit accent-hit'; symbol = '>'; }
+          else if (val === 3) { cls += ' active-hit ghost-hit'; symbol = '(o)'; }
+
+          return `<div class="${cls}" data-track="${track.key}" data-step="${stepIdx}" title="Clica para alternar: Normal → Acento (>) → Fantasma (o) → Silêncio">${symbol}</div>`;
+        }).join('');
+
+        return `
+          <div class="seq-row" style="grid-template-columns: 115px 1fr;">
+            <div class="seq-label">${track.name}</div>
+            <div class="seq-cells" style="grid-template-columns: repeat(${steps}, 1fr);">
+              ${cells}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.seq-cell').forEach(cell => {
+        cell.addEventListener('click', () => {
+          const track = cell.dataset.track;
+          const step = parseInt(cell.dataset.step, 10);
+          // Ciclo: 0 -> 1 -> 2 (acento) -> 3 (ghost) -> 0
+          state[track][step] = (state[track][step] + 1) % 4;
+          renderSequencer();
+          renderStaff();
+        });
+      });
+    }
+
+    function highlightSequencerStep(stepIdx) {
+      const r = RHYTHMS[currentRhythmIndex];
+      document.getElementById('stepIndicator').textContent =
+        stepIdx >= 0 ? `Tempo: ${r.counts[stepIdx]} (${stepIdx + 1}/${r.counts.length})` : 'Passo: —';
+
+      document.querySelectorAll('.seq-cell').forEach(cell => {
+        const s = parseInt(cell.dataset.step, 10);
+        cell.classList.toggle('current-step', s === stepIdx);
+      });
+    }
+
+    function selectRhythm(idx) {
+      const wasPlaying = state.isPlaying;
+      if (wasPlaying) stopPlayback();
+
+      currentRhythmIndex = idx;
+      const r = RHYTHMS[idx];
+      state.hat = [...r.hat];
+      state.snare = [...r.snare];
+      state.kick = [...r.kick];
+      state.bpm = r.defaultBpm;
+
+      document.getElementById('bpmSlider').value = r.defaultBpm;
+      document.getElementById('bpmDisplay').textContent = `${r.defaultBpm} BPM`;
+      document.getElementById('infoTitle').textContent = r.title;
+      document.getElementById('infoDesc').textContent = r.desc;
+      document.getElementById('badgeGroups').textContent = `Agrupamento: ${r.groups.join(' + ')}`;
+      document.getElementById('badgeFeel').textContent = r.feel;
+
+      renderSelector();
+      renderStaff();
+      renderSequencer();
+
+      if (wasPlaying) startPlayback();
+    }
+
+    // Eventos dos Botões
+    document.getElementById('playBtn').addEventListener('click', () => {
+      if (state.isPlaying) stopPlayback();
+      else startPlayback();
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      selectRhythm(currentRhythmIndex);
+    });
+
+    document.getElementById('bpmSlider').addEventListener('input', (e) => {
+      state.bpm = parseInt(e.target.value, 10);
+      document.getElementById('bpmDisplay').textContent = `${state.bpm} BPM`;
+    });
+
+    function setupToggle(id, prop, invert = false) {
+      const el = document.getElementById(id);
+      const input = el.querySelector('input');
+      el.addEventListener('click', () => {
+        input.checked = !input.checked;
+        el.classList.toggle('active', input.checked);
+        state[prop] = invert ? !input.checked : input.checked;
+      });
+    }
+
+    setupToggle('toggleHat', 'muteHat', true);
+    setupToggle('toggleSnare', 'muteSnare', true);
+    setupToggle('toggleKick', 'muteKick', true);
+    setupToggle('toggleClick', 'enableClick', false);
+
+    // Barra de Espaço para Tocar/Parar
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && e.target.tagName !== 'INPUT') {
+        e.preventDefault();
+        if (state.isPlaying) stopPlayback();
+        else startPlayback();
+      }
+    });
+
+    // Inicializar
+    selectRhythm(0);
+  </script>
+</body>
+</html>
 
