@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Caminho Lógico do Eletromagnetismo — Das Fontes às Equações de Maxwell</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .katex-display {
+      margin: 0.35rem 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.15rem 0;
+    }
+
+    .node-card {
+      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .node-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .node-dimmed {
+      opacity: 0.32;
+      filter: grayscale(40%);
+    }
+
+    .node-highlighted {
+      box-shadow: 0 10px 25px -5px rgba(14, 116, 144, 0.25), 0 0 0 2px #0284c7;
+    }
+
+    .node-selected {
+      box-shadow: 0 12px 28px -5px rgba(15, 23, 42, 0.25), 0 0 0 2.5px #0f172a;
+    }
+
+    svg text {
+      user-select: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between p-4 md:p-6">
+
+  <div class="max-w-7xl w-full mx-auto space-y-6">
+
+    <!-- CABEÇALHO -->
+    <header class="bg-white border border-slate-200 rounded-2xl p-5 md:p-6 shadow-sm">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="mono text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-200">
+              Universidade de Aveiro
+            </span>
+            <span class="mono text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+              Campo Eletromagnético (UC 15191)
+            </span>
+            <span class="mono text-[11px] font-semibold text-slate-500">
+              Estrutura Lógica &amp; Dedução
+            </span>
+          </div>
+          <h1 class="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900">
+            Caminho Lógico do Eletromagnetismo — Das Fontes às Equações de Maxwell
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-600 max-w-3xl">
+            Estrutura dedutiva em dois ramos paralelos (Via Elétrica à esquerda e Via Magnética à direita) que convergem nos regimes dinâmicos até às Equações de Maxwell e Ondas Eletromagnéticas.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <a href="CEcal.html" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs border border-slate-200 transition">
+            📅 Calendário
+          </a>
+          <a href="CEconceitos.html" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs border border-slate-200 transition">
+            📘 Conceitos &amp; Fórmulas
+          </a>
+          <a href="teaching.html" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs transition">
+            Teaching
+          </a>
+        </div>
+      </div>
+
+      <!-- CAMINHOS GUIADOS -->
+      <div class="mt-5 pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-1.5" id="routeButtons"></div>
+        <div id="routeDescription" class="text-xs font-medium text-slate-600 bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2"></div>
+      </div>
+    </header>
+
+    <!-- ÁREA PRINCIPAL: FLUXOGRAMA ESTRUTURAL + INSPETOR LATERAL -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- COLUNA ESQUERDA (8 COLS): FLUXOGRAMA LÓGICO EM 6 NÍVEIS -->
+      <div class="lg:col-span-8 bg-white border border-slate-200 rounded-2xl p-4 md:p-6 shadow-sm space-y-4">
+        
+        <!-- CABEÇALHOS DOS DOIS RAMOS PARALELOS -->
+        <div class="grid grid-cols-2 gap-3 text-center">
+          <div class="bg-sky-50 border border-sky-200 rounded-xl py-2 px-3">
+            <span class="mono text-[10px] font-extrabold uppercase tracking-wider text-sky-800 block">Ramo Esquerdo</span>
+            <span class="text-xs sm:text-sm font-extrabold text-sky-950">Via Elétrica (Cargas &rarr; $\vec{E}, \vec{D}$)</span>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-xl py-2 px-3">
+            <span class="mono text-[10px] font-extrabold uppercase tracking-wider text-amber-800 block">Ramo Direito</span>
+            <span class="text-xs sm:text-sm font-extrabold text-amber-950">Via Magnética (Correntes &rarr; $\vec{B}, \vec{H}$)</span>
+          </div>
+        </div>
+
+        <!-- CONTENTOR RELATIVO COM SVG DE SETAS + NÓS -->
+        <div id="diagramWrapper" class="relative">
+          <svg id="arrowsSvg" class="absolute inset-0 w-full h-full pointer-events-none z-0"></svg>
+          <div id="levelsContainer" class="relative z-10 space-y-7"></div>
+        </div>
+
+        <!-- LEGENDA DAS SETAS -->
+        <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-600">
+          <div class="flex flex-wrap items-center gap-4">
+            <span class="inline-flex items-center gap-1.5 font-semibold">
+              <span class="w-5 h-0.5 bg-sky-600 inline-block"></span> Dedução Estática / Vetorial
+            </span>
+            <span class="inline-flex items-center gap-1.5 font-semibold">
+              <span class="w-5 h-0.5 bg-emerald-600 inline-block border-b border-dashed border-emerald-600"></span> Ponte Constitutiva (Meios)
+            </span>
+            <span class="inline-flex items-center gap-1.5 font-semibold">
+              <span class="w-5 h-0.5 bg-indigo-600 inline-block"></span> Acoplamento Dinâmico ($\partial/\partial t \neq 0$)
+            </span>
+          </div>
+          <span class="text-slate-400 italic">Clica num bloco para inspecionar</span>
+        </div>
+      </div>
+
+      <!-- COLUNA DIREITA (4 COLS): INSPETOR DETALHADO -->
+      <aside class="lg:col-span-4 bg-white border border-slate-200 rounded-2xl p-5 shadow-sm sticky top-6 space-y-4">
+        <div class="border-b border-slate-100 pb-3">
+          <span id="inspectorLevelTag" class="mono text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
+            Nível 1 &bull; Fontes &amp; Interação Base
+          </span>
+          <h2 id="inspectorTitle" class="text-lg font-extrabold text-slate-900 mt-2">
+            Carga Elétrica e Lei de Coulomb
+          </h2>
+        </div>
+
+        <div id="inspectorMathBox" class="bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-3 text-center"></div>
+
+        <div class="space-y-3 text-xs text-slate-700 leading-relaxed">
+          <div>
+            <span class="mono text-[10px] font-extrabold uppercase tracking-wider text-slate-500 block mb-0.5">Papel na Construção da Teoria</span>
+            <p id="inspectorRole"></p>
+          </div>
+
+          <div>
+            <span class="mono text-[10px] font-extrabold uppercase tracking-wider text-slate-500 block mb-0.5">Hipóteses &amp; Condições</span>
+            <p id="inspectorConditions"></p>
+          </div>
+
+          <div class="pt-2 border-t border-slate-100">
+            <span class="mono text-[10px] font-extrabold uppercase tracking-wider text-sky-800 block mb-1.5">De Onde Vem (A Montante)</span>
+            <div id="inspectorUpstream" class="space-y-1.5"></div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-100">
+            <span class="mono text-[10px] font-extrabold uppercase tracking-wider text-indigo-800 block mb-1.5">Para Onde Conduz (A Jusante)</span>
+            <div id="inspectorDownstream" class="space-y-1.5"></div>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+  </div>
+
+  <footer class="max-w-7xl w-full mx-auto mt-10 pt-4 border-t border-slate-200 text-center text-xs text-slate-500">
+    Desenvolvido e Desenhado por JFM &bull; Campo Eletromagnético — Estrutura Lógica da Teoria
+  </footer>
+
+  <script>
+    const ROUTES = [
+      {
+        id: 'ALL',
+        label: 'Mapa Completo',
+        desc: 'Visão global: fontes de carga e corrente evoluem em paralelo nos regimes estacionários e convergem nas Equações de Maxwell.'
+      },
+      {
+        id: 'ELECTRIC',
+        label: '1. Via Elétrica',
+        desc: 'Cargas estacionárias → Lei de Coulomb → Lei de Gauss e Potencial V → Polarização e Campo D → Equações de Maxwell.'
+      },
+      {
+        id: 'MAGNETIC',
+        label: '2. Via Magnética',
+        desc: 'Correntes estacionárias e Força de Lorentz → Biot-Savart → Lei de Ampère e Potencial Vetor A → Magnetização e Campo H → Equações de Maxwell.'
+      },
+      {
+        id: 'DYNAMIC',
+        label: '3. Acoplamento Dinâmico',
+        desc: 'Quando os campos variam no tempo, a Lei de Faraday e a Corrente de Deslocamento unificam eletricidade e magnetismo nas Equações de Maxwell e Ondas.'
+      },
+      {
+        id: 'FUNDAMENTAL',
+        label: 'Apenas Equações Fundamentais',
+        desc: 'Destaca os pilares estruturais indispensáveis desde as leis experimentais de base até às 4 equações de Maxwell.'
+      }
+    ];
+
+    const NODES = [
+      // NÍVEL 1: FONTES E FORÇA EXPERIMENTAL
+      {
+        id: 'coulomb',
+        level: 1,
+        levelName: 'Nível 1 • Ponto de Partida Experimental',
+        col: 'left',
+        branch: 'electric',
+        fundamental: true,
+        title: 'Cargas e Lei de Coulomb',
+        shortFormula: '\\vec{F}_e = q\\vec{E}, \\quad \\vec{E}(\\vec{r}) = \\frac{1}{4\\pi\\varepsilon_0}\\int \\frac{\\rho(\\vec{r}\')\\,\\hat{\\mathfrak{r}}}{\\mathfrak{r}^2}\\,d\\tau\'',
+        role: 'Ponto de partida da eletrostática: define a interação entre cargas elétricas em repouso e introduz o campo elétrico \\vec{E} como mediador local da força.',
+        conditions: 'Cargas estacionárias no vácuo (\\partial/\\partial t = 0) e princípio da sobreposição linear.'
+      },
+      {
+        id: 'lorentz_bs',
+        level: 1,
+        levelName: 'Nível 1 • Ponto de Partida Experimental',
+        col: 'right',
+        branch: 'magnetic',
+        fundamental: true,
+        title: 'Correntes, Lorentz e Biot-Savart',
+        shortFormula: '\\vec{F}_m = q(\\vec{v}\\times\\vec{B}), \\quad \\vec{B}(\\vec{r}) = \\frac{\\mu_0}{4\\pi}\\int \\frac{\\vec{J}(\\vec{r}\')\\times\\hat{\\mathfrak{r}}}{\\mathfrak{r}^2}\\,d\\tau\'',
+        role: 'Ponto de partida da magnetostática: correntes estacionárias (\\nabla\\cdot\\vec{J}=0) geram a indução magnética \\vec{B}, medida através da força magnética sobre cargas em movimento.',
+        conditions: 'Regime estacionário sem acumulação de carga; a força total de Lorentz é \\vec{F} = q(\\vec{E} + \\vec{v}\\times\\vec{B}).'
+      },
+
+      // NÍVEL 2: ESTRUTURA VETORIAL NO VÁCUO (DIVERGÊNCIA, ROTACIONAL E POTENCIAIS)
+      {
+        id: 'gauss_v',
+        level: 2,
+        levelName: 'Nível 2 • Estrutura Vetorial (Vácuo)',
+        col: 'left',
+        branch: 'electric',
+        fundamental: true,
+        title: 'Lei de Gauss e Potencial Escalar V',
+        shortFormula: '\\nabla\\cdot\\vec{E} = \\frac{\\rho}{\\varepsilon_0}, \\quad \\nabla\\times\\vec{E} = \\vec{0} \\implies \\vec{E} = -\\nabla V',
+        role: 'Aplicando os teoremas de Gauss e Stokes à expressão de Coulomb obtém-se a divergência (fontes) e o rotacional nulo (caráter conservativo) de \\vec{E}.',
+        conditions: 'Válido em eletrostática; conduz às equações de Poisson (\\nabla^2 V = -\\rho/\\varepsilon_0) e Laplace.'
+      },
+      {
+        id: 'ampere_a',
+        level: 2,
+        levelName: 'Nível 2 • Estrutura Vetorial (Vácuo)',
+        col: 'right',
+        branch: 'magnetic',
+        fundamental: true,
+        title: 'Lei de Ampère, \\nabla\\cdot\\vec{B}=0 e Potencial A',
+        shortFormula: '\\nabla\\times\\vec{B} = \\mu_0\\vec{J}, \\quad \\nabla\\cdot\\vec{B} = 0 \\implies \\vec{B} = \\nabla\\times\\vec{A}',
+        role: 'A partir de Biot-Savart deduz-se que \\vec{B} é solenoidal (sem monopolos magnéticos) e que a sua circulação fechada é dada pela corrente atravessada.',
+        conditions: 'Regime magnetostático (\\nabla\\cdot\\vec{J}=0); no calibre de Coulomb (\\nabla\\cdot\\vec{A}=0), \\nabla^2\\vec{A} = -\\mu_0\\vec{J}.'
+      },
+
+      // NÍVEL 3: EXTENSÃO AOS MEIOS MATERIAIS (CAMPOS AUXILIARES D E H)
+      {
+        id: 'dielectrics_d',
+        level: 3,
+        levelName: 'Nível 3 • Meios Materiais & Relações Constitutivas',
+        col: 'left',
+        branch: 'electric',
+        fundamental: false,
+        title: 'Dielétricos, Polarização P e Campo D',
+        shortFormula: '\\vec{D} = \\varepsilon_0\\vec{E} + \\vec{P}, \\quad \\nabla\\cdot\\vec{D} = \\rho_l \\quad (\\vec{D}=\\varepsilon\\vec{E})',
+        role: 'Separa as cargas livres (\\rho_l) das cargas ligadas de polarização (\\rho_p = -\\nabla\\cdot\\vec{P}), simplificando o cálculo em meios materiais e fronteiras.',
+        conditions: 'A definição de \\vec{D} é geral; a relação linear \\vec{D} = \\varepsilon\\vec{E} vale em dielétricos lineares, homogéneos e isótropos.'
+      },
+      {
+        id: 'magnetics_h',
+        level: 3,
+        levelName: 'Nível 3 • Meios Materiais & Relações Constitutivas',
+        col: 'right',
+        branch: 'magnetic',
+        fundamental: false,
+        title: 'Magnetização M e Campo Auxiliar H',
+        shortFormula: '\\vec{H} = \\frac{1}{\\mu_0}\\vec{B} - \\vec{M}, \\quad \\nabla\\times\\vec{H} = \\vec{J}_l \\quad (\\vec{B}=\\mu\\vec{H})',
+        role: 'Separa as correntes livres de condução (\\vec{J}_l) das correntes ligadas de magnetização (\\vec{J}_m = \\nabla\\times\\vec{M}).',
+        conditions: 'Em magnetostática \\oint \\vec{H}\\cdot d\\vec{l} = I_{l,\\text{enc}}; em meios lineares \\vec{B} = \\mu\\vec{H}.'
+      },
+
+      // NÍVEL 4: TRANSIÇÃO PARA O REGIME DINÂMICO (ACOPLAMENTO TEMPORAL)
+      {
+        id: 'faraday',
+        level: 4,
+        levelName: 'Nível 4 • Quebra do Regime Estático (\\partial/\\partial t \\neq 0)',
+        col: 'left',
+        branch: 'dynamic',
+        fundamental: true,
+        title: 'Indução Eletromagnética (Lei de Faraday)',
+        shortFormula: '\\oint_C \\vec{E}\\cdot d\\vec{l} = -\\frac{d\\Phi_B}{dt} \\quad \\Longleftrightarrow \\quad \\nabla\\times\\vec{E} = -\\frac{\\partial\\vec{B}}{\\partial t}',
+        role: 'Um campo magnético variável no tempo gera um campo elétrico não conservativo (\\nabla\\times\\vec{E} \\neq \\vec{0}), acoplando a via magnética à via elétrica.',
+        conditions: 'Válida em qualquer regime temporal; obriga a generalizar o potencial elétrico para \\vec{E} = -\\nabla V - \\partial\\vec{A}/\\partial t.'
+      },
+      {
+        id: 'displacement',
+        level: 4,
+        levelName: 'Nível 4 • Quebra do Regime Estático (\\partial/\\partial t \\neq 0)',
+        col: 'right',
+        branch: 'dynamic',
+        fundamental: true,
+        title: 'Corrente de Deslocamento (Ampère-Maxwell)',
+        shortFormula: '\\nabla\\times\\vec{H} = \\vec{J}_l + \\frac{\\partial\\vec{D}}{\\partial t}, \\quad \\nabla\\cdot\\vec{J}_l + \\frac{\\partial\\rho_l}{\\partial t} = 0',
+        role: 'Para compatibilizar a lei de Ampère com a conservação da carga em regimes variáveis, Maxwell introduz \\vec{J}_d = \\partial\\vec{D}/\\partial t: um campo elétrico variável gera campo magnético.',
+        conditions: 'Fecha a simetria dinâmica entre \\vec{E} e \\vec{B} e torna o sistema matematicamente consistente.'
+      },
+
+      // NÍVEL 5: SÍNTESE UNIFICADA — EQUAÇÕES DE MAXWELL
+      {
+        id: 'maxwell',
+        level: 5,
+        levelName: 'Nível 5 • Síntese Unificada da Teoria do Campo',
+        col: 'full',
+        branch: 'dynamic',
+        fundamental: true,
+        title: 'Equações de Maxwell (Forma Diferencial e Integral)',
+        shortFormula: '\\begin{aligned} \\nabla\\cdot\\vec{D} &= \\rho_l, & \\nabla\\times\\vec{E} &= -\\frac{\\partial\\vec{B}}{\\partial t} \\\\ \\nabla\\cdot\\vec{B} &= 0, & \\nabla\\times\\vec{H} &= \\vec{J}_l + \\frac{\\partial\\vec{D}}{\\partial t} \\end{aligned}',
+        role: 'Síntese completa do eletromagnetismo clássico: determinam a evolução espacial e temporal de \\vec{E}, \\vec{D}, \\vec{B} e \\vec{H} a partir das fontes livres \\rho_l e \\vec{J}_l.',
+        conditions: 'Complementadas pelas relações constitutivas do meio (\\vec{D}=\\varepsilon\\vec{E}, \\vec{B}=\\mu\\vec{H}, \\vec{J}_l=\\sigma\\vec{E}) e pela força de Lorentz.'
+      },
+
+      // NÍVEL 6: CONSEQUÊNCIAS DIRETAS (ONDAS E ENERGIA)
+      {
+        id: 'waves_poynting',
+        level: 6,
+        levelName: 'Nível 6 • Consequências Dinâmicas',
+        col: 'full',
+        branch: 'dynamic',
+        fundamental: false,
+        title: 'Ondas Eletromagnéticas e Teorema de Poynting',
+        shortFormula: '\\nabla^2\\vec{E} - \\mu\\varepsilon\\frac{\\partial^2\\vec{E}}{\\partial t^2} = \\vec{0}, \\quad c = \\frac{1}{\\sqrt{\\varepsilon_0\\mu_0}}, \\quad \\vec{S} = \\vec{E}\\times\\vec{H}',
+        role: 'Eliminando \\vec{B} ou \\vec{E} nas equações de Maxwell emerge a equação de onda propagando-se à velocidade da luz c, transportando energia e momento linear (vetor de Poynting \\vec{S}).',
+        conditions: 'Propagação no vácuo ou meios dielétricos sem cargas livres (\\rho_l=0, \\vec{J}_l=\\vec{0}).'
+      }
+    ];
+
+    const EDGES = [
+      { from: 'coulomb', to: 'gauss_v', kind: 'static', label: 'Teoremas de Gauss e Stokes' },
+      { from: 'lorentz_bs', to: 'ampere_a', kind: 'static', label: 'Divergência e rotacional de B' },
+      { from: 'gauss_v', to: 'dielectrics_d', kind: 'constitutive', label: 'Separação carga livre / ligada' },
+      { from: 'ampere_a', to: 'magnetics_h', kind: 'constitutive', label: 'Separação corrente livre / ligada' },
+      { from: 'gauss_v', to: 'faraday', kind: 'dynamic', label: 'Generalização para ∂B/∂t ≠ 0' },
+      { from: 'ampere_a', to: 'displacement', kind: 'dynamic', label: 'Conservação da carga (∂ρ/∂t ≠ 0)' },
+      { from: 'dielectrics_d', to: 'maxwell', kind: 'constitutive', label: 'Lei de Gauss em meios (∇·D = ρ_l)' },
+      { from: 'magnetics_h', to: 'maxwell', kind: 'constitutive', label: '∇·B = 0 e meios magnéticos' },
+      { from: 'faraday', to: 'maxwell', kind: 'dynamic', label: 'Equação de Faraday-Maxwell' },
+      { from: 'displacement', to: 'maxwell', kind: 'dynamic', label: 'Equação de Ampère-Maxwell' },
+      { from: 'maxwell', to: 'waves_poynting', kind: 'dynamic', label: 'Acoplamento rotacional → Equação de Onda' }
+    ];
+
+    let activeRoute = 'ALL';
+    let selectedNodeId = 'coulomb';
+    let hoveredNodeId = null;
+
+    function renderRouteButtons() {
+      const wrap = document.getElementById('routeButtons');
+      wrap.innerHTML = '';
+      ROUTES.forEach(r => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = r.label;
+        btn.className = r.id === activeRoute
+          ? 'px-3 py-1.5 rounded-xl bg-sky-700 text-white font-bold text-xs shadow-xs cursor-pointer transition'
+          : 'px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs border border-slate-200 cursor-pointer transition';
+        btn.onclick = () => {
+          activeRoute = r.id;
+          renderRouteButtons();
+          updateRouteDescription();
+          renderDiagram();
+          drawArrows();
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function updateRouteDescription() {
+      const r = ROUTES.find(item => item.id === activeRoute);
+      const box = document.getElementById('routeDescription');
+      box.textContent = r ? r.desc : '';
+    }
+
+    function nodeMatchesRoute(node) {
+      if (activeRoute === 'ALL') return true;
+      if (activeRoute === 'ELECTRIC') return node.branch === 'electric' || node.id === 'maxwell';
+      if (activeRoute === 'MAGNETIC') return node.branch === 'magnetic' || node.id === 'maxwell';
+      if (activeRoute === 'DYNAMIC') return ['faraday', 'displacement', 'maxwell', 'waves_poynting'].includes(node.id);
+      if (activeRoute === 'FUNDAMENTAL') return node.fundamental;
+      return true;
+    }
+
+    function getBranchColors(node) {
+      if (node.id === 'maxwell') {
+        return 'bg-indigo-50/70 border-indigo-300 text-slate-900';
+      }
+      if (node.branch === 'electric') {
+        return 'bg-sky-50/50 border-sky-200 text-slate-900';
+      }
+      if (node.branch === 'magnetic') {
+        return 'bg-amber-50/50 border-amber-200 text-slate-900';
+      }
+      return 'bg-emerald-50/50 border-emerald-200 text-slate-900';
+    }
+
+    function renderDiagram() {
+      const container = document.getElementById('levelsContainer');
+      container.innerHTML = '';
+
+      const focusId = hoveredNodeId || selectedNodeId;
+      const connectedIds = new Set([focusId]);
+      EDGES.forEach(e => {
+        if (e.from === focusId) connectedIds.add(e.to);
+        if (e.to === focusId) connectedIds.add(e.from);
+      });
+
+      const levels = [1, 2, 3, 4, 5, 6];
+      levels.forEach(lvl => {
+        const levelNodes = NODES.filter(n => n.level === lvl);
+        if (levelNodes.length === 0) return;
+
+        const rowWrap = document.createElement('div');
+        rowWrap.className = 'space-y-1.5';
+
+        const lvlLabel = document.createElement('div');
+        lvlLabel.className = 'mono text-[10px] font-extrabold uppercase tracking-wider text-slate-400 px-1';
+        lvlLabel.textContent = levelNodes[0].levelName;
+        rowWrap.appendChild(lvlLabel);
+
+        const isFull = levelNodes[0].col === 'full';
+        const grid = document.createElement('div');
+        grid.className = isFull ? 'grid grid-cols-1' : 'grid grid-cols-1 md:grid-cols-2 gap-4';
+
+        levelNodes.forEach(node => {
+          const card = document.createElement('div');
+          card.id = `node-${node.id}`;
+          const inRoute = nodeMatchesRoute(node);
+          const isSelected = node.id === selectedNodeId;
+          const isNeighbor = connectedIds.has(node.id);
+
+          let stateClasses = '';
+          if (!inRoute) {
+            stateClasses = 'node-dimmed';
+          } else if (isSelected) {
+            stateClasses = 'node-selected';
+          } else if (isNeighbor && focusId) {
+            stateClasses = 'node-highlighted';
+          }
+
+          card.className = `node-card rounded-xl border p-3.5 cursor-pointer ${getBranchColors(node)} ${stateClasses}`;
+
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-2 mb-1.5">
+              <h3 class="text-xs sm:text-sm font-extrabold text-slate-900 leading-snug">${node.title}</h3>
+              ${node.fundamental ? '<span class="mono text-[9px] font-bold px-1.5 py-0.5 rounded bg-white/90 text-slate-700 border border-slate-200 shrink-0">Pilar</span>' : ''}
+            </div>
+            <div class="bg-white/90 border border-slate-200/80 rounded-lg px-2.5 py-1.5 text-center text-xs overflow-x-auto">
+              $$${node.shortFormula}$$
+            </div>
+          `;
+
+          card.onclick = () => {
+            selectedNodeId = node.id;
+            renderDiagram();
+            updateInspector();
+            drawArrows();
+          };
+
+          card.onmouseenter = () => {
+            hoveredNodeId = node.id;
+            drawArrows();
+          };
+
+          card.onmouseleave = () => {
+            hoveredNodeId = null;
+            drawArrows();
+          };
+
+          grid.appendChild(card);
+        });
+
+        rowWrap.appendChild(grid);
+        container.appendChild(rowWrap);
+      });
+
+      typesetMath(container);
+    }
+
+    function drawArrows() {
+      const svg = document.getElementById('arrowsSvg');
+      const wrapper = document.getElementById('diagramWrapper');
+      if (!svg || !wrapper) return;
+
+      const wRect = wrapper.getBoundingClientRect();
+      svg.setAttribute('width', wRect.width);
+      svg.setAttribute('height', wRect.height);
+      svg.innerHTML = `
+        <defs>
+          <marker id="arrow-static" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M0,1 L7,4 L0,7 Z" fill="#0284c7" />
+          </marker>
+          <marker id="arrow-constitutive" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M0,1 L7,4 L0,7 Z" fill="#059669" />
+          </marker>
+          <marker id="arrow-dynamic" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M0,1 L7,4 L0,7 Z" fill="#4f46e5" />
+          </marker>
+          <marker id="arrow-muted" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+            <path d="M0,1 L6,3.5 L0,6 Z" fill="#cbd5e1" />
+          </marker>
+        </defs>
+      `;
+
+      const focusId = hoveredNodeId || selectedNodeId;
+
+      EDGES.forEach(edge => {
+        const fromEl = document.getElementById(`node-${edge.from}`);
+        const toEl = document.getElementById(`node-${edge.to}`);
+        if (!fromEl || !toEl) return;
+
+        const r1 = fromEl.getBoundingClientRect();
+        const r2 = toEl.getBoundingClientRect();
+
+        const x1 = r1.left - wRect.left + r1.width / 2;
+        const y1 = r1.bottom - wRect.top;
+        const x2 = r2.left - wRect.left + r2.width / 2;
+        const y2 = r2.top - wRect.top - 2;
+
+        const isActiveEdge = edge.from === focusId || edge.to === focusId;
+        const midY = (y1 + y2) / 2;
+        const d = `M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}`;
+
+        let strokeColor = '#cbd5e1';
+        let markerId = 'arrow-muted';
+        let strokeWidth = isActiveEdge ? '2.5' : '1.5';
+        let dashArray = edge.kind === 'constitutive' ? '4 3' : 'none';
+
+        if (isActiveEdge) {
+          if (edge.kind === 'static') {
+            strokeColor = '#0284c7';
+            markerId = 'arrow-static';
+          } else if (edge.kind === 'constitutive') {
+            strokeColor = '#059669';
+            markerId = 'arrow-constitutive';
+          } else {
+            strokeColor = '#4f46e5';
+            markerId = 'arrow-dynamic';
+          }
+        }
+
+        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        path.setAttribute('d', d);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', strokeColor);
+        path.setAttribute('stroke-width', strokeWidth);
+        if (dashArray !== 'none') path.setAttribute('stroke-dasharray', dashArray);
+        path.setAttribute('marker-end', `url(#${markerId})`);
+        svg.appendChild(path);
+      });
+    }
+
+    function updateInspector() {
+      const node = NODES.find(n => n.id === selectedNodeId);
+      if (!node) return;
+
+      document.getElementById('inspectorLevelTag').textContent = node.levelName;
+      document.getElementById('inspectorTitle').textContent = node.title;
+      document.getElementById('inspectorMathBox').innerHTML = `$$${node.shortFormula}$$`;
+      document.getElementById('inspectorRole').innerHTML = formatInlineMath(node.role);
+      document.getElementById('inspectorConditions').innerHTML = formatInlineMath(node.conditions);
+
+      const upBox = document.getElementById('inspectorUpstream');
+      const downBox = document.getElementById('inspectorDownstream');
+      upBox.innerHTML = '';
+      downBox.innerHTML = '';
+
+      const incoming = EDGES.filter(e => e.to === node.id);
+      const outgoing = EDGES.filter(e => e.from === node.id);
+
+      if (incoming.length === 0) {
+        upBox.innerHTML = '<span class="text-slate-400 italic">Lei experimental de partida (base empírica).</span>';
+      } else {
+        incoming.forEach(e => {
+          const src = NODES.find(n => n.id === e.from);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'w-full text-left bg-slate-50 hover:bg-sky-50 border border-slate-200 rounded-lg px-2.5 py-1.5 cursor-pointer transition';
+          btn.innerHTML = `<div class="font-bold text-slate-800">&larr; ${src.title}</div><div class="text-[11px] text-slate-500">${e.label}</div>`;
+          btn.onclick = () => {
+            selectedNodeId = src.id;
+            renderDiagram();
+            updateInspector();
+            drawArrows();
+          };
+          upBox.appendChild(btn);
+        });
+      }
+
+      if (outgoing.length === 0) {
+        downBox.innerHTML = '<span class="text-slate-400 italic">Resultado terminal da formulação clássica.</span>';
+      } else {
+        outgoing.forEach(e => {
+          const dst = NODES.find(n => n.id === e.to);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'w-full text-left bg-slate-50 hover:bg-indigo-50 border border-slate-200 rounded-lg px-2.5 py-1.5 cursor-pointer transition';
+          btn.innerHTML = `<div class="font-bold text-slate-800">&rarr; ${dst.title}</div><div class="text-[11px] text-slate-500">${e.label}</div>`;
+          btn.onclick = () => {
+            selectedNodeId = dst.id;
+            renderDiagram();
+            updateInspector();
+            drawArrows();
+          };
+          downBox.appendChild(btn);
+        });
+      }
+
+      typesetMath(document.querySelector('aside'));
+    }
+
+    function formatInlineMath(txt) {
+      return txt
+        .replace(/\\vec\{([A-Za-z]+)\}/g, '$$\\vec{$1}$$')
+        .replace(/\\nabla\\cdot\\vec\{([A-Za-z]+)\}=0/g, '$$\\nabla\\cdot\\vec{$1}=0$$')
+        .replace(/\\nabla\\cdot\\vec\{([A-Za-z]+)\}/g, '$$\\nabla\\cdot\\vec{$1}$$')
+        .replace(/\\nabla\\times\\vec\{([A-Za-z]+)\}/g, '$$\\nabla\\times\\vec{$1}$$')
+        .replace(/\\partial\/\\partial t/g, '$$\\partial/\\partial t$$');
+    }
+
+    function typesetMath(el) {
+      if (window.renderMathInElement && el) {
+        window.renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    window.addEventListener('resize', drawArrows);
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderRouteButtons();
+      updateRouteDescription();
+      renderDiagram();
+      updateInspector();
+      setTimeout(drawArrows, 120);
+      setTimeout(drawArrows, 500);
+    });
+  </script>
+</body>
+</html>
