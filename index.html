@@ -1427,28 +1427,107 @@
   }
 </style>
 
-<div class="christmas-stars-overlay" id="christmasStars" aria-hidden="true"></div>
+
+    <!-- Flocos de Neve Geométricos (colar antes de </body>) -->
+<style>
+  .i3n-snow-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 9999;
+    overflow: hidden;
+  }
+
+  .i3n-flake {
+    position: absolute;
+    top: -60px;
+    opacity: 0;
+    will-change: transform, opacity;
+    animation: i3n-snowfall linear infinite;
+  }
+
+  .i3n-flake svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.12));
+  }
+
+  @keyframes i3n-snowfall {
+    0% {
+      transform: translate3d(0, -60px, 0) rotate(0deg);
+      opacity: 0;
+    }
+    12% {
+      opacity: var(--flake-opacity, 0.55);
+    }
+    88% {
+      opacity: var(--flake-opacity, 0.55);
+    }
+    100% {
+      transform: translate3d(var(--drift, 40px), 108vh, 0) rotate(220deg);
+      opacity: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .i3n-snow-overlay {
+      display: none;
+    }
+  }
+</style>
+
+<div class="i3n-snow-overlay" id="i3nSnowOverlay" aria-hidden="true"></div>
 
 <script>
   (function () {
-    const container = document.getElementById('christmasStars');
-    const symbols = ['✦', '✧', '·']; // estrelas minimalistas e finas
-    const colors = ['#d4af37', '#b81d18', '#e5c76b']; // dourado e um toque de vermelho i3N
-    const total = 22; // número discreto para não poluir a leitura
+    const overlay = document.getElementById('i3nSnowOverlay');
+    if (!overlay || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    for (let i = 0; i < total; i++) {
-      const star = document.createElement('span');
-      star.className = 'star-particle';
-      star.textContent = symbols[Math.floor(Math.random() * symbols.length)];
-      star.style.left = Math.random() * 100 + 'vw';
-      star.style.fontSize = (Math.random() * 12 + 8) + 'px';
-      star.style.color = colors[Math.floor(Math.random() * colors.length)];
-      star.style.animationDuration = (Math.random() * 8 + 7) + 's';
-      star.style.animationDelay = (Math.random() * 10) + 's';
-      container.appendChild(star);
+    const snowflakeSvg = `
+      <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="32" y1="6" x2="32" y2="58" />
+        <line x1="9.5" y1="19" x2="54.5" y2="45" />
+        <line x1="54.5" y1="19" x2="9.5" y2="45" />
+        <!-- ramos superiores -->
+        <polyline points="24,13 32,20 40,13" />
+        <polyline points="26,20 32,25 38,20" />
+        <!-- ramos inferiores -->
+        <polyline points="24,51 32,44 40,51" />
+        <polyline points="26,44 32,39 38,44" />
+        <!-- diagonais -->
+        <polyline points="16,15 20,25 11,29" />
+        <polyline points="53,29 44,25 48,15" />
+        <polyline points="11,35 20,39 16,49" />
+        <polyline points="48,49 44,39 53,35" />
+      </svg>
+    `;
+
+    const palette = ['#d94a43', '#b81d18', '#e5c76b', '#ffffff'];
+    const count = 16;
+
+    for (let i = 0; i < count; i++) {
+      const flake = document.createElement('div');
+      const size = Math.round(Math.random() * 26 + 26); // 26px a 52px
+      const opacity = (Math.random() * 0.25 + 0.35).toFixed(2);
+      const drift = (Math.random() * 120 - 60).toFixed(0) + 'px';
+
+      flake.className = 'i3n-flake';
+      flake.innerHTML = snowflakeSvg;
+      flake.style.width = size + 'px';
+      flake.style.height = size + 'px';
+      flake.style.left = (Math.random() * 98) + 'vw';
+      flake.style.color = palette[i % palette.length];
+      flake.style.setProperty('--flake-opacity', opacity);
+      flake.style.setProperty('--drift', drift);
+      flake.style.animationDuration = (Math.random() * 10 + 11) + 's';
+      flake.style.animationDelay = -(Math.random() * 16) + 's';
+
+      overlay.appendChild(flake);
     }
   })();
 </script>
+
 
 
 </body>
