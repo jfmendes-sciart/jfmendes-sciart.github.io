@@ -1387,6 +1387,68 @@
         }
     </script>
 
+<!-- Efeito de Estrelas de Natal (colar antes de </body>) -->
+<style>
+  .christmas-stars-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none; /* não bloqueia cliques nem scroll */
+    z-index: 9999;
+    overflow: hidden;
+  }
+
+  .star-particle {
+    position: absolute;
+    top: -10px;
+    color: #d4af37; /* dourado discreto (podes mudar para #fff ou #b81d18) */
+    user-select: none;
+    opacity: 0.7;
+    animation: fallAndTwinkle linear infinite;
+  }
+
+  @keyframes fallAndTwinkle {
+    0% {
+      transform: translateY(-10px) rotate(0deg);
+      opacity: 0;
+    }
+    15% {
+      opacity: 0.75;
+    }
+    85% {
+      opacity: 0.75;
+    }
+    100% {
+      transform: translateY(105vh) rotate(180deg);
+      opacity: 0;
+    }
+  }
+</style>
+
+<div class="christmas-stars-overlay" id="christmasStars" aria-hidden="true"></div>
+
+<script>
+  (function () {
+    const container = document.getElementById('christmasStars');
+    const symbols = ['✦', '✧', '·']; // estrelas minimalistas e finas
+    const colors = ['#d4af37', '#b81d18', '#e5c76b']; // dourado e um toque de vermelho i3N
+    const total = 22; // número discreto para não poluir a leitura
+
+    for (let i = 0; i < total; i++) {
+      const star = document.createElement('span');
+      star.className = 'star-particle';
+      star.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+      star.style.left = Math.random() * 100 + 'vw';
+      star.style.fontSize = (Math.random() * 12 + 8) + 'px';
+      star.style.color = colors[Math.floor(Math.random() * colors.length)];
+      star.style.animationDuration = (Math.random() * 8 + 7) + 's';
+      star.style.animationDelay = (Math.random() * 10) + 's';
+      container.appendChild(star);
+    }
+  })();
+</script>
 
 
 </body>
