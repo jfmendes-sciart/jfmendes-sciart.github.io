@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="pt" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ritmo Visual — Treinador de Subdivisões Rítmicas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FAF6F0',
+            creamDark: '#F2EBE1',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .font-display {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+    }
+    /* Animações suaves para as fatias ativas e anel de tempo */
+    .beat-circle-wrap {
+      transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1), filter 0.15s ease;
+    }
+    .beat-circle-wrap.is-current-beat {
+      transform: scale(1.06);
+    }
+    .slice-path {
+      transition: fill 0.08s ease, opacity 0.08s ease, filter 0.08s ease;
+      transform-origin: 50px 50px;
+    }
+    .slice-path.is-firing {
+      filter: brightness(1.22) drop-shadow(0 0 6px rgba(255, 255, 255, 0.65));
+    }
+    .tap-pad-active {
+      transform: scale(0.96);
+    }
+    @keyframes pulseRing {
+      0% { opacity: 0.9; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1.18); }
+    }
+    .animate-ring-ping {
+      animation: pulseRing 0.35s ease-out forwards;
+      transform-origin: 50px 50px;
+    }
+    /* Scrollbar discreta */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(120, 113, 108, 0.3); border-radius: 999px; }
+  </style>
+</head>
+<body class="bg-cream text-stone-800 dark:bg-stone-950 dark:text-stone-100 min-h-screen transition-colors duration-200 selection:bg-blue-200 dark:selection:bg-blue-900">
+
+  <!-- Cabeçalho Principal -->
+  <header class="sticky top-0 z-30 backdrop-blur-md bg-cream/85 dark:bg-stone-950/85 border-b border-stone-200/80 dark:border-stone-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- Ícone SVG Pizza/Ritmo -->
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-500 via-emerald-500 to-amber-500 p-0.5 shadow-sm flex-shrink-0">
+          <div class="w-full h-full bg-white dark:bg-stone-900 rounded-[14px] flex items-center justify-center">
+            <svg viewBox="0 0 36 36" class="w-6 h-6">
+              <circle cx="18" cy="18" r="14" fill="none" stroke="#e5e7eb" stroke-width="2" />
+              <path d="M18 18 L18 4 A14 14 0 0 1 32 18 Z" fill="#3B82F6" />
+              <path d="M18 18 L32 18 A14 14 0 0 1 18 32 Z" fill="#10B981" />
+              <path d="M18 18 L18 32 A14 14 0 0 1 4 18 Z" fill="#F59E0B" />
+              <path d="M18 18 L4 18 A14 14 0 0 1 18 4 Z" fill="#A855F7" />
+              <line x1="18" y1="4" x2="18" y2="32" stroke="white" stroke-width="1.5" />
+              <line x1="4" y1="18" x2="32" y2="18" stroke="white" stroke-width="1.5" />
+            </svg>
+          </div>
+        </div>
+        <div>
+          <h1 class="font-display font-extrabold text-lg sm:text-xl leading-tight tracking-tight text-stone-900 dark:text-white">
+            Ritmo Visual
+          </h1>
+          <p class="text-[11px] sm:text-xs font-medium text-stone-500 dark:text-stone-400">
+            Treinador de Subdivisões Rítmicas • 4/4
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Alternar Modo Estudo / Comparar A/B -->
+        <div class="hidden sm:flex bg-stone-200/70 dark:bg-stone-800 p-1 rounded-xl text-xs font-semibold">
+          <button id="tabBtnPractice" class="px-3 py-1.5 rounded-lg bg-white dark:bg-stone-700 text-stone-900 dark:text-white shadow-sm transition">
+            Praticar
+          </button>
+          <button id="tabBtnCompare" class="px-3 py-1.5 rounded-lg text-stone-600 dark:text-stone-300 hover:text-stone-900 dark:hover:text-white transition">
+            Comparar A/B
+          </button>
+        </div>
+        <!-- Botão Tema Claro/Escuro -->
+        <button id="themeToggle" aria-label="Alternar tema" class="p-2.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 hover:bg-stone-100 dark:hover:bg-stone-800 transition shadow-sm">
+          <svg id="themeIconSun" class="w-4 h-4 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          <svg id="themeIconMoon" class="w-4 h-4 block dark:hidden text-stone-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+      </div>
+    </div>
+    <!-- Tabs mobile -->
+    <div class="sm:hidden px-4 pb-3">
+      <div class="grid grid-cols-2 bg-stone-200/70 dark:bg-stone-800 p-1 rounded-xl text-xs font-semibold">
+        <button id="tabBtnPracticeMobile" class="py-1.5 rounded-lg bg-white dark:bg-stone-700 text-stone-900 dark:text-white shadow-sm transition">
+          Praticar
+        </button>
+        <button id="tabBtnCompareMobile" class="py-1.5 rounded-lg text-stone-600 dark:text-stone-300 transition">
+          Comparar A/B
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-5 sm:py-6 space-y-6 pb-20">
+
+    <!-- SECÇÃO 1: MODO PRATICAR -->
+    <section id="practiceSection" class="space-y-6">
+      <div class="bg-white dark:bg-stone-900 rounded-3xl border border-stone-200/80 dark:border-stone-800 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-6 space-y-5">
+          <!-- Cabeçalho do Ritmo Selecionado -->
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="flex items-start gap-4">
+              <div id="activeNotationBox" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-stone-100 dark:bg-stone-800 border border-stone-200 dark:border-stone-700 flex items-center justify-center flex-shrink-0 text-stone-900 dark:text-white">
+              </div>
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span id="activeFamilyBadge" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full"></span>
+                  <span class="text-xs font-semibold text-stone-400 dark:text-stone-500">Compasso 4/4</span>
+                </div>
+                <h2 id="activeRhythmName" class="font-display font-extrabold text-xl sm:text-2xl text-stone-900 dark:text-white leading-tight"></h2>
+                <p id="activeSyllablePreview" class="text-sm font-semibold text-stone-500 dark:text-stone-400"></p>
+              </div>
+            </div>
+
+            <!-- Contagem Visual Dinâmica -->
+            <div id="visualCountBanner" class="flex items-center justify-center md:justify-end gap-2 bg-cream dark:bg-stone-950/70 border border-stone-200/70 dark:border-stone-800 px-4 py-2.5 rounded-2xl min-w-[160px]">
+              <span class="text-xs font-semibold text-stone-400 uppercase tracking-wider">Contagem</span>
+              <span id="liveSyllableText" class="font-display font-extrabold text-xl sm:text-2xl text-stone-800 dark:text-white min-w-[52px] text-center">—</span>
+            </div>
+          </div>
+
+          <!-- Palco dos 4 Círculos (Tempos 1 a 4) -->
+          <div class="bg-cream/80 dark:bg-stone-950/60 rounded-2xl border border-stone-200/60 dark:border-stone-800/80 px-3 py-5 sm:p-6">
+            <div id="activeBeatsStage" class="grid grid-cols-4 gap-2 sm:gap-6 max-w-2xl mx-auto items-center justify-items-center">
+            </div>
+            <div class="grid grid-cols-4 gap-2 sm:gap-6 max-w-2xl mx-auto mt-3 text-center">
+              <div id="beatLabel0" class="text-xs sm:text-sm font-bold text-stone-500 dark:text-stone-400">1</div>
+              <div id="beatLabel1" class="text-xs sm:text-sm font-bold text-stone-500 dark:text-stone-400">2</div>
+              <div id="beatLabel2" class="text-xs sm:text-sm font-bold text-stone-500 dark:text-stone-400">3</div>
+              <div id="beatLabel3" class="text-xs sm:text-sm font-bold text-stone-500 dark:text-stone-400">4</div>
+            </div>
+          </div>
+
+          <!-- Dica -->
+          <div class="flex items-start gap-3 bg-stone-50 dark:bg-stone-800/50 border border-stone-200/70 dark:border-stone-700/70 rounded-2xl p-3.5 sm:p-4">
+            <div class="w-7 h-7 rounded-lg bg-amber-100 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400 flex items-center justify-center flex-shrink-0 mt-0.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+            </div>
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 mb-0.5">Como sentir a diferença</h3>
+              <p id="activeRhythmTip" class="text-sm text-stone-700 dark:text-stone-200 leading-relaxed"></p>
+            </div>
+          </div>
+
+          <!-- Barra de Controlos Dinâmicos -->
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pt-2 border-t border-stone-100 dark:border-stone-800">
+            <div class="flex flex-wrap items-center gap-3 sm:gap-4">
+              <button id="playPauseBtn" class="flex items-center gap-2.5 bg-stone-900 hover:bg-stone-800 dark:bg-white dark:hover:bg-stone-200 text-white dark:text-stone-900 font-bold text-sm px-6 py-3 rounded-2xl shadow-md active:scale-95 transition">
+                <svg id="playIcon" class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                <svg id="pauseIcon" class="w-4 h-4 fill-current hidden" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+                <span id="playBtnText">Reproduzir</span>
+              </button>
+
+              <div class="flex items-center gap-2.5 bg-stone-100 dark:bg-stone-800 px-3.5 py-2 rounded-2xl">
+                <button id="bpmMinus" class="w-7 h-7 rounded-lg bg-white dark:bg-stone-700 text-stone-700 dark:text-white font-bold shadow-sm hover:bg-stone-50 dark:hover:bg-stone-600 active:scale-95 transition">−</button>
+                <div class="flex flex-col items-center w-28 sm:w-36">
+                  <div class="flex items-baseline gap-1">
+                    <span id="bpmValue" class="font-display font-extrabold text-base text-stone-900 dark:text-white">100</span>
+                    <span class="text-[11px] font-semibold text-stone-500 dark:text-stone-400">BPM</span>
+                  </div>
+                  <input id="bpmSlider" type="range" min="40" max="180" value="100" class="w-full h-1.5 bg-stone-300 dark:bg-stone-600 rounded-lg appearance-none cursor-pointer accent-blue-500" />
+                </div>
+                <button id="bpmPlus" class="w-7 h-7 rounded-lg bg-white dark:bg-stone-700 text-stone-700 dark:text-white font-bold shadow-sm hover:bg-stone-50 dark:hover:bg-stone-600 active:scale-95 transition">+</button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+              <button id="metronomeToggle" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-emerald-50 border-emerald-200 text-emerald-700 dark:bg-emerald-950/50 dark:border-emerald-800 dark:text-emerald-300">
+                <span class="w-2 h-2 rounded-full bg-emerald-500" id="metroDot"></span>
+                Metrónomo
+              </button>
+              <button id="countToggle" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-blue-50 border-blue-200 text-blue-700 dark:bg-blue-950/50 dark:border-blue-800 dark:text-blue-300">
+                <span class="w-2 h-2 rounded-full bg-blue-500" id="countDot"></span>
+                Mostrar contagem 1 e &amp; a
+              </button>
+              <select id="soundSelect" aria-label="Som das notas" class="px-3 py-2 rounded-xl text-xs font-bold border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 text-stone-700 dark:text-stone-200 focus:outline-none focus:ring-2 focus:ring-blue-400">
+                <option value="woodblock">🪵 Woodblock</option>
+                <option value="marimba">🎹 Marimba</option>
+                <option value="snare">🥁 Caixa</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Área Interativa: Tocar Junto -->
+          <div class="pt-2">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+              <button id="tapPadBtn" class="flex-1 relative overflow-hidden rounded-2xl border-2 border-dashed border-stone-300 dark:border-stone-700 hover:border-blue-400 dark:hover:border-blue-500 bg-cream/60 dark:bg-stone-950/40 px-4 py-3.5 transition-all select-none flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 text-left">
+                  <div class="w-10 h-10 rounded-xl bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 flex items-center justify-center font-bold text-lg shadow-sm">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5"/></svg>
+                  </div>
+                  <div>
+                    <p class="font-display font-bold text-sm text-stone-900 dark:text-white">Tocar Junto (Tap Along)</p>
+                    <p class="text-[11px] font-medium text-stone-500 dark:text-stone-400">Carregue aqui ou prima a tecla <kbd class="px-1.5 py-0.5 rounded bg-stone-200 dark:bg-stone-700 text-stone-700 dark:text-stone-200 font-bold text-[10px]">Espaço</kbd></p>
+                  </div>
+                </div>
+                <div id="tapFeedbackBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-stone-200/70 dark:bg-stone-800 text-stone-500 dark:text-stone-400 min-w-[96px] text-center transition">
+                  Pronto
+                </div>
+              </button>
+              <div class="flex sm:flex-col items-center justify-between sm:justify-center bg-stone-100 dark:bg-stone-800/80 px-4 py-2 rounded-2xl min-w-[110px]">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">Precisão</span>
+                <span id="tapScoreText" class="font-display font-extrabold text-lg text-stone-900 dark:text-white">—</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Filtros por Família -->
+      <div class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h2 class="font-display font-extrabold text-lg text-stone-900 dark:text-white">Biblioteca de Ritmos</h2>
+          <div id="familyFilterBar" class="flex flex-wrap gap-1.5 sm:gap-2">
+            <button data-family="all" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-bold transition bg-stone-900 text-white dark:bg-white dark:text-stone-900 shadow-sm">
+              Todas (19)
+            </button>
+            <button data-family="blue" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-bold transition bg-white dark:bg-stone-900 border border-blue-200 dark:border-blue-900 text-blue-600 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/40">
+              Azul • Colcheias
+            </button>
+            <button data-family="green" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-bold transition bg-white dark:bg-stone-900 border border-emerald-200 dark:border-emerald-900 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40">
+              Verde • Tercinas
+            </button>
+            <button data-family="amber" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-bold transition bg-white dark:bg-stone-900 border border-amber-200 dark:border-amber-900 text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40">
+              Amarelo • Semicolcheias
+            </button>
+            <button data-family="purple" class="filter-chip px-3.5 py-1.5 rounded-full text-xs font-bold transition bg-white dark:bg-stone-900 border border-purple-200 dark:border-purple-900 text-purple-600 dark:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-950/40">
+              Roxo • Pontuados & Longos
+            </button>
+          </div>
+        </div>
+
+        <div id="rhythmLibraryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        </div>
+      </div>
+    </section>
+
+    <!-- SECÇÃO 2: MODO COMPARAR LADO A LADO (A/B) -->
+    <section id="compareSection" class="hidden space-y-6">
+      <div class="bg-white dark:bg-stone-900 rounded-3xl border border-stone-200/80 dark:border-stone-800 shadow-sm p-4 sm:p-6 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="font-display font-extrabold text-xl sm:text-2xl text-stone-900 dark:text-white">Comparar Lado a Lado (A / B)</h2>
+            <p class="text-sm text-stone-500 dark:text-stone-400">Alterne automaticamente 1 compasso de A e 1 compasso de B para ouvir e ver a diferença matemática.</p>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <button id="comparePlayBtn" class="flex items-center gap-2 bg-stone-900 hover:bg-stone-800 dark:bg-white dark:hover:bg-stone-200 text-white dark:text-stone-900 font-bold text-sm px-5 py-2.5 rounded-2xl shadow-md active:scale-95 transition">
+              <svg id="comparePlayIcon" class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              <svg id="comparePauseIcon" class="w-4 h-4 fill-current hidden" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+              <span id="comparePlayText">Alternar em Loop</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold text-stone-400 uppercase tracking-wider mr-1">Sugestões:</span>
+          <button data-preset-a="two-eighths" data-preset-b="triplet" class="compare-preset px-3 py-1 rounded-full text-xs font-semibold bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 transition">
+            2 Colcheias vs Tercina
+          </button>
+          <button data-preset-a="dotted-eighth-sixteenth" data-preset-b="eighth-two-sixteenths" class="compare-preset px-3 py-1 rounded-full text-xs font-semibold bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 transition">
+            Colcheia Pontuada + Semic. vs Colcheia + 2 Semic.
+          </button>
+          <button data-preset-a="syncopa" data-preset-b="four-sixteenths" class="compare-preset px-3 py-1 rounded-full text-xs font-semibold bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 transition">
+            Síncopa vs 4 Semicolcheias
+          </button>
+          <button data-preset-a="triplet-skip" data-preset-b="dotted-eighth-sixteenth" class="compare-preset px-3 py-1 rounded-full text-xs font-semibold bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-200 transition">
+            Shuffle (Tercina) vs Pontuado
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div id="compareCardA" class="rounded-2xl border-2 border-stone-200 dark:border-stone-700 bg-cream/60 dark:bg-stone-950/60 p-4 sm:p-5 space-y-4 transition-all">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-lg bg-stone-900 dark:bg-white text-white dark:text-stone-900 text-xs font-extrabold">A</span>
+              <select id="selectRhythmA" class="flex-1 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-blue-400"></select>
+              <button id="playOnlyABtn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-700 transition">Ouvir A</button>
+            </div>
+            <div id="compareStageA" class="grid grid-cols-4 gap-2 sm:gap-4 items-center justify-items-center py-2"></div>
+            <p id="compareTipA" class="text-xs text-stone-600 dark:text-stone-400 leading-relaxed"></p>
+          </div>
+
+          <div id="compareCardB" class="rounded-2xl border-2 border-stone-200 dark:border-stone-700 bg-cream/60 dark:bg-stone-950/60 p-4 sm:p-5 space-y-4 transition-all">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded-lg bg-blue-600 text-white text-xs font-extrabold">B</span>
+              <select id="selectRhythmB" class="flex-1 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border border-stone-200 dark:border-stone-700 bg-white dark:bg-stone-800 text-stone-800 dark:text-stone-100 focus:outline-none focus:ring-2 focus:ring-blue-400"></select>
+              <button id="playOnlyBBtn" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-stone-800 border border-stone-200 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-700 transition">Ouvir B</button>
+            </div>
+            <div id="compareStageB" class="grid grid-cols-4 gap-2 sm:gap-4 items-center justify-items-center py-2"></div>
+            <p id="compareTipB" class="text-xs text-stone-600 dark:text-stone-400 leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const FAMILIES = {
+      blue: {
+        name: 'Azul • Colcheias',
+        short: 'Colcheias',
+        color: '#3B82F6',
+        ring: '#60A5FA',
+        badgeBg: 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300',
+      },
+      green: {
+        name: 'Verde • Tercinas',
+        short: 'Tercinas',
+        color: '#10B981',
+        ring: '#34D399',
+        badgeBg: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300',
+      },
+      amber: {
+        name: 'Amarelo • Semicolcheias',
+        short: 'Semicolcheias',
+        color: '#F59E0B',
+        ring: '#FBBF24',
+        badgeBg: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300',
+      },
+      purple: {
+        name: 'Roxo • Pontuados & Longos',
+        short: 'Pontuados & Longos',
+        color: '#A855F7',
+        ring: '#C084FC',
+        badgeBg: 'bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300',
+      },
+    };
+
+    function getNotationSVG(type) {
+      const icons = {
+        'quarter': `<svg viewBox="0 0 60 60" class="w-11 h-11"><ellipse cx="26" cy="40" rx="7" ry="5" transform="rotate(-18 26 40)" fill="currentColor"/><line x1="32" y1="39" x2="32" y2="12" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>`,
+        'quarter-rest': `<svg viewBox="0 0 60 60" class="w-11 h-11"><path d="M26 14 L34 24 L27 32 L34 40 C29 38 25 40 27 46" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+        'two-eighths': `<svg viewBox="0 0 60 60" class="w-11 h-11"><ellipse cx="18" cy="42" rx="6" ry="4.5" transform="rotate(-18 18 42)" fill="currentColor"/><ellipse cx="40" cy="42" rx="6" ry="4.5" transform="rotate(-18 40 42)" fill="currentColor"/><line x1="23" y1="41" x2="23" y2="16" stroke="currentColor" stroke-width="2.5"/><line x1="45" y1="41" x2="45" y2="16" stroke="currentColor" stroke-width="2.5"/><rect x="22" y="14" width="24" height="4.5" rx="1" fill="currentColor"/></svg>`,
+        'rest-eighth': `<svg viewBox="0 0 60 60" class="w-11 h-11"><circle cx="19" cy="24" r="3" fill="currentColor"/><path d="M19 25 Q24 27 25 22 L20 42" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="38" cy="42" rx="6" ry="4.5" transform="rotate(-18 38 42)" fill="currentColor"/><line x1="43" y1="41" x2="43" y2="16" stroke="currentColor" stroke-width="2.5"/><path d="M43 16 Q52 22 49 32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+        'eighth-rest': `<svg viewBox="0 0 60 60" class="w-11 h-11"><ellipse cx="18" cy="42" rx="6" ry="4.5" transform="rotate(-18 18 42)" fill="currentColor"/><line x1="23" y1="41" x2="23" y2="16" stroke="currentColor" stroke-width="2.5"/><path d="M23 16 Q32 22 29 32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="39" cy="24" r="3" fill="currentColor"/><path d="M39 25 Q44 27 45 22 L40 42" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+        'triplet': `<svg viewBox="0 0 60 60" class="w-11 h-11"><text x="30" y="13" text-anchor="middle" font-size="11" font-weight="800" fill="currentColor">3</text><ellipse cx="14" cy="43" rx="5" ry="3.8" transform="rotate(-18 14 43)" fill="currentColor"/><ellipse cx="30" cy="43" rx="5" ry="3.8" transform="rotate(-18 30 43)" fill="currentColor"/><ellipse cx="46" cy="43" rx="5" ry="3.8" transform="rotate(-18 46 43)" fill="currentColor"/><line x1="18" y1="42" x2="18" y2="20" stroke="currentColor" stroke-width="2.2"/><line x1="34" y1="42" x2="34" y2="20" stroke="currentColor" stroke-width="2.2"/><line x1="50" y1="42" x2="50" y2="20" stroke="currentColor" stroke-width="2.2"/><rect x="17" y="18" width="34" height="4" rx="1" fill="currentColor"/></svg>`,
+        'triplet-rest-first': `<svg viewBox="0 0 60 60" class="w-11 h-11"><text x="30" y="13" text-anchor="middle" font-size="11" font-weight="800" fill="currentColor">3</text><circle cx="14" cy="29" r="2.3" fill="currentColor"/><path d="M14 30 L16 42" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><ellipse cx="30" cy="43" rx="5" ry="3.8" transform="rotate(-18 30 43)" fill="currentColor"/><ellipse cx="46" cy="43" rx="5" ry="3.8" transform="rotate(-18 46 43)" fill="currentColor"/><line x1="34" y1="42" x2="34" y2="20" stroke="currentColor" stroke-width="2.2"/><line x1="50" y1="42" x2="50" y2="20" stroke="currentColor" stroke-width="2.2"/><rect x="33" y="18" width="18" height="4" rx="1" fill="currentColor"/></svg>`,
+        'triplet-skip': `<svg viewBox="0 0 60 60" class="w-11 h-11"><text x="30" y="13" text-anchor="middle" font-size="11" font-weight="800" fill="currentColor">3</text><ellipse cx="16" cy="43" rx="5.5" ry="4" transform="rotate(-18 16 43)" fill="currentColor"/><line x1="21" y1="42" x2="21" y2="20" stroke="currentColor" stroke-width="2.2"/><ellipse cx="44" cy="43" rx="5" ry="3.8" transform="rotate(-18 44 43)" fill="currentColor"/><line x1="48" y1="42" x2="48" y2="20" stroke="currentColor" stroke-width="2.2"/><rect x="20" y="18" width="29" height="4" rx="1" fill="currentColor"/></svg>`,
+        'four-sixteenths': `<svg viewBox="0 0 60 60" class="w-11 h-11"><ellipse cx="11" cy="43" rx="4.2" ry="3.2" transform="rotate(-18 11 43)" fill="currentColor"/><ellipse cx="23.5" cy="43" rx="4.2" ry="3.2" transform="rotate(-18 23.5 43)" fill="currentColor"/><ellipse cx="36" cy="43" rx="4.2" ry="3.2" transform="rotate(-18 36 43)" fill="currentColor"/><ellipse cx="48.5" cy="43" rx="4.2" ry="3.2" transform="rotate(-18 48.5 43)" fill="currentColor"/><line x1="14.5" y1="42" x2="14.5" y2="18" stroke="currentColor" stroke-width="2"/><line x1="27" y1="42" x2="27" y2="18" stroke="currentColor" stroke-width="2"/><line x1="39.5" y1="42" x2="39.5" y2="18" stroke="currentColor" stroke-width="2"/><line x1="52" y1="42" x2="52" y2="18" stroke="currentColor" stroke-width="2"/><rect x="13.5" y="16" width="39.5" height="3.2" fill="currentColor"/><rect x="13.5" y="21.5" width="39.5" height="3.2" fill="currentColor"/></svg>`,
+        'eighth-two-sixteenths': `<svg viewBox="0 0 60 60" class="w-11 h-11"><ellipse cx="14" cy="43" rx="4.6" ry="3.5" transform="rotate(-18 14 43)" fill="currentColor"/><ellipse cx="32" cy="43" rx="4.6" ry="3.5" transform="rotate(-18 32 43)" fill="currentColor"/><ellipse cx="46" cy="43" rx="4.6" ry="3.5" transform="rotate(-18 46 43)" fill="currentColor"/><line x1="18" y1="42" x2="18" y2="18" stroke="currentColor" stroke-width="2.1"/><line x1="36" y1="42" x2="36" y2="18" stroke="currentColor" stroke-width="2.1"/><line x1="50" y1="42" x2="50" y2="18" stroke="currentColor" stroke-width="2.1"/><rect x="17" y="16" width="34" height="3.2" fill="currentColor"/><rect x="35" y="21.5" width="16" height="3.2" fill="currentColor"/></svg>`,
+        'two-sixteenths-eighth': `<svg viewBox="0 0 60 60" class="w-11 h-11"><ellipse cx="14" cy="43" rx="4.6" ry="3.5" transform="rotate(-18 14 43)" fill="currentColor"/><ellipse cx="28" cy="43" rx="4.6" ry="3.5" transform="rotate(-18 28 43)" fill="currentColor"/><ellipse cx="46" cy="43" rx="4.6" ry="3.5" transform="rotate(-18 46 43)" fill="currentColor"/><line x1="18" y1="42" x2="18" y2="18" stroke="currentColor" stroke-width="2.1"/><line x1="32" y1="42" x2="32" y2="18" stroke="currentColor" stroke-width="2.1"/><line x1="50" y1="42" x2="50" y2="18" stroke="currentColor" stroke-width="2.1"/><rect x="17" y="16" width="34" height="3.2" fill="currentColor"/><rect x="17" y="21.5" width="16" height="3.2" fill="currentColor"/></svg>`,
+        'syncopa': `<svg viewBox="0 0 60 60" class="w-11 h-11"><ellipse cx="14" cy="43" rx="4.6" ry="3.5" transform="rotate(-18 14 43)" fill="currentColor"/><ellipse cx="30" cy="43" rx="4.6" ry="3.5" transform="rotate(-18 30 43)" fill="currentColor"/><ellipse cx="46" cy="43" rx="4.6" ry="3.5" transform="rotate(-18 46 43)" fill="currentColor"/><line x1="18" y1="42" x2="18" y2="18" stroke="currentColor" stroke-width="2.1"/><line x1="34" y1="42" x2="34" y2="18" stroke="currentColor" stroke-width="2.1"/><line x1="50" y1="42" x2="50" y2="18" stroke="currentColor" stroke-width="2.1"/><rect x="17" y="16" width="34" height="3.2" fill="currentColor"/><rect x="17" y="21.5" width="6" height="3.2" fill="currentColor"/><rect x="45" y="21.5" width="6" height="3.2" fill="currentColor"/></svg>`,
+        'dotted-eighth-sixteenth': `<svg viewBox="0 0 60 60" class="w-11 h-11"><ellipse cx="18" cy="43" rx="5.2" ry="3.8" transform="rotate(-18 18 43)" fill="currentColor"/><circle cx="28" cy="43" r="2.2" fill="currentColor"/><ellipse cx="43" cy="43" rx="4.8" ry="3.5" transform="rotate(-18 43 43)" fill="currentColor"/><line x1="22.5" y1="42" x2="22.5" y2="17" stroke="currentColor" stroke-width="2.2"/><line x1="47" y1="42" x2="47" y2="17" stroke="currentColor" stroke-width="2.2"/><rect x="21.5" y="15.5" width="26.5" height="3.4" fill="currentColor"/><rect x="41" y="21" width="7" height="3.4" fill="currentColor"/></svg>`,
+        'sixteenth-dotted-eighth': `<svg viewBox="0 0 60 60" class="w-11 h-11"><ellipse cx="16" cy="43" rx="4.8" ry="3.5" transform="rotate(-18 16 43)" fill="currentColor"/><ellipse cx="40" cy="43" rx="5.2" ry="3.8" transform="rotate(-18 40 43)" fill="currentColor"/><circle cx="50" cy="43" r="2.2" fill="currentColor"/><line x1="20" y1="42" x2="20" y2="17" stroke="currentColor" stroke-width="2.2"/><line x1="44.5" y1="42" x2="44.5" y2="17" stroke="currentColor" stroke-width="2.2"/><rect x="19" y="15.5" width="26.5" height="3.4" fill="currentColor"/><rect x="19" y="21" width="7" height="3.4" fill="currentColor"/></svg>`,
+        'half': `<svg viewBox="0 0 60 60" class="w-11 h-11"><ellipse cx="26" cy="40" rx="7.5" ry="5" transform="rotate(-18 26 40)" fill="none" stroke="currentColor" stroke-width="2.8"/><line x1="33" y1="39" x2="33" y2="12" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/></svg>`,
+        'whole': `<svg viewBox="0 0 60 60" class="w-11 h-11"><ellipse cx="30" cy="30" rx="11" ry="7.5" fill="none" stroke="currentColor" stroke-width="3.2"/></svg>`,
+      };
+      return icons[type] || icons['quarter'];
+    }
+
+    const RHYTHMS = [
+      { id: 'quarter-note', family: 'blue', name: 'Semínima (Pulso)', notation: 'quarter', countText: '1 • 2 • 3 • 4', tip: 'Um ataque firme em cada tempo, ocupando o círculo inteiro até ao tempo seguinte.', slices: [{ start: 0, dur: 1, active: true, attack: true, syl: '{b}' }] },
+      { id: 'quarter-rest', family: 'blue', name: 'Pausa de Semínima', notation: 'quarter-rest', countText: '(1) • (2) • (3) • (4)', tip: 'Silêncio total durante todo o tempo. Use o metrónomo para sentir o pulso interno sem tocar.', slices: [{ start: 0, dur: 1, active: false, syl: '({b})' }] },
+      { id: 'two-eighths', family: 'blue', name: '2 Colcheias', notation: 'two-eighths', countText: '1 & • 2 & • 3 & • 4 &', tip: 'Divide o tempo exatamente ao meio: duas metades iguais e regulares.', slices: [{ start: 0, dur: 0.5, active: true, attack: true, syl: '{b}' }, { start: 0.5, dur: 0.5, active: true, attack: true, syl: '&' }] },
+      { id: 'rest-eighth', family: 'blue', name: 'Pausa + Colcheia', notation: 'rest-eighth', countText: '(1) & • (2) & • (3) & • (4) &', tip: 'O contratempo clássico: respire/silencie no tempo forte e ataque exatamente a meio do círculo.', slices: [{ start: 0, dur: 0.5, active: false, syl: '({b})' }, { start: 0.5, dur: 0.5, active: true, attack: true, syl: '&' }] },
+      { id: 'eighth-rest', family: 'blue', name: 'Colcheia + Pausa', notation: 'eighth-rest', countText: '1 (&) • 2 (&) • 3 (&) • 4 (&)', added: true, tip: 'Ataque curto no tempo e silêncio na segunda metade. Diferente da semínima porque corta o som cedo.', slices: [{ start: 0, dur: 0.5, active: true, attack: true, syl: '{b}' }, { start: 0.5, dur: 0.5, active: false, syl: '(&)' }] },
+      { id: 'triplet', family: 'green', name: 'Tercina de Colcheias', notation: 'triplet', countText: '1 e a • 2 e a • 3 e a • 4 e a', tip: 'Três fatias iguais no espaço de um tempo (balanço ternário). Compare com as 2 colcheias.', slices: [{ start: 0, dur: 1 / 3, active: true, attack: true, syl: '{b}' }, { start: 1 / 3, dur: 1 / 3, active: true, attack: true, syl: 'e' }, { start: 2 / 3, dur: 1 / 3, active: true, attack: true, syl: 'a' }] },
+      { id: 'triplet-rest-first', family: 'green', name: 'Pausa + 2 Colcheias (Tercina)', notation: 'triplet-rest-first', countText: '(1) e a • (2) e a', tip: 'Salte o primeiro terço e toque as duas últimas fatias seguidas.', slices: [{ start: 0, dur: 1 / 3, active: false, syl: '({b})' }, { start: 1 / 3, dur: 1 / 3, active: true, attack: true, syl: 'e' }, { start: 2 / 3, dur: 1 / 3, active: true, attack: true, syl: 'a' }] },
+      { id: 'triplet-skip', family: 'green', name: 'Shuffle / Swing (Tercina)', notation: 'triplet-skip', countText: '1 (e) a • 2 (e) a', added: true, tip: 'A 1.ª nota ocupa 2/3 do tempo e a 2.ª nota ocupa apenas 1/3. É o balanço típico do jazz e do blues.', slices: [{ start: 0, dur: 2 / 3, active: true, attack: true, syl: '{b}' }, { start: 2 / 3, dur: 1 / 3, active: true, attack: true, syl: 'a' }] },
+      { id: 'triplet-last-only', family: 'green', name: '2 Pausas + 1 Tercina', notation: 'triplet-rest-first', countText: '(1) (e) a • (2) (e) a', added: true, tip: 'Dois terços em silêncio e um ataque rápido mesmo antes do tempo seguinte.', slices: [{ start: 0, dur: 1 / 3, active: false, syl: '({b})' }, { start: 1 / 3, dur: 1 / 3, active: false, syl: '(e)' }, { start: 2 / 3, dur: 1 / 3, active: true, attack: true, syl: 'a' }] },
+      { id: 'four-sixteenths', family: 'amber', name: '4 Semicolcheias', notation: 'four-sixteenths', countText: '1 e & a • 2 e & a', tip: 'Quatro fatias idênticas por tempo. Diga em voz alta “1-e-&-a” com igual distância entre cada sílaba.', slices: [{ start: 0, dur: 0.25, active: true, attack: true, syl: '{b}' }, { start: 0.25, dur: 0.25, active: true, attack: true, syl: 'e' }, { start: 0.5, dur: 0.25, active: true, attack: true, syl: '&' }, { start: 0.75, dur: 0.25, active: true, attack: true, syl: 'a' }] },
+      { id: 'eighth-two-sixteenths', family: 'amber', name: 'Colcheia + 2 Semicolcheias', notation: 'eighth-two-sixteenths', countText: '1 (e) & a • 2 (e) & a', tip: 'Primeira metade longa (1), seguida de duas notas rápidas na segunda metade (& a).', slices: [{ start: 0, dur: 0.5, active: true, attack: true, syl: '{b}' }, { start: 0.5, dur: 0.25, active: true, attack: true, syl: '&' }, { start: 0.75, dur: 0.25, active: true, attack: true, syl: 'a' }] },
+      { id: 'two-sixteenths-eighth', family: 'amber', name: '2 Semicolcheias + Colcheia', notation: 'two-sixteenths-eighth', countText: '1 e & (a) • 2 e & (a)', tip: 'Duas notas rápidas logo no início (1 e) e uma nota mais longa no meio do tempo (&).', slices: [{ start: 0, dur: 0.25, active: true, attack: true, syl: '{b}' }, { start: 0.25, dur: 0.25, active: true, attack: true, syl: 'e' }, { start: 0.5, dur: 0.5, active: true, attack: true, syl: '&' }] },
+      { id: 'syncopa', family: 'amber', name: 'Síncopa (Semic. + Colc. + Semic.)', notation: 'syncopa', countText: '1 e (&) a • 2 e (&) a', tip: 'A nota do meio atravessa o centro do tempo (e até &). Excelente para sentir o deslocamento do acento.', slices: [{ start: 0, dur: 0.25, active: true, attack: true, syl: '{b}' }, { start: 0.25, dur: 0.5, active: true, attack: true, syl: 'e' }, { start: 0.75, dur: 0.25, active: true, attack: true, syl: 'a' }] },
+      { id: 'rest-three-sixteenths', family: 'amber', name: 'Pausa Semic. + 3 Semicolcheias', notation: 'four-sixteenths', countText: '(1) e & a • (2) e & a', tip: 'Pausa curta no início do tempo seguida de três semicolcheias corridas (e & a).', slices: [{ start: 0, dur: 0.25, active: false, syl: '({b})' }, { start: 0.25, dur: 0.25, active: true, attack: true, syl: 'e' }, { start: 0.5, dur: 0.25, active: true, attack: true, syl: '&' }, { start: 0.75, dur: 0.25, active: true, attack: true, syl: 'a' }] },
+      { id: 'rest-eighth-two-sixteenths', family: 'amber', name: 'Pausa Colcheia + 2 Semicolcheias', notation: 'eighth-two-sixteenths', countText: '(1) (e) & a', added: true, tip: 'A primeira metade é silêncio total; ataque as duas últimas semicolcheias logo no meio do tempo (& a).', slices: [{ start: 0, dur: 0.5, active: false, syl: '({b})' }, { start: 0.5, dur: 0.25, active: true, attack: true, syl: '&' }, { start: 0.75, dur: 0.25, active: true, attack: true, syl: 'a' }] },
+      { id: 'dotted-eighth-sixteenth', family: 'purple', name: 'Colcheia Pontuada + Semicolcheia', notation: 'dotted-eighth-sixteenth', countText: '1 (e &) a • 2 (e &) a', tip: 'A 1.ª nota sustenta 3 quartos do círculo (1 e &); a 2.ª cai mesmo no fim (a), puxando para o próximo tempo.', slices: [{ start: 0, dur: 0.75, active: true, attack: true, syl: '{b}' }, { start: 0.75, dur: 0.25, active: true, attack: true, syl: 'a' }] },
+      { id: 'sixteenth-dotted-eighth', family: 'purple', name: 'Semicolcheia + Colcheia Pontuada', notation: 'sixteenth-dotted-eighth', countText: '1 e (& a) • 2 e (& a)', tip: 'O inverso da pontuada: um toque rápido no início (1) e logo uma sustentação longa no (e).', slices: [{ start: 0, dur: 0.25, active: true, attack: true, syl: '{b}' }, { start: 0.25, dur: 0.75, active: true, attack: true, syl: 'e' }] },
+      { id: 'half-note', family: 'purple', name: 'Mínima (2 Tempos)', notation: 'half', countText: '1 (2) • 3 (4)', added: true, multiBeat: true, tip: 'Ataca nos tempos 1 e 3 e sustenta a nota durante todo o círculo seguinte (tempos 2 e 4).', perBeatSlices: [[{ start: 0, dur: 1, active: true, attack: true, syl: '1' }], [{ start: 0, dur: 1, active: true, attack: false, syl: '(2)' }], [{ start: 0, dur: 1, active: true, attack: true, syl: '3' }], [{ start: 0, dur: 1, active: true, attack: false, syl: '(4)' }]] },
+      { id: 'whole-note', family: 'purple', name: 'Semibreve (4 Tempos)', notation: 'whole', countText: '1 (2) (3) (4)', added: true, multiBeat: true, tip: 'Um único ataque no tempo 1 que se prolonga por todos os quatro tempos do compasso 4/4.', perBeatSlices: [[{ start: 0, dur: 1, active: true, attack: true, syl: '1' }], [{ start: 0, dur: 1, active: true, attack: false, syl: '(2)' }], [{ start: 0, dur: 1, active: true, attack: false, syl: '(3)' }], [{ start: 0, dur: 1, active: true, attack: false, syl: '(4)' }]] },
+    ];
+
+    function polarToCartesian(cx, cy, r, angleDeg) {
+      const rad = ((angleDeg - 90) * Math.PI) / 180.0;
+      return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+    }
+
+    function describeSlicePath(cx, cy, r, startAngle, endAngle) {
+      if (endAngle - startAngle >= 359.99) {
+        return `M ${cx} ${cy - r} A ${r} ${r} 0 1 1 ${cx - 0.01} ${cy - r} Z`;
+      }
+      const start = polarToCartesian(cx, cy, r, endAngle);
+      const end = polarToCartesian(cx, cy, r, startAngle);
+      const largeArcFlag = endAngle - startAngle <= 180 ? '0' : '1';
+      return `M ${cx} ${cy} L ${start.x} ${start.y} A ${r} ${r} 0 ${largeArcFlag} 0 ${end.x} ${end.y} Z`;
+    }
+
+    function getSubdivisionLabel(slice, beatIndex, defaultSyl) {
+      const raw = (slice.syl || defaultSyl || '').replace('{b}', String(beatIndex + 1));
+      if (raw === '+') return '&';
+      return raw;
+    }
+
+    function buildBeatCircleSVG(rhythm, beatIndex, sizeClass, prefixId, showSubLabels = false) {
+      const fam = FAMILIES[rhythm.family];
+      const slices = rhythm.multiBeat ? rhythm.perBeatSlices[beatIndex] : rhythm.slices;
+      const cx = 50, cy = 50, r = 36;
+      const isMain = !!prefixId;
+
+      const slicePaths = [];
+      const attackMarkers = [];
+      const outerTicks = [];
+      const labelNodes = [];
+
+      slices.forEach((s, sIdx) => {
+        const startA = s.start * 360;
+        const endA = (s.start + s.dur) * 360;
+        const d = describeSlicePath(cx, cy, r, startA, endA);
+        const isAttack = s.active && s.attack !== false;
+        const fill = s.active ? fam.color : 'rgba(148,163,184,0.14)';
+        const opacity = s.active ? (isAttack ? '0.96' : '0.62') : '1';
+        const stroke = s.active ? 'var(--slice-sep, #FAF6F0)' : '#94A3B8';
+        const strokeWidth = s.active ? (slices.length > 1 ? '2.4' : '1.4') : '1.8';
+        const dash = s.active ? '' : 'stroke-dasharray="4 3"';
+        const idAttr = prefixId ? `id="${prefixId}-b${beatIndex}-s${sIdx}"` : '';
+
+        slicePaths.push(
+          `<path ${idAttr} d="${d}" fill="${fill}" fill-opacity="${opacity}" stroke="${stroke}" stroke-width="${strokeWidth}" ${dash} class="slice-path" />`
+        );
+
+        if (isAttack) {
+          const pInner = polarToCartesian(cx, cy, r - 6, startA);
+          const pOuter = polarToCartesian(cx, cy, r + 3.2, startA);
+          outerTicks.push(
+            `<line x1="${pInner.x.toFixed(2)}" y1="${pInner.y.toFixed(2)}" x2="${pOuter.x.toFixed(2)}" y2="${pOuter.y.toFixed(2)}" stroke="${fam.color}" stroke-width="${isMain ? '2.8' : '2.2'}" stroke-linecap="round" opacity="0.95" />`
+          );
+          const dotId = prefixId ? `id="${prefixId}-dot-${beatIndex}-${sIdx}"` : '';
+          attackMarkers.push(
+            `<circle ${dotId} data-color="${fam.color}" cx="${pOuter.x.toFixed(2)}" cy="${pOuter.y.toFixed(2)}" r="${isMain ? '4.2' : '3.2'}" fill="#FFFFFF" stroke="${fam.color}" stroke-width="${isMain ? '2.4' : '1.8'}" class="transition-all duration-100" style="transform-origin: ${pOuter.x.toFixed(2)}px ${pOuter.y.toFixed(2)}px;" />`
+          );
+        }
+
+        if (showSubLabels && isMain) {
+          const labelPos = polarToCartesian(cx, cy, 46.5, startA + 1);
+          const text = getSubdivisionLabel(s, beatIndex, '');
+          const lblId = `id="${prefixId}-lbl-${beatIndex}-${sIdx}"`;
+          const textColor = s.active ? fam.color : '#94A3B8';
+          const isBeatStart = sIdx === 0;
+          const displayLabel = isBeatStart ? String(beatIndex + 1) : text;
+          labelNodes.push(
+            `<text ${lblId} x="${labelPos.x.toFixed(2)}" y="${(labelPos.y + 3).toFixed(2)}" text-anchor="middle" font-size="${isBeatStart ? '11' : '9.5'}" font-weight="800" fill="${isBeatStart ? (s.active ? fam.color : '#64748B') : textColor}" class="select-none transition-all duration-100">${displayLabel}</text>`
+          );
+        }
+      });
+
+      const ringId = prefixId ? `id="${prefixId}-ring-${beatIndex}"` : '';
+      const vb = showSubLabels && isMain ? '-6 -6 112 112' : '0 0 100 100';
+      return `
+        <div ${prefixId ? `id="${prefixId}-wrap-${beatIndex}"` : ''} class="beat-circle-wrap relative ${sizeClass}">
+          <svg viewBox="${vb}" class="w-full h-full overflow-visible">
+            <circle cx="${cx}" cy="${cy}" r="${r}" fill="rgba(148,163,184,0.10)" />
+            ${slicePaths.join('')}
+            ${outerTicks.join('')}
+            ${attackMarkers.join('')}
+            <circle ${ringId} cx="${cx}" cy="${cy}" r="${showSubLabels && isMain ? '41.5' : '43'}" fill="none" stroke="${fam.ring}" stroke-width="3" opacity="0" class="transition-opacity duration-100" />
+            ${labelNodes.join('')}
+          </svg>
+        </div>
+      `;
+    }
+
+    const state = {
+      mode: 'practice',
+      selectedId: 'two-eighths',
+      compareIdA: 'two-eighths',
+      compareIdB: 'triplet',
+      familyFilter: 'all',
+      bpm: 100,
+      metronomeOn: true,
+      countOn: true,
+      soundType: 'woodblock',
+      isPlaying: false,
+      currentBeat: -1,
+      compareMeasure: 0,
+      tapHistory: [],
+      expectedTimes: [],
+    };
+
+    let audioCtx = null;
+    let schedulerTimer = null;
+    let nextBeatTime = 0;
+    let schedBeatIndex = 0;
+    let schedMeasureIndex = 0;
+
+    function ensureAudioContext() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playMetronomeClick(time, isAccent) {
+      if (!state.metronomeOn || !audioCtx) return;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(isAccent ? 1250 : 880, time);
+      osc.frequency.exponentialRampToValueAtTime(isAccent ? 600 : 440, time + 0.035);
+      gain.gain.setValueAtTime(isAccent ? 0.32 : 0.18, time);
+      gain.gain.exponentialRampToValueAtTime(0.001, time + 0.045);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(time);
+      osc.stop(time + 0.05);
+    }
+
+    function playRhythmSound(time, durationSec) {
+      if (!audioCtx) return;
+      const t = state.soundType;
+      if (t === 'woodblock') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(640, time);
+        osc.frequency.exponentialRampToValueAtTime(420, time + 0.06);
+        gain.gain.setValueAtTime(0.42, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.09);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(time);
+        osc.stop(time + 0.1);
+      } else if (t === 'marimba') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(523.25, time);
+        const rel = Math.min(Math.max(durationSec * 0.85, 0.14), 0.75);
+        gain.gain.setValueAtTime(0.001, time);
+        gain.gain.linearRampToValueAtTime(0.38, time + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + rel);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(time);
+        osc.stop(time + rel + 0.02);
+      } else {
+        const bufferSize = Math.floor(audioCtx.sampleRate * 0.09);
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 1800;
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.35, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.085);
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        noise.start(time);
+      }
+    }
+
+    function getRhythmById(id) {
+      return RHYTHMS.find((r) => r.id === id) || RHYTHMS[0];
+    }
+
+    function scheduleBeat(beatIdx, measureIdx, beatTime) {
+      const beatDur = 60 / state.bpm;
+      const isCompare = state.mode === 'compare';
+      const activeSlot = isCompare ? (measureIdx % 2 === 0 ? 'A' : 'B') : 'P';
+      const rhythm = isCompare
+        ? getRhythmById(activeSlot === 'A' ? state.compareIdA : state.compareIdB)
+        : getRhythmById(state.selectedId);
+
+      playMetronomeClick(beatTime, beatIdx === 0);
+
+      const slices = rhythm.multiBeat ? rhythm.perBeatSlices[beatIdx] : rhythm.slices;
+      const nowMs = performance.now();
+      const baseDelayMs = Math.max(0, (beatTime - audioCtx.currentTime) * 1000);
+
+      setTimeout(() => {
+        if (!state.isPlaying) return;
+        highlightBeatUI(beatIdx, activeSlot);
+      }, baseDelayMs);
+
+      slices.forEach((s, sIdx) => {
+        const sliceTime = beatTime + s.start * beatDur;
+        const sliceDur = s.dur * beatDur;
+        const sliceDelayMs = Math.max(0, (sliceTime - audioCtx.currentTime) * 1000);
+
+        if (s.active && s.attack !== false) {
+          playRhythmSound(sliceTime, sliceDur);
+          if (!isCompare) {
+            state.expectedTimes.push(nowMs + sliceDelayMs);
+            if (state.expectedTimes.length > 24) state.expectedTimes.shift();
+          }
+        }
+
+        setTimeout(() => {
+          if (!state.isPlaying) return;
+          highlightSliceUI(beatIdx, sIdx, activeSlot, s.active, s.syl);
+        }, sliceDelayMs);
+      });
+    }
+
+    function schedulerLoop() {
+      const lookaheadSec = 0.12;
+      while (nextBeatTime < audioCtx.currentTime + lookaheadSec) {
+        scheduleBeat(schedBeatIndex, schedMeasureIndex, nextBeatTime);
+        nextBeatTime += 60 / state.bpm;
+        schedBeatIndex++;
+        if (schedBeatIndex >= 4) {
+          schedBeatIndex = 0;
+          schedMeasureIndex++;
+        }
+      }
+      schedulerTimer = setTimeout(schedulerLoop, 25);
+    }
+
+    function startPlayback() {
+      ensureAudioContext();
+      if (state.isPlaying) return;
+      state.isPlaying = true;
+      schedBeatIndex = 0;
+      schedMeasureIndex = 0;
+      state.expectedTimes = [];
+      nextBeatTime = audioCtx.currentTime + 0.06;
+      updatePlayButtonsUI();
+      schedulerLoop();
+    }
+
+    function stopPlayback() {
+      state.isPlaying = false;
+      clearTimeout(schedulerTimer);
+      clearHighlights();
+      updatePlayButtonsUI();
+    }
+
+    function togglePlayback() {
+      if (state.isPlaying) stopPlayback();
+      else startPlayback();
+    }
+
+    function clearHighlights() {
+      document.querySelectorAll('.beat-circle-wrap').forEach((el) => el.classList.remove('is-current-beat'));
+      document.querySelectorAll('[id*="-ring-"]').forEach((el) => el.setAttribute('opacity', '0'));
+      document.querySelectorAll('.slice-path').forEach((el) => el.classList.remove('is-firing'));
+      document.querySelectorAll('[id*="-dot-"]').forEach((dot) => {
+        dot.setAttribute('fill', '#FFFFFF');
+        dot.setAttribute('r', dot.id.startsWith('main-') ? '4.2' : '3.2');
+        dot.removeAttribute('transform');
+      });
+      document.querySelectorAll('[id^="beatLabel"]').forEach((el) => {
+        el.classList.remove('text-blue-600', 'dark:text-blue-400', 'scale-110');
+      });
+      document.getElementById('liveSyllableText').textContent = '—';
+      const cardA = document.getElementById('compareCardA');
+      const cardB = document.getElementById('compareCardB');
+      if (cardA && cardB) {
+        cardA.classList.remove('border-blue-500', 'ring-2', 'ring-blue-400/40');
+        cardB.classList.remove('border-blue-500', 'ring-2', 'ring-blue-400/40');
+      }
+    }
+
+    function highlightBeatUI(beatIdx, slot) {
+      const prefix = slot === 'A' ? 'cmpA' : slot === 'B' ? 'cmpB' : 'main';
+      for (let i = 0; i < 4; i++) {
+        const w = document.getElementById(`${prefix}-wrap-${i}`);
+        const r = document.getElementById(`${prefix}-ring-${i}`);
+        if (w) w.classList.remove('is-current-beat');
+        if (r) r.setAttribute('opacity', '0');
+        if (slot === 'P') {
+          const lbl = document.getElementById(`beatLabel${i}`);
+          if (lbl) lbl.classList.remove('text-blue-600', 'dark:text-blue-400', 'scale-110');
+        }
+      }
+      const curWrap = document.getElementById(`${prefix}-wrap-${beatIdx}`);
+      const curRing = document.getElementById(`${prefix}-ring-${beatIdx}`);
+      if (curWrap) curWrap.classList.add('is-current-beat');
+      if (curRing) curRing.setAttribute('opacity', '1');
+
+      if (slot === 'P') {
+        const curLbl = document.getElementById(`beatLabel${beatIdx}`);
+        if (curLbl) curLbl.classList.add('text-blue-600', 'dark:text-blue-400', 'scale-110');
+      } else {
+        const cardA = document.getElementById('compareCardA');
+        const cardB = document.getElementById('compareCardB');
+        if (slot === 'A') {
+          cardA.classList.add('border-blue-500', 'ring-2', 'ring-blue-400/40');
+          cardB.classList.remove('border-blue-500', 'ring-2', 'ring-blue-400/40');
+        } else {
+          cardB.classList.add('border-blue-500', 'ring-2', 'ring-blue-400/40');
+          cardA.classList.remove('border-blue-500', 'ring-2', 'ring-blue-400/40');
+        }
+      }
+    }
+
+    function highlightSliceUI(beatIdx, sIdx, slot, isActive, sylTemplate) {
+      const prefix = slot === 'A' ? 'cmpA' : slot === 'B' ? 'cmpB' : 'main';
+      const el = document.getElementById(`${prefix}-b${beatIdx}-s${sIdx}`);
+      const dot = document.getElementById(`${prefix}-dot-${beatIdx}-${sIdx}`);
+      const lbl = document.getElementById(`${prefix}-lbl-${beatIdx}-${sIdx}`);
+      if (el && isActive) {
+        document.querySelectorAll(`[id^="${prefix}-dot-"]`).forEach((otherDot) => {
+          otherDot.setAttribute('fill', '#FFFFFF');
+          otherDot.setAttribute('r', prefix === 'main' ? '4.2' : '3.2');
+        });
+        el.classList.add('is-firing');
+        if (dot) {
+          dot.setAttribute('fill', dot.getAttribute('data-color') || '#3B82F6');
+          dot.setAttribute('r', prefix === 'main' ? '5.8' : '4.4');
+        }
+        setTimeout(() => { el.classList.remove('is-firing'); }, 120);
+      }
+      if (lbl && state.countOn) {
+        const prevColor = lbl.getAttribute('fill');
+        lbl.setAttribute('font-size', '12.5');
+        lbl.setAttribute('fill', '#111827');
+        setTimeout(() => {
+          lbl.setAttribute('font-size', '9.5');
+          lbl.setAttribute('fill', prevColor);
+        }, 150);
+      }
+      if (slot === 'P' && state.countOn) {
+        const raw = (sylTemplate || '').replace('{b}', String(beatIdx + 1));
+        document.getElementById('liveSyllableText').textContent = raw === '+' ? '&' : raw;
+      }
+    }
+
+    function updatePlayButtonsUI() {
+      const pPlay = document.getElementById('playIcon');
+      const pPause = document.getElementById('pauseIcon');
+      const pTxt = document.getElementById('playBtnText');
+      const cPlay = document.getElementById('comparePlayIcon');
+      const cPause = document.getElementById('comparePauseIcon');
+      const cTxt = document.getElementById('comparePlayText');
+
+      if (state.isPlaying) {
+        pPlay.classList.add('hidden'); pPause.classList.remove('hidden'); pTxt.textContent = 'Pausar';
+        cPlay.classList.add('hidden'); cPause.classList.remove('hidden'); cTxt.textContent = 'Pausar Loop';
+      } else {
+        pPlay.classList.remove('hidden'); pPause.classList.add('hidden'); pTxt.textContent = 'Reproduzir';
+        cPlay.classList.remove('hidden'); cPause.classList.add('hidden'); cTxt.textContent = 'Alternar em Loop';
+      }
+    }
+
+    function renderActiveRhythm() {
+      const r = getRhythmById(state.selectedId);
+      const fam = FAMILIES[r.family];
+      document.getElementById('activeNotationBox').innerHTML = getNotationSVG(r.notation);
+      const badge = document.getElementById('activeFamilyBadge');
+      badge.textContent = fam.name;
+      badge.className = `text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${fam.badgeBg}`;
+      document.getElementById('activeRhythmName').textContent = r.name;
+      document.getElementById('activeSyllablePreview').textContent = r.countText;
+      document.getElementById('activeRhythmTip').textContent = r.tip;
+
+      const stage = document.getElementById('activeBeatsStage');
+      stage.innerHTML = [0, 1, 2, 3].map((i) =>
+        buildBeatCircleSVG(r, i, 'w-16 h-16 sm:w-24 sm:h-24 md:w-28 md:h-28', 'main', state.countOn)
+      ).join('');
+    }
+
+    function renderLibrary() {
+      const grid = document.getElementById('rhythmLibraryGrid');
+      const filtered = state.familyFilter === 'all'
+        ? RHYTHMS
+        : RHYTHMS.filter((r) => r.family === state.familyFilter);
+
+      grid.innerHTML = filtered.map((r) => {
+        const fam = FAMILIES[r.family];
+        const isSel = r.id === state.selectedId;
+        const borderClass = isSel
+          ? 'border-stone-900 dark:border-white ring-2 ring-stone-900/10 dark:ring-white/20 shadow-md'
+          : 'border-stone-200/80 dark:border-stone-800 hover:border-stone-300 dark:hover:border-stone-700 hover:shadow-sm';
+
+        return `
+          <button data-select-rhythm="${r.id}" class="rhythm-card text-left bg-white dark:bg-stone-900 rounded-2xl border p-4 transition-all flex flex-col gap-3 ${borderClass}">
+            <div class="flex items-start justify-between gap-2 w-full">
+              <div class="space-y-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="w-2.5 h-2.5 rounded-full" style="background:${fam.color}"></span>
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-stone-400 dark:text-stone-500">${fam.short}</span>
+                  ${r.added ? '<span class="text-[9px] font-extrabold uppercase px-1.5 py-0.5 rounded bg-stone-100 dark:bg-stone-800 text-stone-500 dark:text-stone-300">+ Extra</span>' : ''}
+                </div>
+                <h3 class="font-display font-bold text-sm sm:text-base text-stone-900 dark:text-white leading-snug">${r.name}</h3>
+              </div>
+              <div class="w-11 h-11 rounded-xl bg-stone-50 dark:bg-stone-800 border border-stone-200/60 dark:border-stone-700/60 flex items-center justify-center flex-shrink-0 text-stone-800 dark:text-stone-100 scale-90">
+                ${getNotationSVG(r.notation)}
+              </div>
+            </div>
+            <div class="grid grid-cols-4 gap-2 w-full bg-cream/70 dark:bg-stone-950/60 rounded-xl p-2.5 items-center justify-items-center">
+              ${[0, 1, 2, 3].map((i) => buildBeatCircleSVG(r, i, 'w-10 h-10', '')).join('')}
+            </div>
+            <p class="text-[11px] font-semibold text-stone-500 dark:text-stone-400 truncate w-full">${r.countText}</p>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.rhythm-card').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedId = btn.dataset.selectRhythm;
+          renderActiveRhythm();
+          renderLibrary();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+    }
+
+    function renderCompareView() {
+      const selA = document.getElementById('selectRhythmA');
+      const selB = document.getElementById('selectRhythmB');
+      if (!selA.options.length) {
+        const opts = RHYTHMS.map((r) => `<option value="${r.id}">${r.name}</option>`).join('');
+        selA.innerHTML = opts;
+        selB.innerHTML = opts;
+      }
+      selA.value = state.compareIdA;
+      selB.value = state.compareIdB;
+
+      const rA = getRhythmById(state.compareIdA);
+      const rB = getRhythmById(state.compareIdB);
+      document.getElementById('compareStageA').innerHTML = [0, 1, 2, 3].map((i) => buildBeatCircleSVG(rA, i, 'w-14 h-14 sm:w-20 sm:h-20', 'cmpA', state.countOn)).join('');
+      document.getElementById('compareStageB').innerHTML = [0, 1, 2, 3].map((i) => buildBeatCircleSVG(rB, i, 'w-14 h-14 sm:w-20 sm:h-20', 'cmpB', state.countOn)).join('');
+      document.getElementById('compareTipA').textContent = rA.tip;
+      document.getElementById('compareTipB').textContent = rB.tip;
+    }
+
+    function handleTap() {
+      const pad = document.getElementById('tapPadBtn');
+      const badge = document.getElementById('tapFeedbackBadge');
+      const scoreEl = document.getElementById('tapScoreText');
+
+      pad.classList.add('tap-pad-active');
+      setTimeout(() => pad.classList.remove('tap-pad-active'), 90);
+
+      ensureAudioContext();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(280, audioCtx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(120, audioCtx.currentTime + 0.05);
+      gain.gain.setValueAtTime(0.28, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.06);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + 0.07);
+
+      if (!state.isPlaying || state.expectedTimes.length === 0) {
+        badge.textContent = 'Toque!';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-extrabold bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 min-w-[96px] text-center';
+        return;
+      }
+
+      const now = performance.now();
+      let closestDiff = Infinity;
+      for (const exp of state.expectedTimes) {
+        const diff = now - exp;
+        if (Math.abs(diff) < Math.abs(closestDiff)) closestDiff = diff;
+      }
+
+      const absDiff = Math.abs(closestDiff);
+      let label = 'Atrasado';
+      let cls = 'bg-rose-100 dark:bg-rose-900/50 text-rose-700 dark:text-rose-300';
+      let pts = 20;
+
+      if (absDiff <= 55) {
+        label = 'Perfeito!';
+        cls = 'bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300';
+        pts = 100;
+      } else if (absDiff <= 115) {
+        label = 'Quase!';
+        cls = 'bg-amber-100 dark:bg-amber-900/50 text-amber-800 dark:text-amber-300';
+        pts = 75;
+      } else if (closestDiff < 0) {
+        label = 'Adiantado';
+        cls = 'bg-orange-100 dark:bg-orange-900/50 text-orange-700 dark:text-orange-300';
+        pts = 35;
+      }
+
+      badge.textContent = label;
+      badge.className = `px-3 py-1 rounded-full text-xs font-extrabold min-w-[96px] text-center transition ${cls}`;
+
+      state.tapHistory.push(pts);
+      if (state.tapHistory.length > 10) state.tapHistory.shift();
+      const avg = Math.round(state.tapHistory.reduce((a, b) => a + b, 0) / state.tapHistory.length);
+      scoreEl.textContent = `${avg}%`;
+    }
+
+    function switchMode(newMode) {
+      if (state.mode === newMode) return;
+      stopPlayback();
+      state.mode = newMode;
+      const pSec = document.getElementById('practiceSection');
+      const cSec = document.getElementById('compareSection');
+      const activeCls = ['bg-white', 'dark:bg-stone-700', 'text-stone-900', 'dark:text-white', 'shadow-sm'];
+      const inactiveCls = ['text-stone-600', 'dark:text-stone-300'];
+
+      const setTab = (el, isActive) => {
+        if (!el) return;
+        if (isActive) { el.classList.add(...activeCls); el.classList.remove(...inactiveCls); }
+        else { el.classList.remove(...activeCls); el.classList.add(...inactiveCls); }
+      };
+
+      if (newMode === 'practice') {
+        pSec.classList.remove('hidden');
+        cSec.classList.add('hidden');
+        setTab(document.getElementById('tabBtnPractice'), true);
+        setTab(document.getElementById('tabBtnCompare'), false);
+        setTab(document.getElementById('tabBtnPracticeMobile'), true);
+        setTab(document.getElementById('tabBtnCompareMobile'), false);
+      } else {
+        pSec.classList.add('hidden');
+        cSec.classList.remove('hidden');
+        setTab(document.getElementById('tabBtnPractice'), false);
+        setTab(document.getElementById('tabBtnCompare'), true);
+        setTab(document.getElementById('tabBtnPracticeMobile'), false);
+        setTab(document.getElementById('tabBtnCompareMobile'), true);
+        renderCompareView();
+      }
+    }
+
+    function updateBPM(val) {
+      state.bpm = Math.min(180, Math.max(40, Number(val)));
+      document.getElementById('bpmValue').textContent = state.bpm;
+      document.getElementById('bpmSlider').value = state.bpm;
+    }
+
+    document.getElementById('tabBtnPractice').addEventListener('click', () => switchMode('practice'));
+    document.getElementById('tabBtnCompare').addEventListener('click', () => switchMode('compare'));
+    document.getElementById('tabBtnPracticeMobile').addEventListener('click', () => switchMode('practice'));
+    document.getElementById('tabBtnCompareMobile').addEventListener('click', () => switchMode('compare'));
+
+    document.getElementById('playPauseBtn').addEventListener('click', togglePlayback);
+    document.getElementById('comparePlayBtn').addEventListener('click', togglePlayback);
+
+    document.getElementById('bpmSlider').addEventListener('input', (e) => updateBPM(e.target.value));
+    document.getElementById('bpmMinus').addEventListener('click', () => updateBPM(state.bpm - 5));
+    document.getElementById('bpmPlus').addEventListener('click', () => updateBPM(state.bpm + 5));
+
+    document.getElementById('metronomeToggle').addEventListener('click', () => {
+      state.metronomeOn = !state.metronomeOn;
+      const btn = document.getElementById('metronomeToggle');
+      const dot = document.getElementById('metroDot');
+      if (state.metronomeOn) {
+        btn.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-emerald-50 border-emerald-200 text-emerald-700 dark:bg-emerald-950/50 dark:border-emerald-800 dark:text-emerald-300';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+      } else {
+        btn.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-stone-100 border-stone-200 text-stone-500 dark:bg-stone-800 dark:border-stone-700 dark:text-stone-400';
+        dot.className = 'w-2 h-2 rounded-full bg-stone-400';
+      }
+    });
+
+    document.getElementById('countToggle').addEventListener('click', () => {
+      state.countOn = !state.countOn;
+      const btn = document.getElementById('countToggle');
+      const dot = document.getElementById('countDot');
+      const banner = document.getElementById('visualCountBanner');
+      if (state.countOn) {
+        btn.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-blue-50 border-blue-200 text-blue-700 dark:bg-blue-950/50 dark:border-blue-800 dark:text-blue-300';
+        dot.className = 'w-2 h-2 rounded-full bg-blue-500';
+        banner.classList.remove('opacity-40');
+      } else {
+        btn.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold border transition bg-stone-100 border-stone-200 text-stone-500 dark:bg-stone-800 dark:border-stone-700 dark:text-stone-400';
+        dot.className = 'w-2 h-2 rounded-full bg-stone-400';
+        banner.classList.add('opacity-40');
+        document.getElementById('liveSyllableText').textContent = '—';
+      }
+      renderActiveRhythm();
+      if (state.mode === 'compare') renderCompareView();
+    });
+
+    document.getElementById('soundSelect').addEventListener('change', (e) => {
+      state.soundType = e.target.value;
+    });
+
+    document.querySelectorAll('.filter-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        state.familyFilter = chip.dataset.family;
+        document.querySelectorAll('.filter-chip').forEach((c) => {
+          c.classList.remove('bg-stone-900', 'text-white', 'dark:bg-white', 'dark:text-stone-900', 'shadow-sm');
+        });
+        chip.classList.add('bg-stone-900', 'text-white', 'dark:bg-white', 'dark:text-stone-900', 'shadow-sm');
+        renderLibrary();
+      });
+    });
+
+    document.getElementById('selectRhythmA').addEventListener('change', (e) => {
+      state.compareIdA = e.target.value;
+      renderCompareView();
+    });
+    document.getElementById('selectRhythmB').addEventListener('change', (e) => {
+      state.compareIdB = e.target.value;
+      renderCompareView();
+    });
+    document.querySelectorAll('.compare-preset').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.compareIdA = btn.dataset.presetA;
+        state.compareIdB = btn.dataset.presetB;
+        renderCompareView();
+      });
+    });
+    document.getElementById('playOnlyABtn').addEventListener('click', () => {
+      stopPlayback();
+      state.selectedId = state.compareIdA;
+      switchMode('practice');
+      renderActiveRhythm();
+      renderLibrary();
+      startPlayback();
+    });
+    document.getElementById('playOnlyBBtn').addEventListener('click', () => {
+      stopPlayback();
+      state.selectedId = state.compareIdB;
+      switchMode('practice');
+      renderActiveRhythm();
+      renderLibrary();
+      startPlayback();
+    });
+
+    document.getElementById('tapPadBtn').addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      handleTap();
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && state.mode === 'practice' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'SELECT') {
+        e.preventDefault();
+        handleTap();
+      }
+    });
+
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      const isDark = document.documentElement.classList.contains('dark');
+      document.documentElement.style.setProperty('--slice-sep', isDark ? '#0C0A09' : '#FAF6F0');
+    });
+
+    document.documentElement.style.setProperty('--slice-sep', '#FAF6F0');
+    renderActiveRhythm();
+    renderLibrary();
+  </script>
+</body>
+</html>
