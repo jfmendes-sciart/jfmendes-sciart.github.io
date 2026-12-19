@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Speed Builder - Treino de Bateria (1 e an a · 4 Bits)</title>
+  <title>Speed Builder - Treino de Bateria (16 Ritmos · 1 e an a)</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -142,6 +142,8 @@
     .row-header {
       display: flex;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
       font-size: 0.82rem;
       font-weight: 700;
       color: #475569;
@@ -152,15 +154,15 @@
 
     .beat-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
-      gap: 6px;
+      grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+      gap: 8px;
       position: relative;
     }
 
     .beat-cell {
       border: 1px solid #e2e8f0;
       border-radius: 8px;
-      padding: 6px 5px;
+      padding: 6px 5px 8px;
       background: #fff;
       display: flex;
       flex-direction: column;
@@ -205,7 +207,7 @@
     /* Blocos 4 bits */
     .bit-strip {
       width: 100%;
-      max-width: 98px;
+      max-width: 100px;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 3px;
@@ -249,7 +251,7 @@
     }
     .palette-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
       gap: 8px;
     }
     .pattern-card {
@@ -273,11 +275,11 @@
   <div class="app-container">
     <header>
       <div class="brand">
-        <h1>Speed Builder · 1 e an a (Sem Repetições)</h1>
-        <p>Contagem por cima das notas · Blocos 4 bits (vermelho = 1, preto = 0) · R/L</p>
+        <h1>Speed Builder · 16 Ritmos em 4 Bits (1 e an a)</h1>
+        <p>Todos os 16 padrões (0000 a 1111) sem repetição · Pauta SVG exata · Blocos vermelho (1) / preto (0)</p>
       </div>
       <div class="tabs">
-        <button class="tab-btn active" data-tab="unique">Exemplos Únicos</button>
+        <button class="tab-btn active" data-tab="unique">Todos os 16</button>
         <button class="tab-btn" data-tab="builder">Criar Ritmo</button>
       </div>
     </header>
@@ -307,7 +309,7 @@
     <section id="view-unique">
       <div class="sheet-card selected-row">
         <div class="row-header">
-          <span>Sequência Única Extraída das Imagens (1 ocorrência por ritmo)</span>
+          <span>Os 16 Ritmos Possíveis em 4 Bits (ordenados de 0 a 4 ataques)</span>
           <span>Contagem: 1 · e · an · a</span>
         </div>
         <div class="staff-viewport">
@@ -320,7 +322,7 @@
 
     <section id="view-builder" class="hidden">
       <div class="palette-panel">
-        <h2 style="margin:0 0 10px;font-size:1rem;">Paleta Única (1 e an a)</h2>
+        <h2 style="margin:0 0 10px;font-size:1rem;">Paleta Completa (16 Ritmos · 1 e an a)</h2>
         <div id="paletteGrid" class="palette-grid"></div>
       </div>
       <div class="sheet-card">
@@ -343,23 +345,37 @@
   <script>
     const LABELS_1EA = ['1', 'e', 'an', 'a'];
 
-    // Padrões únicos (sem repetição de ritmo)
-    const UNIQUE_PATTERNS = [
-      { id: 'u_0001', label: 'Só "a"', type: 'r_dot8_s', events: [{ pos: 0.75, hand: 'L' }] },
-      { id: 'u_0100', label: 'Só "e"', type: 's_rest_mid', events: [{ pos: 0.25, hand: 'L' }] },
-      { id: 'u_0110', label: 'Pausa + e an', type: 'e_rest_first', events: [{ pos: 0.25, hand: 'L' }, { pos: 0.5, hand: 'R' }] },
-      { id: 'u_0111', label: 'Pausa + e an a', type: 's_rest_3s', events: [{ pos: 0.25, hand: 'L' }, { pos: 0.5, hand: 'R' }, { pos: 0.75, hand: 'L' }] },
-      { id: 'u_1000', label: 'Semínima 1', type: 'q', events: [{ pos: 0, hand: 'R' }] },
-      { id: 'u_1001', label: 'Pontuada + a', type: 'dot8_s', events: [{ pos: 0, hand: 'R' }, { pos: 0.75, hand: 'L' }] },
-      { id: 'u_1010', label: '1 · an', type: 'e2', events: [{ pos: 0, hand: 'R' }, { pos: 0.5, hand: 'L' }] },
-      { id: 'u_1011', label: '1 · an a', type: 'es2', events: [{ pos: 0, hand: 'R' }, { pos: 0.5, hand: 'L' }, { pos: 0.75, hand: 'R' }] },
-      { id: 'u_1100', label: '1 e + pausa', type: 's2_rest', events: [{ pos: 0, hand: 'R' }, { pos: 0.25, hand: 'L' }] },
-      { id: 'u_1110', label: '1 e an', type: 's2e', events: [{ pos: 0, hand: 'R' }, { pos: 0.25, hand: 'L' }, { pos: 0.5, hand: 'R' }] },
-      { id: 'u_1111', label: '1 e an a', type: 's4', events: [{ pos: 0, hand: 'R' }, { pos: 0.25, hand: 'L' }, { pos: 0.5, hand: 'R' }, { pos: 0.75, hand: 'L' }] }
+    // Todos os 16 padrões possíveis de 4 bits (0000 a 1111), ordenados por número de ataques (0 a 4)
+    const ALL_16_PATTERNS = [
+      // 0 ataques
+      { id: 'b0000', label: 'Pausa Total', type: 'b0000', events: [] },
+
+      // 1 ataque
+      { id: 'b1000', label: 'Semínima (1)', type: 'b1000', events: [{ pos: 0, hand: 'R' }] },
+      { id: 'b0100', label: 'Só "e"', type: 'b0100', events: [{ pos: 0.25, hand: 'L' }] },
+      { id: 'b0010', label: 'Só "an"', type: 'b0010', events: [{ pos: 0.5, hand: 'L' }] },
+      { id: 'b0001', label: 'Só "a"', type: 'b0001', events: [{ pos: 0.75, hand: 'L' }] },
+
+      // 2 ataques
+      { id: 'b1100', label: '1 e + pausa', type: 'b1100', events: [{ pos: 0, hand: 'R' }, { pos: 0.25, hand: 'L' }] },
+      { id: 'b1010', label: 'Duas Colcheias', type: 'b1010', events: [{ pos: 0, hand: 'R' }, { pos: 0.5, hand: 'L' }] },
+      { id: 'b1001', label: 'Pontuada + a', type: 'b1001', events: [{ pos: 0, hand: 'R' }, { pos: 0.75, hand: 'L' }] },
+      { id: 'b0110', label: 'e an', type: 'b0110', events: [{ pos: 0.25, hand: 'L' }, { pos: 0.5, hand: 'R' }] },
+      { id: 'b0101', label: 'e · a', type: 'b0101', events: [{ pos: 0.25, hand: 'L' }, { pos: 0.75, hand: 'L' }] },
+      { id: 'b0011', label: 'an a', type: 'b0011', events: [{ pos: 0.5, hand: 'R' }, { pos: 0.75, hand: 'L' }] },
+
+      // 3 ataques
+      { id: 'b1110', label: '2S + Colch.', type: 'b1110', events: [{ pos: 0, hand: 'R' }, { pos: 0.25, hand: 'L' }, { pos: 0.5, hand: 'R' }] },
+      { id: 'b1101', label: 'Síncopa (1 e a)', type: 'b1101', events: [{ pos: 0, hand: 'R' }, { pos: 0.25, hand: 'L' }, { pos: 0.75, hand: 'R' }] },
+      { id: 'b1011', label: 'Colch. + 2S', type: 'b1011', events: [{ pos: 0, hand: 'R' }, { pos: 0.5, hand: 'L' }, { pos: 0.75, hand: 'R' }] },
+      { id: 'b0111', label: 'Pausa + 3S', type: 'b0111', events: [{ pos: 0.25, hand: 'L' }, { pos: 0.5, hand: 'R' }, { pos: 0.75, hand: 'L' }] },
+
+      // 4 ataques
+      { id: 'b1111', label: '4 Semicolch.', type: 'b1111', events: [{ pos: 0, hand: 'R' }, { pos: 0.25, hand: 'L' }, { pos: 0.5, hand: 'R' }, { pos: 0.75, hand: 'L' }] }
     ];
 
-    const PAT_MAP = Object.fromEntries(UNIQUE_PATTERNS.map(p => [p.id, p]));
-    let customBar = UNIQUE_PATTERNS.slice(4).map(p => p.id);
+    const PAT_MAP = Object.fromEntries(ALL_16_PATTERNS.map(p => [p.id, p]));
+    let customBar = ['b1000', 'b1010', 'b1111', 'b1110', 'b1011', 'b1101', 'b1001', 'b0111'];
     let selectedSlotIdx = null;
     let activeTab = 'unique';
 
@@ -373,35 +389,50 @@
     }
 
     function renderSVG(pat) {
-      const w = 96, h = 44, staffY = 30, topY = 8, ink = '#0f172a';
+      const w = 100, h = 44, staffY = 30, topY = 8, ink = '#0f172a';
       let lines = '';
       for (let i = -2; i <= 1; i++) {
         const y = staffY + i * 5.5;
         lines += `<line x1="3" y1="${y}" x2="${w - 3}" y2="${y}" stroke="#cbd5e1" stroke-width="1"/>`;
       }
+
       const head = (x) => `<ellipse cx="${x}" cy="${staffY}" rx="4" ry="2.9" fill="${ink}" transform="rotate(-18 ${x} ${staffY})"/>`;
       const stem = (x) => `<line x1="${x + 3.4}" y1="${staffY}" x2="${x + 3.4}" y2="${topY}" stroke="${ink}" stroke-width="1.6"/>`;
-      const beam = (x1, x2, y, t = 3) => `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${ink}" stroke-width="${t}"/>`;
-      const restS = (x) => `<circle cx="${x}" cy="${topY + 12}" r="1.8" fill="${ink}"/><path d="M${x+1},${topY+12} L${x-2},${topY+24}" stroke="${ink}" stroke-width="1.6"/>`;
+      const beam = (x1, x2, y, t = 2.9) => `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${ink}" stroke-width="${t}"/>`;
+      const dot = (x, y = staffY) => `<circle cx="${x}" cy="${y}" r="1.7" fill="${ink}"/>`;
+      const restQ = (x) => `<path d="M${x-2},${topY+4} L${x+3},${topY+10} L${x-2},${topY+16} L${x+3},${topY+22}" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round"/>`;
+      const rest8 = (x) => `<circle cx="${x-1.5}" cy="${topY+11}" r="1.8" fill="${ink}"/><path d="M${x-0.5},${topY+11} L${x+3},${topY+11} L${x-1},${topY+23}" fill="none" stroke="${ink}" stroke-width="1.6"/>`;
+      const rest16 = (x) => `<circle cx="${x-1.5}" cy="${topY+9}" r="1.6" fill="${ink}"/><circle cx="${x-2.5}" cy="${topY+15}" r="1.6" fill="${ink}"/><path d="M${x+2},${topY+9} L${x-2},${topY+24}" fill="none" stroke="${ink}" stroke-width="1.5"/>`;
+      const flag16 = (x) => `<path d="M${x+3.4},${topY} Q${x+12},${topY+4} ${x+9},${topY+12}" fill="none" stroke="${ink}" stroke-width="1.6"/><path d="M${x+3.4},${topY+5} Q${x+12},${topY+9} ${x+9},${topY+17}" fill="none" stroke="${ink}" stroke-width="1.6"/>`;
 
-      let body = '';
-      if (pat.type === 'q') body = head(46) + stem(46);
-      else if (pat.type === 'r_dot8_s') body = restS(20) + `<circle cx="26" cy="${topY+14}" r="1.5" fill="${ink}"/>` + head(74) + stem(74) + `<path d="M77,${topY} Q86,${topY+6} 84,${topY+15}" fill="none" stroke="${ink}" stroke-width="1.7"/>`;
-      else if (pat.type === 's_rest_mid') body = restS(20) + head(48) + stem(48) + `<path d="M51,${topY} Q60,${topY+6} 58,${topY+15}" fill="none" stroke="${ink}" stroke-width="1.7"/>`;
-      else if (pat.type === 'e2') body = head(22) + stem(22) + head(72) + stem(72) + beam(25.4, 75.4, topY);
-      else if (pat.type === 's2_rest') body = head(20) + stem(20) + head(46) + stem(46) + beam(23.4, 49.4, topY) + beam(23.4, 49.4, topY + 5, 2.5) + restS(74);
-      else if (pat.type === 's2e') body = head(18) + stem(18) + head(44) + stem(44) + head(76) + stem(76) + beam(21.4, 79.4, topY) + beam(21.4, 47.4, topY + 5, 2.5);
-      else if (pat.type === 'es2') body = head(18) + stem(18) + head(52) + stem(52) + head(78) + stem(78) + beam(21.4, 81.4, topY) + beam(55.4, 81.4, topY + 5, 2.5);
-      else if (pat.type === 'dot8_s') body = head(20) + stem(20) + `<circle cx="30" cy="${staffY}" r="1.8" fill="${ink}"/>` + head(76) + stem(76) + beam(23.4, 79.4, topY) + beam(68, 79.4, topY + 5, 2.5);
-      else if (pat.type === 'e_rest_first') body = restS(18) + head(48) + stem(48) + head(76) + stem(76) + beam(51.4, 79.4, topY);
-      else if (pat.type === 's_rest_3s') body = restS(14) + head(38) + stem(38) + head(60) + stem(60) + head(82) + stem(82) + beam(41.4, 85.4, topY) + beam(41.4, 85.4, topY + 5, 2.4);
-      else body = [16, 40, 64, 86].map(x => head(x) + stem(x)).join('') + beam(19.4, 89.4, topY) + beam(19.4, 89.4, topY + 5, 2.4);
+      let b = '';
+      switch (pat.type) {
+        case 'b0000': b = restQ(50); break;
+        case 'b1000': b = head(48) + stem(48); break;
+        case 'b0100': b = rest16(18) + head(42) + stem(42) + flag16(42) + rest8(74); break;
+        case 'b0010': b = rest8(22) + head(54) + stem(54) + flag16(54) + rest16(80); break;
+        case 'b0001': b = rest8(20) + dot(27, topY + 15) + head(74) + stem(74) + flag16(74); break;
+        case 'b1100': b = head(20) + stem(20) + head(44) + stem(44) + beam(23.4, 47.4, topY) + beam(23.4, 47.4, topY + 5, 2.4) + rest8(76); break;
+        case 'b1010': b = head(22) + stem(22) + head(72) + stem(72) + beam(25.4, 75.4, topY); break;
+        case 'b1001': b = head(20) + stem(20) + dot(30) + head(76) + stem(76) + beam(23.4, 79.4, topY) + beam(68, 79.4, topY + 5, 2.4); break;
+        case 'b0110': b = rest16(15) + head(38) + stem(38) + head(62) + stem(62) + beam(41.4, 65.4, topY) + beam(41.4, 65.4, topY + 5, 2.4) + rest16(83); break;
+        case 'b0101': b = rest16(15) + head(40) + stem(40) + head(78) + stem(78) + beam(43.4, 81.4, topY) + beam(43.4, 52, topY + 5, 2.4) + beam(71, 81.4, topY + 5, 2.4); break;
+        case 'b0011': b = rest8(22) + head(52) + stem(52) + head(78) + stem(78) + beam(55.4, 81.4, topY) + beam(55.4, 81.4, topY + 5, 2.4); break;
+        case 'b1110': b = head(18) + stem(18) + head(42) + stem(42) + head(76) + stem(76) + beam(21.4, 79.4, topY) + beam(21.4, 45.4, topY + 5, 2.4); break;
+        case 'b1101': b = head(18) + stem(18) + head(42) + stem(42) + head(78) + stem(78) + beam(21.4, 81.4, topY) + beam(21.4, 30, topY + 5, 2.4) + beam(70, 81.4, topY + 5, 2.4); break;
+        case 'b1011': b = head(18) + stem(18) + head(54) + stem(54) + head(78) + stem(78) + beam(21.4, 81.4, topY) + beam(57.4, 81.4, topY + 5, 2.4); break;
+        case 'b0111': b = rest16(14) + head(38) + stem(38) + head(60) + stem(60) + head(82) + stem(82) + beam(41.4, 85.4, topY) + beam(41.4, 85.4, topY + 5, 2.4); break;
+        case 'b1111': b = [16, 40, 64, 86].map(x => head(x) + stem(x)).join('') + beam(19.4, 89.4, topY) + beam(19.4, 89.4, topY + 5, 2.4); break;
+      }
 
-      return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">${lines}${body}</svg>`;
+      return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">${lines}${b}</svg>`;
     }
 
     function renderCell(pat, idx, prefix) {
       const bits = getBits(pat);
+      const stickText = pat.events.length
+        ? pat.events.map((ev, eIdx) => `<span id="${prefix}-s-${idx}-${eIdx}" class="stick-${ev.hand}">${ev.hand}</span>`).join('')
+        : `<span class="stick--">—</span>`;
       return `
         <div class="beat-top">
           <span class="beat-num">${idx + 1}</span>
@@ -414,9 +445,7 @@
         <div class="bit-strip">
           ${bits.map((b, i) => `<div id="${prefix}-b-${idx}-${i}" class="bit-box ${b ? 'on' : 'off'}"></div>`).join('')}
         </div>
-        <div class="sticking">
-          ${pat.events.map((ev, eIdx) => `<span id="${prefix}-s-${idx}-${eIdx}" class="stick-${ev.hand}">${ev.hand}</span>`).join('')}
-        </div>
+        <div class="sticking">${stickText}</div>
       `;
     }
 
@@ -425,7 +454,7 @@
       const ph = document.getElementById('uniquePlayhead');
       row.innerHTML = '';
       row.appendChild(ph);
-      UNIQUE_PATTERNS.forEach((pat, idx) => {
+      ALL_16_PATTERNS.forEach((pat, idx) => {
         const cell = document.createElement('div');
         cell.className = 'beat-cell';
         cell.id = `u-cell-${idx}`;
@@ -437,7 +466,7 @@
     function renderPalette() {
       const grid = document.getElementById('paletteGrid');
       grid.innerHTML = '';
-      UNIQUE_PATTERNS.forEach(pat => {
+      ALL_16_PATTERNS.forEach(pat => {
         const bits = getBits(pat);
         const card = document.createElement('div');
         card.className = 'pattern-card';
@@ -480,7 +509,6 @@
       });
     }
 
-    // Áudio e reprodução simples
     let audioCtx = null, isPlaying = false, rafId = null, t0 = 0, lastKey = '';
     let bpm = 85, countIn = true, notesOn = true, metroOn = true, vol = 0.7;
 
@@ -519,7 +547,7 @@
     }
 
     function start() {
-      const list = activeTab === 'unique' ? UNIQUE_PATTERNS.map(p => p.id) : customBar;
+      const list = activeTab === 'unique' ? ALL_16_PATTERNS.map(p => p.id) : customBar;
       if (!list.length) return;
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
