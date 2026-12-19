@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Speed Builder - Treino de Bateria (4 Bits · 1 e & a)</title>
+  <title>Speed Builder - Treino de Bateria (1 e an a · 4 Bits)</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -13,9 +13,8 @@
       --muted: #94a3b8;
       --accent: #38bdf8;
       --accent-dark: #0284c7;
-      --r-color: #2563eb;
-      --l-color: #eab308;
-      --l-text: #ca8a04;
+      --r-color: #1d4ed8;
+      --l-color: #b45309;
       --bit-on: #dc2626;
       --bit-off: #0f172a;
       --danger: #ef4444;
@@ -26,20 +25,15 @@
     }
 
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.4;
       padding: 16px;
     }
 
-    .app-container {
-      max-width: 1180px;
-      margin: 0 auto;
-    }
+    .app-container { max-width: 1180px; margin: 0 auto; }
 
     header {
       display: flex;
@@ -47,24 +41,15 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
-    .brand h1 {
-      margin: 0;
-      font-size: 1.5rem;
-      letter-spacing: 0.3px;
-    }
-
-    .brand p {
-      margin: 2px 0 0;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
+    .brand h1 { margin: 0; font-size: 1.45rem; }
+    .brand p { margin: 2px 0 0; font-size: 0.85rem; color: var(--muted); }
 
     .tabs {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       background: var(--panel);
       padding: 4px;
       border-radius: 10px;
@@ -74,91 +59,46 @@
       border: none;
       background: transparent;
       color: var(--muted);
-      padding: 8px 16px;
+      padding: 8px 14px;
       border-radius: 7px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
-      transition: all 0.15s ease;
     }
+    .tab-btn.active { background: var(--accent-dark); color: #fff; }
 
-    .tab-btn.active {
-      background: var(--accent-dark);
-      color: #fff;
-    }
-
-    /* Controlos */
     .controls-bar {
       background: var(--panel);
       border: 1px solid #334155;
       border-radius: 12px;
-      padding: 12px 16px;
+      padding: 10px 14px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      margin-bottom: 16px;
+      gap: 12px;
+      margin-bottom: 14px;
       position: sticky;
       top: 8px;
       z-index: 30;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.35);
     }
 
-    .control-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    button {
-      font-family: inherit;
-      cursor: pointer;
-    }
+    .control-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    button { font-family: inherit; cursor: pointer; }
 
     .btn {
       border: 1px solid #475569;
       background: var(--panel-light);
       color: var(--text);
-      padding: 7px 12px;
+      padding: 6px 11px;
       border-radius: 8px;
-      font-weight: 600;
-      font-size: 0.85rem;
-      transition: background 0.15s, transform 0.08s;
+      font-weight: 700;
+      font-size: 0.84rem;
     }
-
     .btn:hover { background: #475569; }
-    .btn:active { transform: translateY(1px); }
-
-    .btn-primary {
-      background: var(--success);
-      border-color: #16a34a;
-      color: #052e16;
-      min-width: 110px;
-      font-size: 0.95rem;
-    }
-
-    .btn-primary.playing {
-      background: var(--danger);
-      border-color: #b91c1c;
-      color: #fff;
-    }
-
-    .btn-toggle.active {
-      background: var(--accent-dark);
-      border-color: var(--accent);
-      color: #fff;
-    }
-
-    .btn-danger {
-      background: rgba(239,68,68,0.18);
-      border-color: rgba(239,68,68,0.5);
-      color: #fca5a5;
-    }
-
-    .btn-danger:hover {
-      background: rgba(239,68,68,0.3);
-    }
+    .btn-primary { background: var(--success); border-color: #16a34a; color: #052e16; min-width: 104px; }
+    .btn-primary.playing { background: var(--danger); border-color: #b91c1c; color: #fff; }
+    .btn-toggle.active { background: var(--accent-dark); border-color: var(--accent); color: #fff; }
+    .btn-danger { background: rgba(239,68,68,0.18); border-color: rgba(239,68,68,0.5); color: #fca5a5; }
 
     .bpm-box {
       display: flex;
@@ -169,27 +109,14 @@
       border-radius: 8px;
       border: 1px solid #334155;
     }
-
     .bpm-box input[type="number"] {
-      width: 58px;
+      width: 56px;
       background: transparent;
       border: none;
       color: #fff;
-      font-weight: 700;
-      font-size: 1.05rem;
+      font-weight: 800;
+      font-size: 1rem;
       text-align: center;
-    }
-
-    .bpm-box input[type="number"]:focus { outline: none; }
-
-    .bpm-slider {
-      width: 100px;
-      accent-color: var(--accent);
-    }
-
-    .vol-slider {
-      width: 72px;
-      accent-color: var(--accent);
     }
 
     .status-pill {
@@ -199,249 +126,120 @@
       background: #0f172a;
       border: 1px solid #334155;
       color: var(--muted);
-      min-width: 96px;
-      text-align: center;
     }
 
-    .status-pill.count-in {
-      color: #fef08a;
-      border-color: #eab308;
-      background: rgba(234,179,8,0.15);
-      font-weight: 700;
-    }
-
-    /* Legenda dos 4 bits */
-    .bit-legend {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 14px;
-      background: var(--panel);
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 8px 14px;
-      margin-bottom: 14px;
-      font-size: 0.8rem;
-      color: #cbd5e1;
-    }
-
-    .legend-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .swatch {
-      display: inline-block;
-      width: 14px;
-      height: 10px;
-      border-radius: 2px;
-    }
-
-    .swatch-on { background: var(--bit-on); }
-    .swatch-off { background: var(--bit-off); border: 1px solid #64748b; }
-
-    /* Partitura / Linhas */
     .sheet-card {
       background: var(--sheet-bg);
       color: var(--sheet-ink);
       border-radius: 12px;
       padding: 14px;
       margin-bottom: 14px;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.28);
-      position: relative;
       border: 3px solid transparent;
-      transition: border-color 0.15s;
+      position: relative;
     }
-
-    .sheet-card.selected-row {
-      border-color: var(--accent);
-    }
+    .sheet-card.selected-row { border-color: var(--accent); }
 
     .row-header {
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      margin-bottom: 6px;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
+      font-weight: 700;
       color: #475569;
-      font-weight: 600;
+      margin-bottom: 8px;
     }
 
-    .staff-viewport {
-      position: relative;
-      overflow-x: auto;
-      padding-bottom: 4px;
-    }
+    .staff-viewport { position: relative; overflow-x: auto; padding-bottom: 4px; }
 
-    .staff-row {
+    .beat-grid {
       display: grid;
-      grid-template-columns: repeat(8, minmax(112px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+      gap: 6px;
       position: relative;
-      min-width: 896px;
-      border-left: 3px solid #0f172a;
-      border-right: 3px solid #0f172a;
-    }
-
-    .custom-staff-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
-      gap: 4px;
-      position: relative;
-      min-height: 132px;
     }
 
     .beat-cell {
-      position: relative;
-      border-right: 1px dashed #cbd5e1;
-      padding: 6px 4px 8px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 6px 5px;
+      background: #fff;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: space-between;
-      background: #fff;
       cursor: pointer;
-      transition: background 0.1s;
     }
-
-    .beat-cell.bar-end {
-      border-right: 2.5px solid #0f172a;
-    }
-
-    .beat-cell.active-beat {
-      background: rgba(56, 189, 248, 0.12);
-    }
-
-    .beat-cell.selected-slot {
-      outline: 2px solid var(--accent-dark);
-      outline-offset: -2px;
-      background: rgba(56, 189, 248, 0.12);
-    }
+    .beat-cell.active-beat { background: rgba(56, 189, 248, 0.14); border-color: var(--accent-dark); }
+    .beat-cell.selected-slot { outline: 2px solid var(--accent-dark); }
 
     .beat-top {
       width: 100%;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 0 3px;
       margin-bottom: 2px;
     }
 
-    .beat-num {
-      font-size: 0.65rem;
-      color: #94a3b8;
-      font-weight: 700;
-    }
-
+    .beat-num { font-size: 0.68rem; font-weight: 800; color: #64748b; }
     .bit-code {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 0.66rem;
       font-weight: 800;
-      color: #334155;
       background: #f1f5f9;
-      padding: 1px 4px;
+      color: #0f172a;
+      padding: 1px 5px;
       border-radius: 4px;
-      letter-spacing: 0.5px;
     }
 
-    /* Blocos 4 bits (1 e & a) */
+    /* Contagem por cima das notas (1 e an a) */
+    .count-above {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      margin-bottom: 1px;
+    }
+    .cnt-on { color: #b91c1c; }
+    .cnt-off { color: #94a3b8; }
+
+    /* Blocos 4 bits */
     .bit-strip {
       width: 100%;
-      max-width: 96px;
+      max-width: 98px;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 3px;
-      margin-top: 2px;
-    }
-
-    .bit-col {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-    }
-
-    .bit-lbl {
-      font-size: 0.68rem;
-      font-weight: 800;
-      line-height: 1;
-    }
-
-    .bit-lbl.on { color: var(--bit-on); }
-    .bit-lbl.off { color: #94a3b8; }
-
-    .bit-box {
-      width: 100%;
-      height: 10px;
-      border-radius: 2px;
-      transition: transform 0.06s, box-shadow 0.06s;
-    }
-
-    .bit-box.on { background: var(--bit-on); }
-    .bit-box.off { background: var(--bit-off); }
-
-    .bit-box.pulse {
-      transform: scaleY(1.35);
-      box-shadow: 0 0 8px rgba(220, 38, 38, 0.85);
-    }
-
-    .triplet-badge {
-      width: 100%;
-      max-width: 92px;
-      text-align: center;
-      font-size: 0.66rem;
-      font-weight: 800;
-      color: #475569;
-      background: #f1f5f9;
-      border-radius: 4px;
-      padding: 2px 4px;
       margin-top: 3px;
     }
+    .bit-box { height: 9px; border-radius: 2px; transition: transform 0.06s; }
+    .bit-box.on { background: var(--bit-on); }
+    .bit-box.off { background: var(--bit-off); }
+    .bit-box.pulse { transform: scaleY(1.4); box-shadow: 0 0 8px rgba(220,38,38,0.85); }
 
     .sticking {
-      display: flex;
       width: 100%;
+      display: flex;
       justify-content: space-around;
+      font-size: 0.85rem;
       font-weight: 800;
-      font-size: 0.88rem;
       margin-top: 4px;
     }
-
     .stick-R { color: var(--r-color); }
-    .stick-L { color: var(--l-text); }
+    .stick-L { color: var(--l-color); }
     .stick-- { color: #94a3b8; }
+    .stick-active { transform: scale(1.25); text-decoration: underline; }
 
-    .stick-active {
-      transform: scale(1.25);
-      text-decoration: underline;
-    }
-
-    /* Barra dinâmica (Playhead) */
     .playhead {
       position: absolute;
       top: 0;
       bottom: 0;
       width: 3px;
       background: var(--playhead);
-      box-shadow: 0 0 10px rgba(239,68,68,0.85);
-      pointer-events: none;
-      z-index: 10;
       display: none;
-      transform: translateX(-50%);
+      z-index: 10;
+      pointer-events: none;
     }
 
-    .playhead::before {
-      content: "";
-      position: absolute;
-      top: -5px;
-      left: 50%;
-      transform: translateX(-50%);
-      border-left: 6px solid transparent;
-      border-right: 6px solid transparent;
-      border-top: 8px solid var(--playhead);
-    }
-
-    /* Modo Criar Ritmo */
     .palette-panel {
       background: var(--panel);
       border: 1px solid #334155;
@@ -449,585 +247,205 @@
       padding: 12px;
       margin-bottom: 14px;
     }
-
-    .palette-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
-
-    .palette-header h2 {
-      margin: 0;
-      font-size: 1rem;
-    }
-
-    .category-filters {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .cat-btn {
-      border: 1px solid #475569;
-      background: #0f172a;
-      color: var(--muted);
-      padding: 4px 9px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 600;
-    }
-
-    .cat-btn.active {
-      background: var(--accent-dark);
-      border-color: var(--accent);
-      color: #fff;
-    }
-
     .palette-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-      gap: 6px;
-      max-height: 280px;
-      overflow-y: auto;
-      padding-right: 4px;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 8px;
     }
-
     .pattern-card {
-      background: #ffffff;
+      background: #fff;
       color: #0f172a;
       border: 2px solid #cbd5e1;
       border-radius: 8px;
-      padding: 5px 4px 5px;
+      padding: 6px 5px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: space-between;
       cursor: pointer;
-      transition: transform 0.08s, border-color 0.12s, box-shadow 0.12s;
     }
-
-    .pattern-card:hover {
-      border-color: var(--accent);
-      transform: translateY(-1px);
-      box-shadow: 0 3px 10px rgba(56,189,248,0.28);
-    }
-
-    .pattern-label {
-      font-size: 0.64rem;
-      font-weight: 700;
-      color: #475569;
-      margin-top: 3px;
-      text-align: center;
-      line-height: 1.1;
-    }
-
-    .builder-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
+    .pattern-card:hover { border-color: var(--accent); }
+    .pattern-label { font-size: 0.65rem; font-weight: 700; color: #475569; margin-top: 3px; text-align: center; }
 
     .hidden { display: none !important; }
-
-    .hint {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 6px;
-    }
-
-    @media (max-width: 640px) {
-      .palette-grid {
-        grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
-      }
-      .controls-bar {
-        position: static;
-      }
-    }
   </style>
 </head>
 <body>
   <div class="app-container">
     <header>
       <div class="brand">
-        <h1>Speed Builder - Treino de Bateria</h1>
-        <p>Notação em 4 bits (1 e &amp; a), barra dinâmica em tempo real e criador de ritmos</p>
+        <h1>Speed Builder · 1 e an a (Sem Repetições)</h1>
+        <p>Contagem por cima das notas · Blocos 4 bits (vermelho = 1, preto = 0) · R/L</p>
       </div>
       <div class="tabs">
-        <button class="tab-btn active" data-tab="exercise">Exercício 4 (Doubles)</button>
+        <button class="tab-btn active" data-tab="unique">Exemplos Únicos</button>
         <button class="tab-btn" data-tab="builder">Criar Ritmo</button>
       </div>
     </header>
 
-    <!-- Barra de Controlos -->
     <div class="controls-bar">
       <div class="control-group">
         <button id="playBtn" class="btn btn-primary">▶ Tocar</button>
-        <button id="loopRowBtn" class="btn btn-toggle" title="Repetir apenas a linha selecionada">↻ Repetir Linha</button>
-        <button id="countInBtn" class="btn btn-toggle active" title="Contagem inicial de 4 tempos">1-2-3-4</button>
+        <button id="countInBtn" class="btn btn-toggle active">1-2-3-4</button>
         <span id="statusPill" class="status-pill">Pronto</span>
       </div>
-
       <div class="control-group">
         <button class="btn" id="bpmMinus5">-5</button>
-        <button class="btn" id="bpmMinus1">-1</button>
         <div class="bpm-box">
-          <input type="number" id="bpmInput" min="40" max="220" value="90" />
+          <input type="number" id="bpmInput" min="40" max="220" value="85" />
           <span style="font-size:0.75rem;color:#94a3b8;font-weight:700;">BPM</span>
         </div>
-        <button class="btn" id="bpmPlus1">+1</button>
         <button class="btn" id="bpmPlus5">+5</button>
-        <input type="range" id="bpmSlider" class="bpm-slider" min="40" max="220" value="90" />
-        <button class="btn" id="tapBtn">Tap</button>
+        <input type="range" id="bpmSlider" min="40" max="220" value="85" />
       </div>
-
       <div class="control-group">
-        <button id="muteNotesBtn" class="btn btn-toggle active" title="Ativar/Silenciar baquetas">🥁 Notas</button>
-        <button id="muteMetroBtn" class="btn btn-toggle active" title="Ativar/Silenciar metrónomo">⏱ Metrón.</button>
-        <input type="range" id="volSlider" class="vol-slider" min="0" max="1" step="0.05" value="0.7" title="Volume geral" />
+        <button id="muteNotesBtn" class="btn btn-toggle active">🥁 Notas</button>
+        <button id="muteMetroBtn" class="btn btn-toggle active">⏱ Metrón.</button>
+        <input type="range" id="volSlider" min="0" max="1" step="0.05" value="0.7" />
       </div>
     </div>
 
-    <!-- Legenda -->
-    <div class="bit-legend">
-      <span class="legend-item"><span class="swatch swatch-on"></span> <strong>1</strong> = Ataque / Som</span>
-      <span class="legend-item"><span class="swatch swatch-off"></span> <strong>0</strong> = Pausa / Prolongamento</span>
-      <span>Subdivisão: <strong>1</strong> (bit 1) · <strong>e</strong> (bit 2) · <strong>&amp;</strong> (bit 3) · <strong>a</strong> (bit 4)</span>
-    </div>
-
-    <!-- Vista: Exercício 4 -->
-    <section id="view-exercise">
-      <div id="exerciseRows"></div>
-      <p class="hint">Dica: Clica em qualquer linha para a selecionar e ativar "Repetir Linha". Usa a barra de espaço para Tocar/Parar.</p>
+    <section id="view-unique">
+      <div class="sheet-card selected-row">
+        <div class="row-header">
+          <span>Sequência Única Extraída das Imagens (1 ocorrência por ritmo)</span>
+          <span>Contagem: 1 · e · an · a</span>
+        </div>
+        <div class="staff-viewport">
+          <div id="uniqueRow" class="beat-grid">
+            <div id="uniquePlayhead" class="playhead"></div>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <!-- Vista: Criar Ritmo -->
     <section id="view-builder" class="hidden">
       <div class="palette-panel">
-        <div class="palette-header">
-          <h2>Paleta de Ritmos (1 tempo)</h2>
-          <div class="category-filters" id="categoryFilters"></div>
-        </div>
-        <div class="palette-grid" id="paletteGrid"></div>
+        <h2 style="margin:0 0 10px;font-size:1rem;">Paleta Única (1 e an a)</h2>
+        <div id="paletteGrid" class="palette-grid"></div>
       </div>
-
       <div class="sheet-card">
-        <div class="builder-toolbar">
-          <div>
-            <strong>A Minha Barra</strong>
-            <span id="builderCount" style="color:#64748b;font-size:0.82rem;margin-left:6px;">(0/16 tempos)</span>
-          </div>
+        <div class="row-header">
+          <span>A Minha Barra <span id="builderCount">(0/16)</span></span>
           <div class="control-group">
-            <button class="btn" id="presetDoublesBtn">Exemplo Doubles</button>
-            <button class="btn" id="presetAltBtn">Alternado</button>
-            <button class="btn" id="removeLastBtn">⌫ Apagar Último</button>
+            <button class="btn" id="removeLastBtn">⌫ Apagar</button>
             <button class="btn btn-danger" id="clearBarBtn">Limpar</button>
           </div>
         </div>
-
         <div class="staff-viewport">
-          <div id="customBarRow" class="custom-staff-row">
+          <div id="customBarRow" class="beat-grid">
             <div id="customPlayhead" class="playhead"></div>
           </div>
         </div>
-        <p class="hint" style="color:#64748b;">Clica num tempo da barra para o selecionar e substituir ao escolher outro símbolo na paleta. Clica fora para continuar a adicionar no fim.</p>
       </div>
     </section>
   </div>
 
   <script>
-    const SUB_LABELS = ['1', 'e', '&', 'a'];
+    const LABELS_1EA = ['1', 'e', 'an', 'a'];
 
-    // ==============================
-    // CATÁLOGO DE PADRÕES (1 TEMPO)
-    // ==============================
-    const PATTERNS = [
-      // Semínimas / Pausas
-      { id: 'q_R', cat: 'Semín./Pausas', label: 'Semínima R', type: 'q', events: [{ pos: 0, hand: 'R' }] },
-      { id: 'q_L', cat: 'Semín./Pausas', label: 'Semínima L', type: 'q', events: [{ pos: 0, hand: 'L' }] },
-      { id: 'rest_q', cat: 'Semín./Pausas', label: 'Pausa', type: 'rest_q', events: [{ pos: 0, hand: '-', isRest: true }] },
-      { id: 'r8_R', cat: 'Semín./Pausas', label: 'P + R', type: 'e_rest_first', events: [{ pos: 0, hand: '-', isRest: true }, { pos: 0.5, hand: 'R' }] },
-      { id: 'r8_L', cat: 'Semín./Pausas', label: 'P + L', type: 'e_rest_first', events: [{ pos: 0, hand: '-', isRest: true }, { pos: 0.5, hand: 'L' }] },
-      { id: 'R_r8', cat: 'Semín./Pausas', label: 'R + P', type: 'e_rest_second', events: [{ pos: 0, hand: 'R' }, { pos: 0.5, hand: '-', isRest: true }] },
-      { id: 'L_r8', cat: 'Semín./Pausas', label: 'L + P', type: 'e_rest_second', events: [{ pos: 0, hand: 'L' }, { pos: 0.5, hand: '-', isRest: true }] },
-
-      // Colcheias
-      { id: 'e_RR', cat: 'Colcheias', label: 'R R', type: 'e2', events: [{ pos: 0, hand: 'R' }, { pos: 0.5, hand: 'R' }] },
-      { id: 'e_LL', cat: 'Colcheias', label: 'L L', type: 'e2', events: [{ pos: 0, hand: 'L' }, { pos: 0.5, hand: 'L' }] },
-      { id: 'e_RL', cat: 'Colcheias', label: 'R L', type: 'e2', events: [{ pos: 0, hand: 'R' }, { pos: 0.5, hand: 'L' }] },
-      { id: 'e_LR', cat: 'Colcheias', label: 'L R', type: 'e2', events: [{ pos: 0, hand: 'L' }, { pos: 0.5, hand: 'R' }] },
-
-      // 2 Semicolcheias + Colcheia (1110)
-      { id: 's2e_RRR', cat: '2S+C', label: 'R R R', type: 's2e', events: [{ pos: 0, hand: 'R' }, { pos: 0.25, hand: 'R' }, { pos: 0.5, hand: 'R' }] },
-      { id: 's2e_LLL', cat: '2S+C', label: 'L L L', type: 's2e', events: [{ pos: 0, hand: 'L' }, { pos: 0.25, hand: 'L' }, { pos: 0.5, hand: 'L' }] },
-      { id: 's2e_RRL', cat: '2S+C', label: 'R R L', type: 's2e', events: [{ pos: 0, hand: 'R' }, { pos: 0.25, hand: 'R' }, { pos: 0.5, hand: 'L' }] },
-      { id: 's2e_LLR', cat: '2S+C', label: 'L L R', type: 's2e', events: [{ pos: 0, hand: 'L' }, { pos: 0.25, hand: 'L' }, { pos: 0.5, hand: 'R' }] },
-      { id: 's2e_RLR', cat: '2S+C', label: 'R L R', type: 's2e', events: [{ pos: 0, hand: 'R' }, { pos: 0.25, hand: 'L' }, { pos: 0.5, hand: 'R' }] },
-      { id: 's2e_LRL', cat: '2S+C', label: 'L R L', type: 's2e', events: [{ pos: 0, hand: 'L' }, { pos: 0.25, hand: 'R' }, { pos: 0.5, hand: 'L' }] },
-      { id: 's2e_RLL', cat: '2S+C', label: 'R L L', type: 's2e', events: [{ pos: 0, hand: 'R' }, { pos: 0.25, hand: 'L' }, { pos: 0.5, hand: 'L' }] },
-      { id: 's2e_LRR', cat: '2S+C', label: 'L R R', type: 's2e', events: [{ pos: 0, hand: 'L' }, { pos: 0.25, hand: 'R' }, { pos: 0.5, hand: 'R' }] },
-
-      // Colcheia + 2 Semicolcheias (1011)
-      { id: 'es2_RRR', cat: 'C+2S', label: 'R R R', type: 'es2', events: [{ pos: 0, hand: 'R' }, { pos: 0.5, hand: 'R' }, { pos: 0.75, hand: 'R' }] },
-      { id: 'es2_LLL', cat: 'C+2S', label: 'L L L', type: 'es2', events: [{ pos: 0, hand: 'L' }, { pos: 0.5, hand: 'L' }, { pos: 0.75, hand: 'L' }] },
-      { id: 'es2_RRL', cat: 'C+2S', label: 'R R L', type: 'es2', events: [{ pos: 0, hand: 'R' }, { pos: 0.5, hand: 'R' }, { pos: 0.75, hand: 'L' }] },
-      { id: 'es2_LLR', cat: 'C+2S', label: 'L L R', type: 'es2', events: [{ pos: 0, hand: 'L' }, { pos: 0.5, hand: 'L' }, { pos: 0.75, hand: 'R' }] },
-      { id: 'es2_RLR', cat: 'C+2S', label: 'R L R', type: 'es2', events: [{ pos: 0, hand: 'R' }, { pos: 0.5, hand: 'L' }, { pos: 0.75, hand: 'R' }] },
-      { id: 'es2_LRL', cat: 'C+2S', label: 'L R L', type: 'es2', events: [{ pos: 0, hand: 'L' }, { pos: 0.5, hand: 'R' }, { pos: 0.75, hand: 'L' }] },
-      { id: 'es2_RLL', cat: 'C+2S', label: 'R L L', type: 'es2', events: [{ pos: 0, hand: 'R' }, { pos: 0.5, hand: 'L' }, { pos: 0.75, hand: 'L' }] },
-      { id: 'es2_LRR', cat: 'C+2S', label: 'L R R', type: 'es2', events: [{ pos: 0, hand: 'L' }, { pos: 0.5, hand: 'R' }, { pos: 0.75, hand: 'R' }] },
-
-      // Síncopa (S + C + S -> 1101)
-      { id: 'syn_RRR', cat: 'Síncopa', label: 'R R R', type: 'syn', events: [{ pos: 0, hand: 'R' }, { pos: 0.25, hand: 'R' }, { pos: 0.75, hand: 'R' }] },
-      { id: 'syn_LLL', cat: 'Síncopa', label: 'L L L', type: 'syn', events: [{ pos: 0, hand: 'L' }, { pos: 0.25, hand: 'L' }, { pos: 0.75, hand: 'L' }] },
-      { id: 'syn_RLR', cat: 'Síncopa', label: 'R L R', type: 'syn', events: [{ pos: 0, hand: 'R' }, { pos: 0.25, hand: 'L' }, { pos: 0.75, hand: 'R' }] },
-      { id: 'syn_LRL', cat: 'Síncopa', label: 'L R L', type: 'syn', events: [{ pos: 0, hand: 'L' }, { pos: 0.25, hand: 'R' }, { pos: 0.75, hand: 'L' }] },
-      { id: 'syn_RRL', cat: 'Síncopa', label: 'R R L', type: 'syn', events: [{ pos: 0, hand: 'R' }, { pos: 0.25, hand: 'R' }, { pos: 0.75, hand: 'L' }] },
-      { id: 'syn_LLR', cat: 'Síncopa', label: 'L L R', type: 'syn', events: [{ pos: 0, hand: 'L' }, { pos: 0.25, hand: 'L' }, { pos: 0.75, hand: 'R' }] },
-
-      // 4 Semicolcheias (1111)
-      { id: 's4_RLRL', cat: '4 Semicolch.', label: 'R L R L', type: 's4', events: [{ pos: 0, hand: 'R' }, { pos: 0.25, hand: 'L' }, { pos: 0.5, hand: 'R' }, { pos: 0.75, hand: 'L' }] },
-      { id: 's4_LRLR', cat: '4 Semicolch.', label: 'L R L R', type: 's4', events: [{ pos: 0, hand: 'L' }, { pos: 0.25, hand: 'R' }, { pos: 0.5, hand: 'L' }, { pos: 0.75, hand: 'R' }] },
-      { id: 's4_RRLL', cat: '4 Semicolch.', label: 'R R L L', type: 's4', events: [{ pos: 0, hand: 'R' }, { pos: 0.25, hand: 'R' }, { pos: 0.5, hand: 'L' }, { pos: 0.75, hand: 'L' }] },
-      { id: 's4_LLRR', cat: '4 Semicolch.', label: 'L L R R', type: 's4', events: [{ pos: 0, hand: 'L' }, { pos: 0.25, hand: 'L' }, { pos: 0.5, hand: 'R' }, { pos: 0.75, hand: 'R' }] },
-      { id: 's4_RLRR', cat: '4 Semicolch.', label: 'R L R R', type: 's4', events: [{ pos: 0, hand: 'R' }, { pos: 0.25, hand: 'L' }, { pos: 0.5, hand: 'R' }, { pos: 0.75, hand: 'R' }] },
-      { id: 's4_LRLL', cat: '4 Semicolch.', label: 'L R L L', type: 's4', events: [{ pos: 0, hand: 'L' }, { pos: 0.25, hand: 'R' }, { pos: 0.5, hand: 'L' }, { pos: 0.75, hand: 'L' }] },
-      { id: 's4_RRLR', cat: '4 Semicolch.', label: 'R R L R', type: 's4', events: [{ pos: 0, hand: 'R' }, { pos: 0.25, hand: 'R' }, { pos: 0.5, hand: 'L' }, { pos: 0.75, hand: 'R' }] },
-      { id: 's4_LLRL', cat: '4 Semicolch.', label: 'L L R L', type: 's4', events: [{ pos: 0, hand: 'L' }, { pos: 0.25, hand: 'L' }, { pos: 0.5, hand: 'R' }, { pos: 0.75, hand: 'L' }] },
-      { id: 's4_RRRR', cat: '4 Semicolch.', label: 'R R R R', type: 's4', events: [{ pos: 0, hand: 'R' }, { pos: 0.25, hand: 'R' }, { pos: 0.5, hand: 'R' }, { pos: 0.75, hand: 'R' }] },
-      { id: 's4_LLLL', cat: '4 Semicolch.', label: 'L L L L', type: 's4', events: [{ pos: 0, hand: 'L' }, { pos: 0.25, hand: 'L' }, { pos: 0.5, hand: 'L' }, { pos: 0.75, hand: 'L' }] },
-      { id: 's4_RLLR', cat: '4 Semicolch.', label: 'R L L R', type: 's4', events: [{ pos: 0, hand: 'R' }, { pos: 0.25, hand: 'L' }, { pos: 0.5, hand: 'L' }, { pos: 0.75, hand: 'R' }] },
-      { id: 's4_LRRL', cat: '4 Semicolch.', label: 'L R R L', type: 's4', events: [{ pos: 0, hand: 'L' }, { pos: 0.25, hand: 'R' }, { pos: 0.5, hand: 'R' }, { pos: 0.75, hand: 'L' }] },
-
-      // Tercinas (3)
-      { id: 't3_RLR', cat: 'Tercinas (3)', label: 'R L R (3)', type: 't3', events: [{ pos: 0, hand: 'R' }, { pos: 1/3, hand: 'L' }, { pos: 2/3, hand: 'R' }] },
-      { id: 't3_LRL', cat: 'Tercinas (3)', label: 'L R L (3)', type: 't3', events: [{ pos: 0, hand: 'L' }, { pos: 1/3, hand: 'R' }, { pos: 2/3, hand: 'L' }] },
-      { id: 't3_RRR', cat: 'Tercinas (3)', label: 'R R R (3)', type: 't3', events: [{ pos: 0, hand: 'R' }, { pos: 1/3, hand: 'R' }, { pos: 2/3, hand: 'R' }] },
-      { id: 't3_LLL', cat: 'Tercinas (3)', label: 'L L L (3)', type: 't3', events: [{ pos: 0, hand: 'L' }, { pos: 1/3, hand: 'L' }, { pos: 2/3, hand: 'L' }] },
-      { id: 't3_RRL', cat: 'Tercinas (3)', label: 'R R L (3)', type: 't3', events: [{ pos: 0, hand: 'R' }, { pos: 1/3, hand: 'R' }, { pos: 2/3, hand: 'L' }] },
-      { id: 't3_LLR', cat: 'Tercinas (3)', label: 'L L R (3)', type: 't3', events: [{ pos: 0, hand: 'L' }, { pos: 1/3, hand: 'L' }, { pos: 2/3, hand: 'R' }] },
-      { id: 't3_RLL', cat: 'Tercinas (3)', label: 'R L L (3)', type: 't3', events: [{ pos: 0, hand: 'R' }, { pos: 1/3, hand: 'L' }, { pos: 2/3, hand: 'L' }] },
-      { id: 't3_LRR', cat: 'Tercinas (3)', label: 'L R R (3)', type: 't3', events: [{ pos: 0, hand: 'L' }, { pos: 1/3, hand: 'R' }, { pos: 2/3, hand: 'R' }] }
+    // Padrões únicos (sem repetição de ritmo)
+    const UNIQUE_PATTERNS = [
+      { id: 'u_0001', label: 'Só "a"', type: 'r_dot8_s', events: [{ pos: 0.75, hand: 'L' }] },
+      { id: 'u_0100', label: 'Só "e"', type: 's_rest_mid', events: [{ pos: 0.25, hand: 'L' }] },
+      { id: 'u_0110', label: 'Pausa + e an', type: 'e_rest_first', events: [{ pos: 0.25, hand: 'L' }, { pos: 0.5, hand: 'R' }] },
+      { id: 'u_0111', label: 'Pausa + e an a', type: 's_rest_3s', events: [{ pos: 0.25, hand: 'L' }, { pos: 0.5, hand: 'R' }, { pos: 0.75, hand: 'L' }] },
+      { id: 'u_1000', label: 'Semínima 1', type: 'q', events: [{ pos: 0, hand: 'R' }] },
+      { id: 'u_1001', label: 'Pontuada + a', type: 'dot8_s', events: [{ pos: 0, hand: 'R' }, { pos: 0.75, hand: 'L' }] },
+      { id: 'u_1010', label: '1 · an', type: 'e2', events: [{ pos: 0, hand: 'R' }, { pos: 0.5, hand: 'L' }] },
+      { id: 'u_1011', label: '1 · an a', type: 'es2', events: [{ pos: 0, hand: 'R' }, { pos: 0.5, hand: 'L' }, { pos: 0.75, hand: 'R' }] },
+      { id: 'u_1100', label: '1 e + pausa', type: 's2_rest', events: [{ pos: 0, hand: 'R' }, { pos: 0.25, hand: 'L' }] },
+      { id: 'u_1110', label: '1 e an', type: 's2e', events: [{ pos: 0, hand: 'R' }, { pos: 0.25, hand: 'L' }, { pos: 0.5, hand: 'R' }] },
+      { id: 'u_1111', label: '1 e an a', type: 's4', events: [{ pos: 0, hand: 'R' }, { pos: 0.25, hand: 'L' }, { pos: 0.5, hand: 'R' }, { pos: 0.75, hand: 'L' }] }
     ];
 
-    const PATTERN_MAP = Object.fromEntries(PATTERNS.map(p => [p.id, p]));
-    const CATEGORIES = ['Todos', 'Semín./Pausas', 'Colcheias', '2S+C', 'C+2S', 'Síncopa', '4 Semicolch.', 'Tercinas (3)'];
+    const PAT_MAP = Object.fromEntries(UNIQUE_PATTERNS.map(p => [p.id, p]));
+    let customBar = UNIQUE_PATTERNS.slice(4).map(p => p.id);
+    let selectedSlotIdx = null;
+    let activeTab = 'unique';
 
-    const EXERCISE_4_ROWS = [
-      { title: 'Linha 1 (Comp. 1–2)', beats: ['e_RR','e_LL','e_RR','e_LL','s2e_RRR','s2e_RRR','s2e_RRR','s2e_RRR'] },
-      { title: 'Linha 2 (Comp. 3–4)', beats: ['e_LL','e_RR','e_LL','e_RR','s2e_LLL','s2e_LLL','s2e_LLL','s2e_LLL'] },
-      { title: 'Linha 3 (Comp. 5–6)', beats: ['e_RR','e_LL','s2e_RRR','s2e_RRR','e_LL','e_RR','s2e_LLL','s2e_LLL'] },
-      { title: 'Linha 4 (Comp. 7–8)', beats: ['e_RR','e_LL','s2e_RRR','s2e_RRR','s2e_RRR','s2e_RRR','s2e_RRR','s2e_RRR'] },
-      { title: 'Linha 5 (Comp. 9–10)', beats: ['e_LL','e_RR','e_LL','e_RR','s2e_LLL','s2e_LLL','s2e_LLL','s2e_LLL'] },
-      { title: 'Linha 6 (Comp. 11–12)', beats: ['e_RR','e_LL','e_RR','e_LL','s2e_RRR','s2e_RRR','s2e_RRR','s2e_RRR'] },
-      { title: 'Linha 7 (Comp. 13–14)', beats: ['e_LL','e_RR','s2e_LLL','s2e_LLL','e_LR','e_LL','s2e_RRR','s2e_RRR'] },
-      { title: 'Linha 8 (Comp. 15–16)', beats: ['e_LL','e_RR','s2e_LLL','s2e_LLL','s2e_LLL','s2e_LLL','s2e_LLL','s2e_LLL'] }
-    ];
-
-    // Calcula máscara de 4 bits (1 = ataque, 0 = pausa/prolongamento)
-    function getBitsForPattern(pat) {
-      if (pat.type === 't3') return null;
+    function getBits(pat) {
       const bits = [0, 0, 0, 0];
       pat.events.forEach(ev => {
-        if (ev.isRest) return;
         const idx = Math.round(ev.pos * 4);
         if (idx >= 0 && idx < 4) bits[idx] = 1;
       });
       return bits;
     }
 
-    function renderBitStripHTML(pat, idPrefix = '') {
-      const bits = getBitsForPattern(pat);
-      if (!bits) {
-        return `<div class="triplet-badge">3 tercina</div>`;
+    function renderSVG(pat) {
+      const w = 96, h = 44, staffY = 30, topY = 8, ink = '#0f172a';
+      let lines = '';
+      for (let i = -2; i <= 1; i++) {
+        const y = staffY + i * 5.5;
+        lines += `<line x1="3" y1="${y}" x2="${w - 3}" y2="${y}" stroke="#cbd5e1" stroke-width="1"/>`;
       }
+      const head = (x) => `<ellipse cx="${x}" cy="${staffY}" rx="4" ry="2.9" fill="${ink}" transform="rotate(-18 ${x} ${staffY})"/>`;
+      const stem = (x) => `<line x1="${x + 3.4}" y1="${staffY}" x2="${x + 3.4}" y2="${topY}" stroke="${ink}" stroke-width="1.6"/>`;
+      const beam = (x1, x2, y, t = 3) => `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${ink}" stroke-width="${t}"/>`;
+      const restS = (x) => `<circle cx="${x}" cy="${topY + 12}" r="1.8" fill="${ink}"/><path d="M${x+1},${topY+12} L${x-2},${topY+24}" stroke="${ink}" stroke-width="1.6"/>`;
+
+      let body = '';
+      if (pat.type === 'q') body = head(46) + stem(46);
+      else if (pat.type === 'r_dot8_s') body = restS(20) + `<circle cx="26" cy="${topY+14}" r="1.5" fill="${ink}"/>` + head(74) + stem(74) + `<path d="M77,${topY} Q86,${topY+6} 84,${topY+15}" fill="none" stroke="${ink}" stroke-width="1.7"/>`;
+      else if (pat.type === 's_rest_mid') body = restS(20) + head(48) + stem(48) + `<path d="M51,${topY} Q60,${topY+6} 58,${topY+15}" fill="none" stroke="${ink}" stroke-width="1.7"/>`;
+      else if (pat.type === 'e2') body = head(22) + stem(22) + head(72) + stem(72) + beam(25.4, 75.4, topY);
+      else if (pat.type === 's2_rest') body = head(20) + stem(20) + head(46) + stem(46) + beam(23.4, 49.4, topY) + beam(23.4, 49.4, topY + 5, 2.5) + restS(74);
+      else if (pat.type === 's2e') body = head(18) + stem(18) + head(44) + stem(44) + head(76) + stem(76) + beam(21.4, 79.4, topY) + beam(21.4, 47.4, topY + 5, 2.5);
+      else if (pat.type === 'es2') body = head(18) + stem(18) + head(52) + stem(52) + head(78) + stem(78) + beam(21.4, 81.4, topY) + beam(55.4, 81.4, topY + 5, 2.5);
+      else if (pat.type === 'dot8_s') body = head(20) + stem(20) + `<circle cx="30" cy="${staffY}" r="1.8" fill="${ink}"/>` + head(76) + stem(76) + beam(23.4, 79.4, topY) + beam(68, 79.4, topY + 5, 2.5);
+      else if (pat.type === 'e_rest_first') body = restS(18) + head(48) + stem(48) + head(76) + stem(76) + beam(51.4, 79.4, topY);
+      else if (pat.type === 's_rest_3s') body = restS(14) + head(38) + stem(38) + head(60) + stem(60) + head(82) + stem(82) + beam(41.4, 85.4, topY) + beam(41.4, 85.4, topY + 5, 2.4);
+      else body = [16, 40, 64, 86].map(x => head(x) + stem(x)).join('') + beam(19.4, 89.4, topY) + beam(19.4, 89.4, topY + 5, 2.4);
+
+      return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">${lines}${body}</svg>`;
+    }
+
+    function renderCell(pat, idx, prefix) {
+      const bits = getBits(pat);
       return `
+        <div class="beat-top">
+          <span class="beat-num">${idx + 1}</span>
+          <span class="bit-code">${bits.join('')}</span>
+        </div>
+        <div class="count-above">
+          ${bits.map((b, i) => `<span class="${b ? 'cnt-on' : 'cnt-off'}">${b ? LABELS_1EA[i] : '·'}</span>`).join('')}
+        </div>
+        ${renderSVG(pat)}
         <div class="bit-strip">
-          ${bits.map((b, i) => `
-            <div class="bit-col">
-              <span class="bit-lbl ${b ? 'on' : 'off'}">${b ? SUB_LABELS[i] : '.'}</span>
-              <div class="bit-box ${b ? 'on' : 'off'}" ${idPrefix ? `id="${idPrefix}-${i}"` : ''}></div>
-            </div>
-          `).join('')}
+          ${bits.map((b, i) => `<div id="${prefix}-b-${idx}-${i}" class="bit-box ${b ? 'on' : 'off'}"></div>`).join('')}
+        </div>
+        <div class="sticking">
+          ${pat.events.map((ev, eIdx) => `<span id="${prefix}-s-${idx}-${eIdx}" class="stick-${ev.hand}">${ev.hand}</span>`).join('')}
         </div>
       `;
     }
 
-    // ==============================
-    // ESTADO DA APLICAÇÃO
-    // ==============================
-    let activeTab = 'exercise';
-    let bpm = 90;
-    let isPlaying = false;
-    let loopRowOnly = false;
-    let countInEnabled = true;
-    let notesEnabled = true;
-    let metroEnabled = true;
-    let volume = 0.7;
-
-    let selectedRowIdx = 0;
-    let activeCategory = 'Todos';
-    let customBar = ['e_RR', 'e_LL', 's2e_RRR', 's2e_RRR', 'e_LL', 'e_RR', 's2e_LLL', 's2e_LLL'];
-    let selectedSlotIdx = null;
-
-    let audioCtx = null;
-    let rafId = null;
-    let startPerfTime = 0;
-    let lastTriggeredKey = '';
-    let tapTimes = [];
-
-    // ==============================
-    // ÁUDIO (Web Audio API)
-    // ==============================
-    function ensureAudio() {
-      if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
-    }
-
-    function playDrumHit(hand) {
-      if (!notesEnabled || !audioCtx) return;
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'triangle';
-      const baseFreq = hand === 'R' ? 235 : 185;
-      osc.frequency.setValueAtTime(baseFreq, now);
-      osc.frequency.exponentialRampToValueAtTime(75, now + 0.055);
-      gain.gain.setValueAtTime(volume * (hand === 'R' ? 0.85 : 0.65), now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.08);
-    }
-
-    function playMetronome(isAccent = false) {
-      if (!metroEnabled || !audioCtx) return;
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(isAccent ? 1150 : 820, now);
-      gain.gain.setValueAtTime(volume * (isAccent ? 0.45 : 0.25), now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.05);
-    }
-
-    // ==============================
-    // GERADOR DE SVG DE NOTAÇÃO
-    // ==============================
-    function renderNotationSVG(pattern, compact = false) {
-      const w = compact ? 76 : 94;
-      const h = compact ? 42 : 52;
-      const staffY = compact ? 28 : 34;
-      const headY = staffY;
-      const topY = compact ? 8 : 10;
-      const ink = '#0f172a';
-
-      let lines = '';
-      for (let i = -2; i <= 1; i++) {
-        const y = staffY + i * (compact ? 5.2 : 6.5);
-        lines += `<line x1="2" y1="${y}" x2="${w - 2}" y2="${y}" stroke="#cbd5e1" stroke-width="1"/>`;
-      }
-
-      const drawHead = (x) =>
-        `<ellipse cx="${x}" cy="${headY}" rx="${compact ? 3.7 : 4.4}" ry="${compact ? 2.7 : 3.2}" fill="${ink}" transform="rotate(-18 ${x} ${headY})"/>`;
-
-      const drawStem = (x) =>
-        `<line x1="${x + (compact ? 3.1 : 3.7)}" y1="${headY}" x2="${x + (compact ? 3.1 : 3.7)}" y2="${topY}" stroke="${ink}" stroke-width="1.6"/>`;
-
-      const drawBeam = (x1, x2, y, thick = 3.1) =>
-        `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke="${ink}" stroke-width="${thick}"/>`;
-
-      const drawQuarterRest = (x) =>
-        `<path d="M${x - 2},${topY + 4} L${x + 3},${topY + 9} L${x - 2},${topY + 14} L${x + 3},${topY + 19} C${x - 2},${topY + 20} ${x - 2},${topY + 24} ${x + 2},${topY + 25}" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round"/>`;
-
-      const drawEighthRest = (x) =>
-        `<circle cx="${x - 2}" cy="${topY + 9}" r="2.0" fill="${ink}"/><path d="M${x - 1},${topY + 10} Q${x + 4},${topY + 10} ${x + 3},${topY + 14} L${x - 1},${topY + 22}" fill="none" stroke="${ink}" stroke-width="1.7"/>`;
-
-      let content = '';
-      const sx = (p) => (compact ? 11 : 13) + p * (w - (compact ? 24 : 28));
-      const stemOff = compact ? 3.1 : 3.7;
-      const b2Y = topY + 4.8;
-
-      switch (pattern.type) {
-        case 'q': {
-          const x = w / 2 - 2;
-          content += drawHead(x) + drawStem(x);
-          break;
-        }
-        case 'rest_q': {
-          content += drawQuarterRest(w / 2);
-          break;
-        }
-        case 'e_rest_first': {
-          const x2 = sx(0.65);
-          content += drawEighthRest(sx(0.18));
-          content += drawHead(x2) + drawStem(x2);
-          content += `<path d="M${x2 + stemOff},${topY} Q${x2 + 11},${topY + 5} ${x2 + 8},${topY + 11}" fill="none" stroke="${ink}" stroke-width="1.8"/>`;
-          break;
-        }
-        case 'e_rest_second': {
-          const x1 = sx(0.15);
-          content += drawHead(x1) + drawStem(x1);
-          content += `<path d="M${x1 + stemOff},${topY} Q${x1 + 11},${topY + 5} ${x1 + 8},${topY + 11}" fill="none" stroke="${ink}" stroke-width="1.8"/>`;
-          content += drawEighthRest(sx(0.75));
-          break;
-        }
-        case 'e2': {
-          const x1 = sx(0.15), x2 = sx(0.75);
-          content += drawHead(x1) + drawStem(x1) + drawHead(x2) + drawStem(x2);
-          content += drawBeam(x1 + stemOff, x2 + stemOff, topY);
-          break;
-        }
-        case 's2e': {
-          const x1 = sx(0.06), x2 = sx(0.38), x3 = sx(0.82);
-          content += drawHead(x1) + drawStem(x1) + drawHead(x2) + drawStem(x2) + drawHead(x3) + drawStem(x3);
-          content += drawBeam(x1 + stemOff, x3 + stemOff, topY);
-          content += drawBeam(x1 + stemOff, x2 + stemOff, b2Y, 2.7);
-          break;
-        }
-        case 'es2': {
-          const x1 = sx(0.06), x2 = sx(0.50), x3 = sx(0.84);
-          content += drawHead(x1) + drawStem(x1) + drawHead(x2) + drawStem(x2) + drawHead(x3) + drawStem(x3);
-          content += drawBeam(x1 + stemOff, x3 + stemOff, topY);
-          content += drawBeam(x2 + stemOff, x3 + stemOff, b2Y, 2.7);
-          break;
-        }
-        case 'syn': {
-          const x1 = sx(0.06), x2 = sx(0.36), x3 = sx(0.84);
-          content += drawHead(x1) + drawStem(x1) + drawHead(x2) + drawStem(x2) + drawHead(x3) + drawStem(x3);
-          content += drawBeam(x1 + stemOff, x3 + stemOff, topY);
-          content += drawBeam(x1 + stemOff, x1 + stemOff + 9, b2Y, 2.7);
-          content += drawBeam(x3 + stemOff - 9, x3 + stemOff, b2Y, 2.7);
-          break;
-        }
-        case 's4': {
-          const xs = [sx(0.02), sx(0.30), sx(0.58), sx(0.86)];
-          xs.forEach(x => { content += drawHead(x) + drawStem(x); });
-          content += drawBeam(xs[0] + stemOff, xs[3] + stemOff, topY);
-          content += drawBeam(xs[0] + stemOff, xs[3] + stemOff, b2Y, 2.7);
-          break;
-        }
-        case 't3': {
-          const xs = [sx(0.08), sx(0.46), sx(0.84)];
-          xs.forEach(x => { content += drawHead(x) + drawStem(x); });
-          content += drawBeam(xs[0] + stemOff, xs[2] + stemOff, topY + 2);
-          content += `<text x="${(xs[0] + xs[2]) / 2 + stemOff}" y="${topY - 1}" font-size="${compact ? 8 : 9.5}" font-weight="800" text-anchor="middle" fill="${ink}">3</text>`;
-          break;
-        }
-      }
-
-      return `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">${lines}${content}</svg>`;
-    }
-
-    // ==============================
-    // RENDERIZAÇÃO DAS VISTAS
-    // ==============================
-    function renderExercise4() {
-      const container = document.getElementById('exerciseRows');
-      container.innerHTML = '';
-
-      EXERCISE_4_ROWS.forEach((row, rIdx) => {
-        const card = document.createElement('div');
-        card.className = 'sheet-card' + (rIdx === selectedRowIdx ? ' selected-row' : '');
-        card.dataset.row = rIdx;
-
-        const header = document.createElement('div');
-        header.className = 'row-header';
-        header.innerHTML = `<span>${row.title}</span><span>${rIdx === selectedRowIdx ? 'Selecionada' : 'Clica para selecionar'}</span>`;
-        card.appendChild(header);
-
-        const viewport = document.createElement('div');
-        viewport.className = 'staff-viewport';
-
-        const staffRow = document.createElement('div');
-        staffRow.className = 'staff-row';
-        staffRow.id = `ex-row-${rIdx}`;
-
-        const playhead = document.createElement('div');
-        playhead.className = 'playhead';
-        playhead.id = `ex-playhead-${rIdx}`;
-        staffRow.appendChild(playhead);
-
-        row.beats.forEach((patId, bIdx) => {
-          const pat = PATTERN_MAP[patId];
-          const bits = getBitsForPattern(pat);
-          const bitStr = bits ? bits.join('') : '3×';
-          const cell = document.createElement('div');
-          cell.className = 'beat-cell' + (bIdx === 3 ? ' bar-end' : '');
-          cell.id = `ex-cell-${rIdx}-${bIdx}`;
-          cell.innerHTML = `
-            <div class="beat-top">
-              <span class="beat-num">${(bIdx % 4) + 1}</span>
-              <span class="bit-code">${bitStr}</span>
-            </div>
-            ${renderNotationSVG(pat, false)}
-            ${renderBitStripHTML(pat, `ex-bit-${rIdx}-${bIdx}`)}
-            <div class="sticking">
-              ${pat.events.map((ev, eIdx) => `<span id="ex-st-${rIdx}-${bIdx}-${eIdx}" class="stick-${ev.hand}">${ev.isRest ? '•' : ev.hand}</span>`).join('')}
-            </div>
-          `;
-          staffRow.appendChild(cell);
-        });
-
-        viewport.appendChild(staffRow);
-        card.appendChild(viewport);
-        card.addEventListener('click', () => {
-          selectedRowIdx = rIdx;
-          document.querySelectorAll('#exerciseRows .sheet-card').forEach((el, i) => {
-            el.classList.toggle('selected-row', i === rIdx);
-            el.querySelector('.row-header span:last-child').textContent = i === rIdx ? 'Selecionada' : 'Clica para selecionar';
-          });
-        });
-
-        container.appendChild(card);
-      });
-    }
-
-    function renderPaletteFilters() {
-      const wrap = document.getElementById('categoryFilters');
-      wrap.innerHTML = '';
-      CATEGORIES.forEach(cat => {
-        const btn = document.createElement('button');
-        btn.className = 'cat-btn' + (cat === activeCategory ? ' active' : '');
-        btn.textContent = cat;
-        btn.addEventListener('click', () => {
-          activeCategory = cat;
-          renderPaletteFilters();
-          renderPalette();
-        });
-        wrap.appendChild(btn);
+    function renderUnique() {
+      const row = document.getElementById('uniqueRow');
+      const ph = document.getElementById('uniquePlayhead');
+      row.innerHTML = '';
+      row.appendChild(ph);
+      UNIQUE_PATTERNS.forEach((pat, idx) => {
+        const cell = document.createElement('div');
+        cell.className = 'beat-cell';
+        cell.id = `u-cell-${idx}`;
+        cell.innerHTML = renderCell(pat, idx, 'u');
+        row.appendChild(cell);
       });
     }
 
     function renderPalette() {
       const grid = document.getElementById('paletteGrid');
       grid.innerHTML = '';
-      const filtered = activeCategory === 'Todos' ? PATTERNS : PATTERNS.filter(p => p.cat === activeCategory);
-
-      filtered.forEach(pat => {
-        const bits = getBitsForPattern(pat);
-        const bitStr = bits ? bits.join('') : '3×';
+      UNIQUE_PATTERNS.forEach(pat => {
+        const bits = getBits(pat);
         const card = document.createElement('div');
         card.className = 'pattern-card';
         card.innerHTML = `
-          <span class="bit-code" style="margin-bottom:2px;">${bitStr}</span>
-          ${renderNotationSVG(pat, true)}
-          ${renderBitStripHTML(pat)}
-          <div class="pattern-label">${pat.label}</div>
+          <div class="count-above">${bits.map((b, i) => `<span class="${b ? 'cnt-on' : 'cnt-off'}">${b ? LABELS_1EA[i] : '·'}</span>`).join('')}</div>
+          ${renderSVG(pat)}
+          <div class="bit-strip">${bits.map(b => `<div class="bit-box ${b ? 'on' : 'off'}"></div>`).join('')}</div>
+          <div class="pattern-label">${bits.join('')} · ${pat.label}</div>
         `;
         card.addEventListener('click', () => {
           if (selectedSlotIdx !== null && selectedSlotIdx < customBar.length) {
@@ -1036,307 +454,154 @@
           } else if (customBar.length < 16) {
             customBar.push(pat.id);
           }
-          renderCustomBar();
+          renderCustom();
         });
         grid.appendChild(card);
       });
     }
 
-    function renderCustomBar() {
+    function renderCustom() {
       const row = document.getElementById('customBarRow');
-      const playhead = document.getElementById('customPlayhead');
+      const ph = document.getElementById('customPlayhead');
       row.innerHTML = '';
-      row.appendChild(playhead);
-
-      document.getElementById('builderCount').textContent = `(${customBar.length}/16 tempos)`;
-
-      customBar.forEach((patId, idx) => {
-        const pat = PATTERN_MAP[patId];
-        const bits = getBitsForPattern(pat);
-        const bitStr = bits ? bits.join('') : '3×';
+      row.appendChild(ph);
+      document.getElementById('builderCount').textContent = `(${customBar.length}/16)`;
+      customBar.forEach((id, idx) => {
         const cell = document.createElement('div');
-        cell.className = 'beat-cell' + ((idx % 4 === 3) ? ' bar-end' : '') + (selectedSlotIdx === idx ? ' selected-slot' : '');
-        cell.id = `cu-cell-${idx}`;
-        cell.innerHTML = `
-          <div class="beat-top">
-            <span class="beat-num">${(idx % 4) + 1}</span>
-            <span class="bit-code">${bitStr}</span>
-          </div>
-          ${renderNotationSVG(pat, false)}
-          ${renderBitStripHTML(pat, `cu-bit-${idx}`)}
-          <div class="sticking">
-            ${pat.events.map((ev, eIdx) => `<span id="cu-st-${idx}-${eIdx}" class="stick-${ev.hand}">${ev.isRest ? '•' : ev.hand}</span>`).join('')}
-          </div>
-        `;
+        cell.className = 'beat-cell' + (selectedSlotIdx === idx ? ' selected-slot' : '');
+        cell.id = `c-cell-${idx}`;
+        cell.innerHTML = renderCell(PAT_MAP[id], idx, 'c');
         cell.addEventListener('click', (e) => {
           e.stopPropagation();
           selectedSlotIdx = selectedSlotIdx === idx ? null : idx;
-          renderCustomBar();
+          renderCustom();
         });
         row.appendChild(cell);
       });
     }
 
-    // ==============================
-    // MOTOR DE REPRODUÇÃO
-    // ==============================
-    function clearHighlights() {
-      document.querySelectorAll('.active-beat').forEach(el => el.classList.remove('active-beat'));
-      document.querySelectorAll('.stick-active').forEach(el => el.classList.remove('stick-active'));
-      document.querySelectorAll('.bit-box.pulse').forEach(el => el.classList.remove('pulse'));
-      document.querySelectorAll('.playhead').forEach(el => { el.style.display = 'none'; });
+    // Áudio e reprodução simples
+    let audioCtx = null, isPlaying = false, rafId = null, t0 = 0, lastKey = '';
+    let bpm = 85, countIn = true, notesOn = true, metroOn = true, vol = 0.7;
+
+    function hit(hand) {
+      if (!notesOn || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(hand === 'R' ? 235 : 185, now);
+      osc.frequency.exponentialRampToValueAtTime(75, now + 0.05);
+      g.gain.setValueAtTime(vol * 0.6, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 0.075);
     }
 
-    function stopPlayback() {
+    function clickMetro(accent) {
+      if (!metroOn || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+      osc.frequency.setValueAtTime(accent ? 1150 : 820, now);
+      g.gain.setValueAtTime(vol * 0.3, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + 0.045);
+    }
+
+    function stop() {
       isPlaying = false;
       if (rafId) cancelAnimationFrame(rafId);
-      rafId = null;
-      lastTriggeredKey = '';
-      clearHighlights();
-      const playBtn = document.getElementById('playBtn');
-      playBtn.textContent = '▶ Tocar';
-      playBtn.classList.remove('playing');
-      const pill = document.getElementById('statusPill');
-      pill.textContent = 'Pronto';
-      pill.classList.remove('count-in');
+      document.querySelectorAll('.playhead').forEach(p => p.style.display = 'none');
+      document.querySelectorAll('.active-beat').forEach(c => c.classList.remove('active-beat'));
+      document.getElementById('playBtn').textContent = '▶ Tocar';
+      document.getElementById('playBtn').classList.remove('playing');
+      document.getElementById('statusPill').textContent = 'Pronto';
     }
 
-    function startPlayback() {
-      ensureAudio();
-      if (activeTab === 'builder' && customBar.length === 0) return;
+    function start() {
+      const list = activeTab === 'unique' ? UNIQUE_PATTERNS.map(p => p.id) : customBar;
+      if (!list.length) return;
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      isPlaying = true; t0 = performance.now(); lastKey = '';
+      document.getElementById('playBtn').textContent = '■ Parar';
+      document.getElementById('playBtn').classList.add('playing');
 
-      isPlaying = true;
-      startPerfTime = performance.now();
-      lastTriggeredKey = '';
-      const playBtn = document.getElementById('playBtn');
-      playBtn.textContent = '■ Parar';
-      playBtn.classList.add('playing');
+      const prefix = activeTab === 'unique' ? 'u' : 'c';
+      const ph = document.getElementById(activeTab === 'unique' ? 'uniquePlayhead' : 'customPlayhead');
 
-      const tick = () => {
+      const loop = () => {
         if (!isPlaying) return;
-        const beatDurSec = 60 / bpm;
-        const elapsedSec = (performance.now() - startPerfTime) / 1000;
-        const totalBeatsElapsed = elapsedSec / beatDurSec;
-        const countInBeats = countInEnabled ? 4 : 0;
-        const pill = document.getElementById('statusPill');
+        const beatSec = 60 / bpm;
+        const totalBeats = (performance.now() - t0) / 1000 / beatSec;
+        const ci = countIn ? 4 : 0;
 
-        if (totalBeatsElapsed < countInBeats) {
-          const ciBeat = Math.floor(totalBeatsElapsed);
-          const key = `ci-${ciBeat}`;
-          if (key !== lastTriggeredKey) {
-            lastTriggeredKey = key;
-            playMetronome(ciBeat === 0);
-            pill.textContent = `Conta: ${ciBeat + 1}`;
-            pill.classList.add('count-in');
-          }
-          rafId = requestAnimationFrame(tick);
+        if (totalBeats < ci) {
+          const k = `ci-${Math.floor(totalBeats)}`;
+          if (k !== lastKey) { lastKey = k; clickMetro(Math.floor(totalBeats) === 0); }
+          document.getElementById('statusPill').textContent = `Conta: ${Math.floor(totalBeats) + 1}`;
+          rafId = requestAnimationFrame(loop);
           return;
         }
 
-        pill.classList.remove('count-in');
-        const playBeat = totalBeatsElapsed - countInBeats;
+        const seq = (totalBeats - ci) % list.length;
+        const idx = Math.floor(seq), frac = seq - idx;
+        const pat = PAT_MAP[list[idx]];
+        const cell = document.getElementById(`${prefix}-cell-${idx}`);
 
-        if (activeTab === 'exercise') {
-          const rows = loopRowOnly ? [selectedRowIdx] : EXERCISE_4_ROWS.map((_, i) => i);
-          const totalSeqBeats = rows.length * 8;
-          const seqPos = playBeat % totalSeqBeats;
-          const seqRowPos = Math.floor(seqPos / 8);
-          const rowIdx = rows[seqRowPos];
-          const beatInRow = seqPos % 8;
-          const beatIdx = Math.floor(beatInRow);
-          const frac = beatInRow - beatIdx;
-
-          const pat = PATTERN_MAP[EXERCISE_4_ROWS[rowIdx].beats[beatIdx]];
-          const cell = document.getElementById(`ex-cell-${rowIdx}-${beatIdx}`);
-          const ph = document.getElementById(`ex-playhead-${rowIdx}`);
-
-          document.querySelectorAll('.playhead').forEach(p => { if (p !== ph) p.style.display = 'none'; });
-          if (cell && ph) {
-            ph.style.display = 'block';
-            ph.style.left = `${cell.offsetLeft + frac * cell.offsetWidth}px`;
-            document.querySelectorAll('.active-beat').forEach(el => { if (el !== cell) el.classList.remove('active-beat'); });
-            cell.classList.add('active-beat');
-          }
-
-          pill.textContent = `L${rowIdx + 1} · T${(beatIdx % 4) + 1}`;
-
-          const mKey = `ex-m-${rowIdx}-${beatIdx}`;
-          if (frac < 0.08 && lastTriggeredKey !== mKey) {
-            playMetronome(beatIdx % 4 === 0);
-          }
-
-          pat.events.forEach((ev, eIdx) => {
-            if (Math.abs(frac - ev.pos) < 0.06) {
-              const evKey = `ex-e-${rowIdx}-${beatIdx}-${eIdx}-${Math.floor(playBeat / totalSeqBeats)}`;
-              if (evKey !== lastTriggeredKey) {
-                lastTriggeredKey = evKey;
-                if (!ev.isRest) {
-                  playDrumHit(ev.hand);
-                  const stEl = document.getElementById(`ex-st-${rowIdx}-${beatIdx}-${eIdx}`);
-                  if (stEl) {
-                    stEl.classList.add('stick-active');
-                    setTimeout(() => stEl.classList.remove('stick-active'), 110);
-                  }
-                  const bitPos = Math.round(ev.pos * 4);
-                  const bEl = document.getElementById(`ex-bit-${rowIdx}-${beatIdx}-${bitPos}`);
-                  if (bEl) {
-                    bEl.classList.add('pulse');
-                    setTimeout(() => bEl.classList.remove('pulse'), 110);
-                  }
-                }
-              }
-            }
-          });
-        } else {
-          const totalSeqBeats = customBar.length;
-          const seqPos = playBeat % totalSeqBeats;
-          const beatIdx = Math.floor(seqPos);
-          const frac = seqPos - beatIdx;
-
-          const pat = PATTERN_MAP[customBar[beatIdx]];
-          const cell = document.getElementById(`cu-cell-${beatIdx}`);
-          const ph = document.getElementById('customPlayhead');
-
-          if (cell && ph) {
-            ph.style.display = 'block';
-            ph.style.left = `${cell.offsetLeft + frac * cell.offsetWidth}px`;
-            document.querySelectorAll('.active-beat').forEach(el => { if (el !== cell) el.classList.remove('active-beat'); });
-            cell.classList.add('active-beat');
-          }
-
-          pill.textContent = `Tempo ${beatIdx + 1}/${totalSeqBeats}`;
-
-          if (frac < 0.08 && lastTriggeredKey !== `cu-m-${beatIdx}`) {
-            playMetronome(beatIdx % 4 === 0);
-          }
-
-          pat.events.forEach((ev, eIdx) => {
-            if (Math.abs(frac - ev.pos) < 0.06) {
-              const evKey = `cu-e-${beatIdx}-${eIdx}-${Math.floor(playBeat / totalSeqBeats)}`;
-              if (evKey !== lastTriggeredKey) {
-                lastTriggeredKey = evKey;
-                if (!ev.isRest) {
-                  playDrumHit(ev.hand);
-                  const stEl = document.getElementById(`cu-st-${beatIdx}-${eIdx}`);
-                  if (stEl) {
-                    stEl.classList.add('stick-active');
-                    setTimeout(() => stEl.classList.remove('stick-active'), 110);
-                  }
-                  const bitPos = Math.round(ev.pos * 4);
-                  const bEl = document.getElementById(`cu-bit-${beatIdx}-${bitPos}`);
-                  if (bEl) {
-                    bEl.classList.add('pulse');
-                    setTimeout(() => bEl.classList.remove('pulse'), 110);
-                  }
-                }
-              }
-            }
-          });
+        if (cell && ph) {
+          ph.style.display = 'block';
+          ph.style.left = `${cell.offsetLeft + frac * cell.offsetWidth}px`;
+          document.querySelectorAll('.active-beat').forEach(el => { if (el !== cell) el.classList.remove('active-beat'); });
+          cell.classList.add('active-beat');
         }
 
-        rafId = requestAnimationFrame(tick);
+        const mk = `m-${idx}-${Math.floor((totalBeats - ci) / list.length)}`;
+        if (frac < 0.08 && mk !== lastKey) { lastKey = mk; clickMetro(idx % 4 === 0); }
+
+        pat.events.forEach((ev, eIdx) => {
+          if (Math.abs(frac - ev.pos) < 0.06) {
+            const ek = `e-${idx}-${eIdx}-${Math.floor((totalBeats - ci) / list.length)}`;
+            if (ek !== lastKey) {
+              lastKey = ek;
+              hit(ev.hand);
+              const bitIdx = Math.round(ev.pos * 4);
+              const box = document.getElementById(`${prefix}-b-${idx}-${bitIdx}`);
+              const st = document.getElementById(`${prefix}-s-${idx}-${eIdx}`);
+              if (box) { box.classList.add('pulse'); setTimeout(() => box.classList.remove('pulse'), 110); }
+              if (st) { st.classList.add('stick-active'); setTimeout(() => st.classList.remove('stick-active'), 110); }
+            }
+          }
+        });
+        rafId = requestAnimationFrame(loop);
       };
-
-      rafId = requestAnimationFrame(tick);
+      rafId = requestAnimationFrame(loop);
     }
 
-    // ==============================
-    // EVENTOS E CONTROLOS
-    // ==============================
-    function setBpm(val) {
-      bpm = Math.max(40, Math.min(220, Math.round(val)));
-      document.getElementById('bpmInput').value = bpm;
-      document.getElementById('bpmSlider').value = bpm;
-    }
+    document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => {
+      stop();
+      activeTab = b.dataset.tab;
+      document.querySelectorAll('.tab-btn').forEach(x => x.classList.toggle('active', x === b));
+      document.getElementById('view-unique').classList.toggle('hidden', activeTab !== 'unique');
+      document.getElementById('view-builder').classList.toggle('hidden', activeTab !== 'builder');
+    }));
 
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        if (isPlaying) stopPlayback();
-        activeTab = btn.dataset.tab;
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
-        document.getElementById('view-exercise').classList.toggle('hidden', activeTab !== 'exercise');
-        document.getElementById('view-builder').classList.toggle('hidden', activeTab !== 'builder');
-      });
-    });
+    document.getElementById('playBtn').addEventListener('click', () => isPlaying ? stop() : start());
+    document.getElementById('countInBtn').addEventListener('click', e => { countIn = !countIn; e.currentTarget.classList.toggle('active', countIn); });
+    document.getElementById('muteNotesBtn').addEventListener('click', e => { notesOn = !notesOn; e.currentTarget.classList.toggle('active', notesOn); });
+    document.getElementById('muteMetroBtn').addEventListener('click', e => { metroOn = !metroOn; e.currentTarget.classList.toggle('active', metroOn); });
+    document.getElementById('volSlider').addEventListener('input', e => vol = Number(e.target.value));
+    const syncBpm = v => { bpm = Math.max(40, Math.min(220, Math.round(v))); bpmInput.value = bpmSlider.value = bpm; };
+    document.getElementById('bpmMinus5').addEventListener('click', () => syncBpm(bpm - 5));
+    document.getElementById('bpmPlus5').addEventListener('click', () => syncBpm(bpm + 5));
+    bpmInput.addEventListener('change', e => syncBpm(Number(e.target.value)));
+    bpmSlider.addEventListener('input', e => syncBpm(Number(e.target.value)));
+    document.getElementById('removeLastBtn').addEventListener('click', () => { customBar.pop(); renderCustom(); });
+    document.getElementById('clearBarBtn').addEventListener('click', () => { stop(); customBar = []; renderCustom(); });
 
-    document.getElementById('playBtn').addEventListener('click', () => isPlaying ? stopPlayback() : startPlayback());
-    document.getElementById('loopRowBtn').addEventListener('click', (e) => {
-      loopRowOnly = !loopRowOnly;
-      e.currentTarget.classList.toggle('active', loopRowOnly);
-    });
-    document.getElementById('countInBtn').addEventListener('click', (e) => {
-      countInEnabled = !countInEnabled;
-      e.currentTarget.classList.toggle('active', countInEnabled);
-    });
-    document.getElementById('muteNotesBtn').addEventListener('click', (e) => {
-      notesEnabled = !notesEnabled;
-      e.currentTarget.classList.toggle('active', notesEnabled);
-    });
-    document.getElementById('muteMetroBtn').addEventListener('click', (e) => {
-      metroEnabled = !metroEnabled;
-      e.currentTarget.classList.toggle('active', metroEnabled);
-    });
-
-    document.getElementById('bpmMinus5').addEventListener('click', () => setBpm(bpm - 5));
-    document.getElementById('bpmMinus1').addEventListener('click', () => setBpm(bpm - 1));
-    document.getElementById('bpmPlus1').addEventListener('click', () => setBpm(bpm + 1));
-    document.getElementById('bpmPlus5').addEventListener('click', () => setBpm(bpm + 5));
-    document.getElementById('bpmInput').addEventListener('change', (e) => setBpm(Number(e.target.value) || 90));
-    document.getElementById('bpmSlider').addEventListener('input', (e) => setBpm(Number(e.target.value)));
-    document.getElementById('volSlider').addEventListener('input', (e) => { volume = Number(e.target.value); });
-
-    document.getElementById('tapBtn').addEventListener('click', () => {
-      const now = performance.now();
-      if (tapTimes.length > 0 && now - tapTimes[tapTimes.length - 1] > 2000) tapTimes = [];
-      tapTimes.push(now);
-      if (tapTimes.length >= 2) {
-        const diffs = [];
-        for (let i = 1; i < tapTimes.length; i++) diffs.push(tapTimes[i] - tapTimes[i - 1]);
-        const avg = diffs.reduce((a, b) => a + b, 0) / diffs.length;
-        setBpm(60000 / avg);
-      }
-      if (tapTimes.length > 5) tapTimes.shift();
-    });
-
-    document.getElementById('presetDoublesBtn').addEventListener('click', () => {
-      customBar = ['e_RR', 'e_LL', 's2e_RRR', 's2e_RRR', 'e_LL', 'e_RR', 's2e_LLL', 's2e_LLL'];
-      selectedSlotIdx = null;
-      renderCustomBar();
-    });
-    document.getElementById('presetAltBtn').addEventListener('click', () => {
-      customBar = ['s4_RLRL', 'es2_RLR', 'syn_RLR', 'e_RL', 's4_RLRL', 's2e_RLR', 'q_R', 'rest_q'];
-      selectedSlotIdx = null;
-      renderCustomBar();
-    });
-    document.getElementById('removeLastBtn').addEventListener('click', () => {
-      customBar.pop();
-      selectedSlotIdx = null;
-      renderCustomBar();
-    });
-    document.getElementById('clearBarBtn').addEventListener('click', () => {
-      if (isPlaying) stopPlayback();
-      customBar = [];
-      selectedSlotIdx = null;
-      renderCustomBar();
-    });
-
-    document.getElementById('customBarRow').addEventListener('click', () => {
-      selectedSlotIdx = null;
-      renderCustomBar();
-    });
-
-    window.addEventListener('keydown', (e) => {
-      if (e.code === 'Space' && e.target.tagName !== 'INPUT') {
-        e.preventDefault();
-        isPlaying ? stopPlayback() : startPlayback();
-      }
-    });
-
-    // Inicialização
-    renderExercise4();
-    renderPaletteFilters();
+    renderUnique();
     renderPalette();
-    renderCustomBar();
+    renderCustom();
   </script>
 </body>
 </html>
