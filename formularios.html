@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Formulário de Física — Partes 1 e 2</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .formula-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 0.75rem;
+      padding: 1.25rem;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      break-inside: avoid;
+      margin-bottom: 1.25rem;
+    }
+    .formula-card h3 {
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 1.05rem;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 0.45rem;
+      margin-bottom: 0.85rem;
+    }
+    .eq-block {
+      background: #f8fafc;
+      border-left: 3px solid #0f766e;
+      padding: 0.5rem 0.75rem;
+      margin: 0.5rem 0;
+      border-radius: 0 0.375rem 0.375rem 0;
+      overflow-x: auto;
+    }
+    .tab-btn.active {
+      background-color: #0f172a;
+      color: #ffffff;
+    }
+    @media print {
+      body { background: #ffffff; }
+      .no-print { display: none !important; }
+      .formula-card {
+        box-shadow: none;
+        border: 1px solid #cbd5e1;
+        margin-bottom: 1rem;
+        padding: 0.9rem;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- Cabeçalho -->
+  <header class="bg-slate-900 text-white py-8 px-4">
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <h1 class="text-2xl md:text-3xl font-bold tracking-tight">Formulário de Física</h1>
+        <p class="text-slate-300 text-sm mt-1">
+          Oscilações · Ondas · Efeito Doppler · Termodinâmica · Eletromagnetismo · Circuitos · Matemática Aplicada
+        </p>
+      </div>
+      <button onclick="window.print()" class="no-print inline-flex items-center gap-2 bg-teal-600 hover:bg-teal-500 text-white text-sm font-medium px-4 py-2 rounded-lg transition self-start md:self-auto">
+        Imprimir / Guardar PDF
+      </button>
+    </div>
+  </header>
+
+  <!-- Barra de Filtros e Pesquisa -->
+  <div class="no-print bg-white border-b border-slate-200 sticky top-0 z-10">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+      <div class="flex flex-wrap gap-2">
+        <button class="tab-btn active px-3 py-1.5 text-sm font-medium rounded-md border border-slate-300 transition" data-filter="all">Todos</button>
+        <button class="tab-btn px-3 py-1.5 text-sm font-medium rounded-md border border-slate-300 transition" data-filter="parte1">Parte 1 (Oscilações & Ondas)</button>
+        <button class="tab-btn px-3 py-1.5 text-sm font-medium rounded-md border border-slate-300 transition" data-filter="parte2">Parte 2 (Termo & Eletromag.)</button>
+        <button class="tab-btn px-3 py-1.5 text-sm font-medium rounded-md border border-slate-300 transition" data-filter="mat">Matemática</button>
+      </div>
+      <input
+        id="searchInput"
+        type="text"
+        placeholder="Pesquisar fórmula ou tema..."
+        class="w-full sm:w-64 px-3 py-1.5 text-sm border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-teal-500"
+      />
+    </div>
+  </div>
+
+  <!-- Conteúdo Principal -->
+  <main class="max-w-6xl mx-auto px-4 py-8">
+    <div id="cardsContainer" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+
+      <!-- ==================== PARTE 1 ==================== -->
+
+      <!-- Oscilações: MHS -->
+      <section class="formula-card" data-category="parte1">
+        <h3>1. Oscilações — Movimento Harmónico Simples (MHS)</h3>
+        <div class="space-y-2 text-sm">
+          <div class="eq-block">
+            $$\frac{d^2x}{dt^2} + \omega_0^2 x = 0 \qquad F = -kx$$
+          </div>
+          <p><strong>Solução geral:</strong> $x(t) = A\cos(\omega_0 t + \phi)$</p>
+          <p><strong>Frequência angular, período e frequência:</strong></p>
+          <div class="eq-block">
+            $$\omega_0 = \sqrt{\frac{k}{m}} \qquad T = \frac{2\pi}{\omega} \qquad f = \frac{1}{T}$$
+          </div>
+          <p><strong>Energias:</strong></p>
+          <div class="eq-block">
+            $$E_c = \frac{1}{2}mv^2 \qquad E_p = \frac{1}{2}kx^2 \qquad E_{\text{mec}} = E_c + E_p = \frac{1}{2}kA^2$$
+          </div>
+        </div>
+      </section>
+
+      <!-- Oscilações: Amortecido e Forçado -->
+      <section class="formula-card" data-category="parte1">
+        <h3>2. Oscilações — Amortecido e Forçado</h3>
+        <div class="space-y-2 text-sm">
+          <p><strong>Movimento Amortecido</strong> ($F_r = -bv$, $\gamma = \frac{b}{2m}$):</p>
+          <div class="eq-block">
+            $$\frac{d^2x}{dt^2} + \frac{b}{m}\frac{dx}{dt} + \omega_0^2 x = 0 \qquad \omega^2 = \frac{k}{m} - \left(\frac{b}{2m}\right)^2$$
+          </div>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong>Subamortecido (fraco, $\omega_0^2 > \gamma^2$):</strong> $x(t) = Ae^{-\gamma t}\cos(\omega t + \phi)$</li>
+            <li><strong>Crítico ($\omega_0^2 = \gamma^2$):</strong> $x(t) = (A + Bt)e^{-\gamma t}$</li>
+            <li><strong>Sobreamortecido (forte, $\omega_0^2 < \gamma^2$):</strong> $x(t) = e^{-\gamma t}(Ae^{\beta t} + Be^{-\beta t})$, onde $\beta^2 = \gamma^2 - \omega_0^2$</li>
+          </ul>
+          <p><strong>Energia e Potência Dissipada:</strong></p>
+          <div class="eq-block">
+            $$E(t) = \frac{1}{2}kA_0^2 e^{-2\gamma t} \qquad P = \frac{dE_{\text{mec}}}{dt} = -bv^2$$
+          </div>
+          <p class="pt-2"><strong>Movimento Forçado</strong> ($F(t) = F_0\cos(\omega t)$, $f_0 = F_0/m$):</p>
+          <div class="eq-block">
+            $$\frac{d^2x}{dt^2} + 2\gamma\frac{dx}{dt} + \omega_0^2 x = f_0\cos(\omega t)$$
+          </div>
+          <p><strong>Regime estacionário:</strong> $x(t) = A(\omega)\cos(\omega t - \delta)$</p>
+          <div class="eq-block">
+            $$A(\omega) = \frac{F_0/m}{\left[(\omega_0^2 - \omega^2)^2 + \left(\frac{b}{m}\omega\right)^2\right]^{1/2}} \qquad \delta = \arctan\!\left(\frac{2\gamma\omega}{\omega_0^2 - \omega^2}\right)$$
+          </div>
+        </div>
+      </section>
+
+      <!-- Ondas: Propagação e Interferência -->
+      <section class="formula-card" data-category="parte1">
+        <h3>3. Ondas — Propagação, Sobreposição e Interferência</h3>
+        <div class="space-y-2 text-sm">
+          <div class="eq-block">
+            $$y(x,t) = f(x \pm vt) = A\sin(\omega t - kx + \phi) \qquad \omega = \frac{2\pi}{T}, \quad k = \frac{2\pi}{\lambda}$$
+          </div>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong>Cordas (transversais):</strong> $v = \sqrt{\dfrac{T}{\mu}}$ ($\mu$ = densidade linear), $P = \dfrac{1}{2}\mu v\omega^2 A^2$</li>
+            <li><strong>Sonoras (longitudinais em fluidos):</strong> $v = \sqrt{\dfrac{B}{\rho}}$</li>
+            <li><strong>Sólidos:</strong> $v = \sqrt{\dfrac{E}{\rho}}$ ($E$ = módulo de Young)</li>
+          </ul>
+          <p class="pt-1"><strong>Sobreposição de Ondas:</strong></p>
+          <div class="eq-block">
+            $$y(x,t) = A\sin(\omega t - kx) + A\sin(\omega t - kx + \varphi) = 2A\cos\!\left(\frac{\varphi}{2}\right)\sin\!\left(\omega t - kx + \frac{\varphi}{2}\right)$$
+            $$\varphi = k(x_1 - x_2) = k\Delta x = \frac{2\pi}{\lambda}\Delta x$$
+          </div>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong>Interferência construtiva:</strong> $\cos(\varphi/2) = \pm 1 \implies \varphi = 0, 2\pi, \dots, 2m\pi$ ($\Delta x = m\lambda$)</li>
+            <li><strong>Interferência destrutiva:</strong> $\cos(\varphi/2) = 0 \implies \varphi = \pi, 3\pi, \dots, (2m+1)\pi$, ou $\frac{k}{2}\Delta x = (2m+1)\frac{\pi}{2}$</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- Ondas Estacionárias e Efeito Doppler -->
+      <section class="formula-card" data-category="parte1">
+        <h3>4. Ondas Estacionárias e Efeito Doppler</h3>
+        <div class="space-y-2 text-sm">
+          <div class="eq-block">
+            $$y(x,t) = A\sin(kx - \omega t) + A\sin(kx + \omega t) = 2A\sin(kx)\cos(\omega t)$$
+          </div>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong>Nodos ($A' = 0$):</strong> $\sin(kx) = 0 \implies kx = n\pi$ ($n = 0, 1, 2, \dots$)</li>
+            <li><strong>Máximos / Ventres ($A' = 2A$):</strong> $\sin(kx) = \pm 1 \implies kx = (2n+1)\dfrac{\pi}{2}$</li>
+          </ul>
+          <p class="pt-1"><strong>Corda fixa em ambas as extremidades ($n = 1, 2, 3, \dots$):</strong></p>
+          <div class="eq-block">
+            $$\lambda_n = \frac{2L}{n}, \quad f_n = n\frac{v}{2L} = nf_1$$
+            $$\text{1º: } \lambda_1=2L,\; f_1=\frac{v}{2L} \quad|\quad \text{2º: } \lambda_2=L,\; f_2=\frac{v}{L} \quad|\quad \text{3º: } \lambda_3=\frac{2L}{3},\; f_3=\frac{3v}{2L}$$
+          </div>
+          <p class="pt-1"><strong>Corda com uma extremidade livre / Som ($n = 0, 1, 2, \dots$):</strong></p>
+          <div class="eq-block">
+            $$\lambda_n = \frac{4L}{2n+1}, \quad f_n = (2n+1)\frac{v}{4L} = (2n+1)f_1$$
+            $$\text{1º (fund.): } \lambda_1=4L,\; f_1=\frac{v}{4L} \quad|\quad \text{3º: } \lambda_2=\frac{4L}{3},\; f_2=\frac{3v}{4L} \quad|\quad \text{5º: } \lambda_3=\frac{4L}{5},\; f_3=\frac{5v}{4L}$$
+          </div>
+          <p class="pt-2"><strong>Efeito Doppler:</strong></p>
+          <div class="eq-block">
+            $$f_{\text{rec}} = \left(\frac{v \pm v_o}{v \mp v_s}\right) f_0$$
+          </div>
+          <ul class="list-disc pl-5 space-y-0.5">
+            <li>$v$: velocidade do som relativa ao ar; $f_0$: frequência da fonte.</li>
+            <li>$v_o$: vel. do observador relativa ao ar (<strong>$+$</strong> se se aproxima da fonte, <strong>$-$</strong> se se afasta).</li>
+            <li>$v_s$: vel. da fonte relativa ao ar (<strong>$-$</strong> se se aproxima do observador, <strong>$+$</strong> se se afasta).</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ==================== PARTE 2 ==================== -->
+
+      <!-- Termodinâmica -->
+      <section class="formula-card" data-category="parte2">
+        <h3>5. Termodinâmica</h3>
+        <div class="space-y-2 text-sm">
+          <p><strong>Constantes & CNTP:</strong></p>
+          <ul class="list-disc pl-5 space-y-0.5">
+            <li>$R = 8{,}31\text{ J mol}^{-1}\text{K}^{-1}$, $N_A = 6{,}02\times 10^{23}\text{ mol}^{-1}$, $1\text{ eV} = 1{,}6\times 10^{-19}\text{ J}$</li>
+            <li>$m_e = 9{,}11\times 10^{-31}\text{ kg}$, $m_p = 1{,}67\times 10^{-27}\text{ kg}$</li>
+            <li>CNTP: $T = 273{,}15\text{ K}$, $P = 101{,}325\text{ kPa}$; $T_C = T - 273{,}15^\circ\text{C}$</li>
+          </ul>
+          <p class="pt-1"><strong>Calorimetria e Dilatação:</strong></p>
+          <div class="eq-block">
+            $$Q = mc\Delta T \qquad Q = mL\text{ (calor latente)}$$
+            $$\Delta L = \alpha L_0 \Delta T \qquad \Delta V = \beta V_0 \Delta T \qquad \beta = 3\alpha \qquad \beta = \frac{1}{V}\frac{dV}{dT}$$
+          </div>
+          <p class="pt-1"><strong>Gases Ideais, Trabalho e Calor:</strong></p>
+          <div class="eq-block">
+            $$PV = nRT \qquad \gamma = \frac{C_p}{C_v} \qquad PV^\gamma = \text{const (adiabático)} \qquad W = \int_{V_i}^{V_f} P\,dV$$
+            $$\mathcal{P} = \frac{\Delta Q}{\Delta t} = kA\frac{\Delta T}{\Delta x} \qquad \mathcal{P} = \sigma A T^4\text{ (Stefan)} \qquad \lambda_m = \frac{2{,}898\times 10^{-3}}{T}\text{ (Wien)}$$
+          </div>
+          <p class="text-xs text-slate-600">Constante de Stefan-Boltzmann: $\sigma = 5{,}67\times 10^{-8}\text{ W m}^{-2}\text{K}^{-4}$.</p>
+        </div>
+      </section>
+
+      <!-- Eletromagnetismo: Constantes e Eletrostática -->
+      <section class="formula-card" data-category="parte2">
+        <h3>6. Eletromagnetismo — Constantes e Eletrostática</h3>
+        <div class="space-y-2 text-sm">
+          <ul class="list-disc pl-5 space-y-0.5">
+            <li>$\frac{1}{4\pi\varepsilon_0} = 9\times 10^9\text{ N m}^2\text{C}^{-2}$, $\varepsilon_0 = 8{,}85\times 10^{-12}\text{ C}^2\text{N}^{-1}\text{m}^{-2}$</li>
+            <li>$\mu_0 = 4\pi\times 10^{-7}\text{ H m}^{-1}$, $\frac{\mu_0}{4\pi} = 10^{-7}\text{ H m}^{-1}$</li>
+            <li>$q_e = -1{,}6\times 10^{-19}\text{ C}$, $1\text{ T} = 1\text{ N s C}^{-1}\text{m}^{-1}$</li>
+          </ul>
+          <div class="eq-block">
+            $$\vec{F} = \frac{1}{4\pi\varepsilon_0}\frac{q_1 q_2}{r_{12}^2}\vec{u}\text{ (Coulomb)} \qquad \vec{E} = \frac{1}{4\pi\varepsilon_0}\frac{q}{r^2}\vec{u} \qquad \vec{F} = q\vec{E}$$
+            $$dq = \begin{cases} \lambda\,dl \\ \sigma\,dS \\ \rho\,dV \end{cases} \qquad q = \begin{cases} \lambda L \\ \sigma A \\ \rho V \end{cases} \qquad \Phi_E = \oint_S \vec{E}\cdot d\vec{S} = \frac{q_{\text{int}}}{\varepsilon_0}\text{ (Gauss)}$$
+            $$V = \frac{1}{4\pi\varepsilon_0}\frac{Q}{r} = \frac{W}{q} = \int \frac{\vec{F}}{q}\cdot d\vec{l} = \int \vec{E}\cdot d\vec{l}$$
+            $$V_B - V_A = -\int_A^B \vec{E}\cdot d\vec{l} = \frac{\Delta U}{q} \qquad \oint_C \vec{E}\cdot d\vec{l} = 0$$
+            $$\vec{E} = -\nabla V \qquad \Delta V = -Ed\text{ (campo uniforme)}$$
+            $$U = \frac{1}{4\pi\varepsilon_0}\frac{q_1 q_2}{r_{12}} = \frac{1}{2}\sum_i q_i V_i \qquad C = \frac{Q}{\Delta V} \qquad U_c = \frac{q^2}{2C} = \frac{CV^2}{2}$$
+          </div>
+        </div>
+      </section>
+
+      <!-- Eletromagnetismo: Magnetismo e Maxwell -->
+      <section class="formula-card" data-category="parte2">
+        <h3>7. Magnetismo, Indução e Equações de Maxwell</h3>
+        <div class="space-y-2 text-sm">
+          <div class="eq-block">
+            $$\vec{F} = q(\vec{v}\times\vec{B}) \qquad d\vec{F} = I\,d\vec{l}\times\vec{B}$$
+            $$d\vec{B} = \frac{\mu_0 I}{4\pi}\frac{d\vec{l}\times\vec{u}_r}{r^2}\text{ (Biot-Savart)} \qquad \oint_C \vec{B}\cdot d\vec{l} = \mu_0 I_{\text{int}}\text{ (Ampère)}$$
+            $$\vec{B} = \mu_0 n I\,\vec{z}\text{ (solenoide)} \qquad \Phi_B = \int_S \vec{B}\cdot d\vec{S} \qquad \xi = -\frac{d\Phi_B}{dt}\text{ (Faraday)}$$
+          </div>
+          <p class="pt-1"><strong>Equações de Maxwell:</strong></p>
+          <div class="eq-block">
+            $$\oint_S \vec{E}\cdot d\vec{S} = \frac{Q}{\varepsilon_0} \qquad \oint_S \vec{B}\cdot d\vec{S} = 0$$
+            $$\oint_C \vec{E}\cdot d\vec{l} = -\frac{d\Phi_B}{dt} \qquad \oint_C \vec{B}\cdot d\vec{l} = \mu_0 I$$
+          </div>
+        </div>
+      </section>
+
+      <!-- Corrente Elétrica e Circuitos -->
+      <section class="formula-card" data-category="parte2">
+        <h3>8. Corrente Elétrica e Circuitos</h3>
+        <div class="space-y-2 text-sm">
+          <div class="eq-block">
+            $$I = \frac{dQ}{dt} = nqvA = \int_S \vec{J}\cdot d\vec{S} \qquad J = \frac{I}{A} = nqv \qquad \vec{J} = \sigma\vec{E}$$
+            $$V = Ri\text{ (Ohm)} \qquad P = Ri^2 = Vi \qquad R = \rho\frac{l}{A} \qquad \rho = \frac{1}{\sigma}$$
+          </div>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong>Série:</strong> $R_{\text{eq}} = R_1 + R_2 + \dots$</li>
+            <li><strong>Paralelo:</strong> $\dfrac{1}{R_{\text{eq}}} = \dfrac{1}{R_1} + \dfrac{1}{R_2} + \dots$</li>
+            <li><strong>Lei dos Nós (Kirchhoff):</strong> $\sum I_{\text{in}} = \sum I_{\text{out}}$</li>
+            <li><strong>Lei das Malhas (Kirchhoff):</strong> a soma das diferenças de tensão numa malha fechada é nula ($\sum \Delta V = 0$).</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ==================== MATEMÁTICA ==================== -->
+
+      <!-- Matemática (Parte 1) -->
+      <section class="formula-card" data-category="mat">
+        <h3>9. Matemática — Trigonometria, Derivadas e Aproximações</h3>
+        <div class="space-y-2 text-sm">
+          <div class="eq-block">
+            $$\sin(a\pm b) = \sin a\cos b \pm \cos a\sin b$$
+            $$\sin a + \sin b = 2\cos\!\left(\frac{a-b}{2}\right)\sin\!\left(\frac{a+b}{2}\right)$$
+            $$\sin(a+b) + \sin(a-b) = 2\sin a\cos b$$
+            $$\cos(x - \pi/2) = \sin x, \quad \sin(x - \pi/2) = -\cos x$$
+            $$\cos(x + \pi/2) = -\sin x, \quad \sin(x + \pi/2) = \cos x$$
+          </div>
+          <div class="eq-block">
+            $$\frac{d}{dt}\cos(\omega t) = -\omega\sin(\omega t) \qquad \frac{d}{dt}\sin(\omega t) = \omega\cos(\omega t)$$
+            $$\frac{d}{dt}f(x) = \frac{df}{dx}\cdot\frac{dx}{dt} \qquad ax^2+bx+c=0 \implies x = \frac{-b\pm\sqrt{b^2-4ac}}{2a}$$
+          </div>
+          <p><strong>Aproximações ($|x| \ll 1$):</strong></p>
+          <div class="eq-block">
+            $$(1 \pm x)^n \approx 1 \pm nx \qquad \frac{1}{1 \pm x} \approx 1 \mp x \qquad \ln(1+x) \approx x$$
+          </div>
+        </div>
+      </section>
+
+      <!-- Matemática (Parte 2) -->
+      <section class="formula-card" data-category="mat">
+        <h3>10. Matemática — Vetores e Geometria</h3>
+        <div class="space-y-2 text-sm">
+          <div class="eq-block">
+            $$\vec{a}\cdot\vec{b} = |\vec{a}||\vec{b}|\cos\theta$$
+            $$\vec{a}\times\vec{b} = \vec{c} = \begin{vmatrix} \vec{i} & \vec{j} & \vec{k} \\ a_x & a_y & a_z \\ b_x & b_y & b_z \end{vmatrix}, \qquad |\vec{a}\times\vec{b}| = |\vec{a}||\vec{b}|\sin\theta$$
+          </div>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong>Triângulo retângulo (catetos $a, b$):</strong> hipotenusa $= \sqrt{a^2+b^2}$, $\tan\theta = \dfrac{b}{a}$, $\cos\theta = \dfrac{a}{\sqrt{a^2+b^2}}$</li>
+            <li><strong>Esfera:</strong> Área $= 4\pi r^2$, Volume $= \dfrac{4}{3}\pi r^3$</li>
+            <li><strong>Cilindro:</strong> Volume $= \pi r^2 h$; <strong>Círculo:</strong> Área $= \pi r^2$</li>
+          </ul>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="no-print text-center text-xs text-slate-500 py-6 border-t border-slate-200 bg-white">
+    Formulário de Física — Partes 1 e 2 · Renderizado com MathJax
+  </footer>
+
+  <script>
+    const buttons = document.querySelectorAll('.tab-btn');
+    const cards = document.querySelectorAll('.formula-card');
+    const searchInput = document.getElementById('searchInput');
+    let currentFilter = 'all';
+
+    function updateDisplay() {
+      const query = searchInput.value.toLowerCase().trim();
+      cards.forEach(card => {
+        const matchesCategory = currentFilter === 'all' || card.dataset.category === currentFilter;
+        const matchesText = query === '' || card.textContent.toLowerCase().includes(query);
+        card.style.display = (matchesCategory && matchesText) ? 'block' : 'none';
+      });
+    }
+
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        buttons.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        updateDisplay();
+      });
+    });
+
+    searchInput.addEventListener('input', updateDisplay);
+  </script>
+</body>
+</html>
