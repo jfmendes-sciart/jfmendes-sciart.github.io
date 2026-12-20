@@ -21,10 +21,17 @@
       background-color: #f1f5f9;
       color: #0f172a;
       font-size: 13.5px;
-      line-height: 1.45;
+      line-height: 1.5;
     }
 
-    /* Layout compacto em colunas sem buracos entre cartões */
+    /* Força fórmulas inline a ficarem na mesma linha do texto */
+    mjx-container:not([display="true"]) {
+      display: inline-block !important;
+      margin: 0 0.12em !important;
+      vertical-align: middle !important;
+    }
+
+    /* Layout compacto em colunas sem espaços vazios entre cartões */
     .masonry {
       column-count: 1;
       column-gap: 0.9rem;
@@ -94,9 +101,14 @@
     .sub-title {
       font-weight: 600;
       color: #1e293b;
-      margin-top: 0.45rem;
-      margin-bottom: 0.15rem;
+      margin-top: 0.5rem;
+      margin-bottom: 0.2rem;
       font-size: 0.85rem;
+      line-height: 1.6;
+    }
+
+    p, li {
+      line-height: 1.6;
     }
 
     .compact-list {
@@ -105,7 +117,7 @@
       margin: 0.2rem 0;
     }
     .compact-list li {
-      margin-bottom: 0.15rem;
+      margin-bottom: 0.18rem;
     }
 
     .tab-btn.active {
@@ -186,20 +198,20 @@
       <!-- 2. Amortecido e Forçado -->
       <section class="formula-card" data-category="parte1">
         <h3>2. Oscilações — Amortecido e Forçado <span class="badge">Parte 1</span></h3>
-        <p class="sub-title">Amortecido ($F_r = -bv$, $\gamma = \frac{b}{2m}$)</p>
+        <p class="sub-title">Amortecido $(F_r = -bv,\; \gamma = \frac{b}{2m})$</p>
         <div class="eq-block">
           $$\frac{d^2x}{dt^2} + \frac{b}{m}\frac{dx}{dt} + \omega_0^2 x = 0 \qquad \omega^2 = \frac{k}{m} - \left(\frac{b}{2m}\right)^2$$
         </div>
         <ul class="compact-list">
-          <li><strong>Subamortecido ($\omega_0^2 > \gamma^2$):</strong> $x(t) = Ae^{-\gamma t}\cos(\omega t + \phi)$</li>
-          <li><strong>Crítico ($\omega_0^2 = \gamma^2$):</strong> $x(t) = (A + Bt)e^{-\gamma t}$</li>
-          <li><strong>Sobreamortecido ($\omega_0^2 < \gamma^2$):</strong> $x(t) = e^{-\gamma t}(Ae^{\beta t} + Be^{-\beta t})$, $\;\beta^2 = \gamma^2 - \omega_0^2$</li>
+          <li><strong>Subamortecido $(\omega_0^2 > \gamma^2)$:</strong> $x(t) = Ae^{-\gamma t}\cos(\omega t + \phi)$</li>
+          <li><strong>Crítico $(\omega_0^2 = \gamma^2)$:</strong> $x(t) = (A + Bt)e^{-\gamma t}$</li>
+          <li><strong>Sobreamortecido $(\omega_0^2 < \gamma^2)$:</strong> $x(t) = e^{-\gamma t}(Ae^{\beta t} + Be^{-\beta t})$, $\;\beta^2 = \gamma^2 - \omega_0^2$</li>
         </ul>
         <div class="eq-block">
           $$E(t) = \frac{1}{2}kA_0^2 e^{-2\gamma t} \qquad P = \frac{dE_{\text{mec}}}{dt} = -bv^2$$
         </div>
 
-        <p class="sub-title">Forçado ($F(t) = F_0\cos(\omega t)$, $f_0 = F_0/m$)</p>
+        <p class="sub-title">Forçado $(F(t) = F_0\cos(\omega t),\; f_0 = F_0/m)$</p>
         <div class="eq-block">
           $$\frac{d^2x}{dt^2} + 2\gamma\frac{dx}{dt} + \omega_0^2 x = f_0\cos(\omega t) \qquad x(t) = A(\omega)\cos(\omega t - \delta)$$
           $$A(\omega) = \frac{F_0/m}{\left[(\omega_0^2 - \omega^2)^2 + \left(\frac{b}{m}\omega\right)^2\right]^{1/2}} \qquad \delta = \arctan\!\left(\frac{2\gamma\omega}{\omega_0^2 - \omega^2}\right)$$
@@ -222,7 +234,7 @@
           $$y(x,t) = 2A\cos\!\left(\frac{\varphi}{2}\right)\sin\!\left(\omega t - kx + \frac{\varphi}{2}\right) \qquad \varphi = k\Delta x = \frac{2\pi}{\lambda}\Delta x$$
         </div>
         <ul class="compact-list">
-          <li><strong>Construtiva:</strong> $\cos(\varphi/2) = \pm 1 \implies \varphi = 2m\pi$ ($\Delta x = m\lambda$)</li>
+          <li><strong>Construtiva:</strong> $\cos(\varphi/2) = \pm 1 \implies \varphi = 2m\pi$ $(\Delta x = m\lambda)$</li>
           <li><strong>Destrutiva:</strong> $\cos(\varphi/2) = 0 \implies \varphi = (2m+1)\pi$, $\frac{k}{2}\Delta x = (2m+1)\frac{\pi}{2}$</li>
         </ul>
       </section>
@@ -234,14 +246,14 @@
           $$y(x,t) = 2A\sin(kx)\cos(\omega t)$$
         </div>
         <div class="eq-row">
-          <span><strong>Nodos ($A'=0$):</strong> $kx = n\pi$</span>
-          <span><strong>Ventres ($A'=2A$):</strong> $kx = (2n+1)\dfrac{\pi}{2}$</span>
+          <span><strong>Nodos $(A'=0)$:</strong> $kx = n\pi$</span>
+          <span><strong>Ventres $(A'=2A)$:</strong> $kx = (2n+1)\dfrac{\pi}{2}$</span>
         </div>
-        <p class="sub-title">Corda fixa nas duas extremidades ($n = 1, 2, 3, \dots$)</p>
+        <p class="sub-title">Corda fixa nas duas extremidades $(n = 1, 2, 3, \dots)$</p>
         <div class="eq-block">
           $$\lambda_n = \frac{2L}{n}, \quad f_n = n\frac{v}{2L} = nf_1 \quad \Big(\lambda_1=2L,\; \lambda_2=L,\; \lambda_3=\tfrac{2L}{3}\Big)$$
         </div>
-        <p class="sub-title">Corda com uma extremidade livre / Som ($n = 0, 1, 2, \dots$)</p>
+        <p class="sub-title">Corda com uma extremidade livre / Som $(n = 0, 1, 2, \dots)$</p>
         <div class="eq-block">
           $$\lambda_n = \frac{4L}{2n+1}, \quad f_n = (2n+1)\frac{v}{4L} = (2n+1)f_1 \quad \Big(\lambda_1=4L,\; \lambda_2=\tfrac{4L}{3},\; \lambda_3=\tfrac{4L}{5}\Big)$$
         </div>
