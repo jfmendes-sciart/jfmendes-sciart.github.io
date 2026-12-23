@@ -1,1 +1,924 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SeeTheBeat Studio</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --panel: #181c25;
+      --panel-2: #1f2532;
+      --border: #2a3140;
+      --text: #e8ecf4;
+      --muted: #8b95a7;
+      --r-color: #f97316;
+      --l-color: #2dd4bf;
+      --rf-color: #facc15;
+      --lf-color: #c084fc;
+      --cell-w: 30px;
+      --cell-h: 30px;
+      --label-w: 92px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 100vh;
+    }
+
+    /* Barra de controlos superior */
+    .toolbar {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.4px;
+      color: #fff;
+      margin-right: 6px;
+    }
+
+    button {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 11px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.12s, transform 0.08s, border-color 0.12s;
+    }
+
+    button:hover { background: #293142; }
+    button:active { transform: scale(0.97); }
+
+    #playBtn {
+      background: #ef4444;
+      border-color: #dc2626;
+      color: #fff;
+      min-width: 78px;
+    }
+
+    #playBtn.playing {
+      background: #10b981;
+      border-color: #059669;
+    }
+
+    .brush-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9px;
+      font-size: 12px;
+    }
+
+    .brush-btn.active {
+      border-color: #fff;
+      box-shadow: 0 0 0 1px #fff inset;
+      background: #2c3548;
+    }
+
+    .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 800;
+      color: #111;
+    }
+
+    .control-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .control-pill input {
+      width: 50px;
+      background: transparent;
+      border: none;
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      text-align: center;
+      outline: none;
+    }
+
+    /* Secções principais */
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      overflow: hidden;
+    }
+
+    .section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .scroll-area {
+      overflow-x: auto;
+      position: relative;
+      padding-bottom: 4px;
+    }
+
+    .scroll-area::-webkit-scrollbar { height: 7px; }
+    .scroll-area::-webkit-scrollbar-track { background: #12151d; border-radius: 4px; }
+    .scroll-area::-webkit-scrollbar-thumb { background: #333c4f; border-radius: 4px; }
+
+    /* 1. Grelha de símbolos */
+    .grid-wrapper {
+      position: relative;
+      display: inline-block;
+    }
+
+    .grid-row {
+      display: flex;
+      align-items: center;
+    }
+
+    .row-label {
+      width: var(--label-w);
+      min-width: var(--label-w);
+      height: var(--cell-h);
+      padding-right: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      position: sticky;
+      left: 0;
+      background: var(--panel);
+      z-index: 3;
+    }
+
+    .row-label.header-corner {
+      height: 32px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      justify-content: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .row-label.kick-label { color: var(--rf-color); }
+
+    .step-header {
+      width: var(--cell-w);
+      min-width: var(--cell-w);
+      height: 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid #222938;
+      user-select: none;
+    }
+
+    .step-header.beat-start {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .step-header .bar-num {
+      font-size: 9px;
+      color: #60a5fa;
+      line-height: 1;
+    }
+
+    .step-cell {
+      width: var(--cell-w);
+      min-width: var(--cell-w);
+      height: var(--cell-h);
+      border-right: 1px solid #222938;
+      border-bottom: 1px solid #222938;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.1s;
+    }
+
+    .step-cell:hover { background: rgba(255, 255, 255, 0.07); }
+    .step-cell.beat-end { border-right: 1px solid #3c465c; }
+    .step-cell.bar-end, .step-header.bar-end { border-right: 2px solid #60a5fa; }
+
+    .note-dot {
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 800;
+      color: #111;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+    }
+
+    .playhead {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: var(--cell-w);
+      background: rgba(96, 165, 250, 0.18);
+      border-left: 2px solid #60a5fa;
+      pointer-events: none;
+      z-index: 2;
+      left: var(--label-w);
+      transition: transform 0.03s linear;
+    }
+
+    /* 2. Pauta real de 5 linhas */
+    .staff-scroll {
+      overflow-x: auto;
+      position: relative;
+      background: #f8fafc;
+      border-radius: 7px;
+      border: 1px solid #cbd5e1;
+    }
+
+    #staffSvg {
+      display: block;
+    }
+
+    /* 3. Bateria analógica SVG */
+    .kit-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 4px 0;
+    }
+
+    #drumKitSvg {
+      width: 100%;
+      max-width: 580px;
+      height: auto;
+      user-select: none;
+    }
+
+    .drum-piece {
+      cursor: pointer;
+      transition: filter 0.08s ease;
+    }
+
+    .drum-piece:hover { filter: brightness(1.08); }
+    .drum-piece.hit { filter: brightness(1.35) drop-shadow(0 0 10px rgba(255,255,255,0.45)); }
+  </style>
+</head>
+<body>
+
+  <!-- Barra de controlos -->
+  <div class="toolbar">
+    <div class="toolbar-group">
+      <span class="brand">SeeTheBeat Studio</span>
+      <button id="playBtn">Play</button>
+      <div class="control-pill">
+        <span>BPM</span>
+        <input id="bpmInput" type="number" min="40" max="220" value="84" />
+      </div>
+      <div class="control-pill">
+        <span>Barras: <strong id="barCountLabel" style="color:#fff">2</strong></span>
+        <button id="removeBarBtn" style="padding:2px 7px" title="Remover barra">-</button>
+        <button id="addBarBtn" style="padding:2px 7px" title="Adicionar barra">+</button>
+      </div>
+      <button id="clearBtn">Limpar</button>
+    </div>
+
+    <div class="toolbar-group" id="brushBar">
+      <button class="brush-btn active" data-limb="R">
+        <span class="dot" style="background:var(--r-color)">R</span> Direita
+      </button>
+      <button class="brush-btn" data-limb="L">
+        <span class="dot" style="background:var(--l-color)">L</span> Esquerda
+      </button>
+      <button class="brush-btn" data-limb="RF">
+        <span class="dot" style="background:var(--rf-color)">RF</span> Pé Dir.
+      </button>
+      <button class="brush-btn" data-limb="LF">
+        <span class="dot" style="background:var(--lf-color)">LF</span> Pé Esq.
+      </button>
+    </div>
+  </div>
+
+  <!-- 1. Sequenciador por símbolos -->
+  <div class="card">
+    <div class="section-title">
+      <span>1. Sequenciador por Símbolos (clica para editar)</span>
+      <span id="statusLabel">Bar 1 / 2 · Beat 1</span>
+    </div>
+    <div class="scroll-area" id="gridScroll">
+      <div class="grid-wrapper" id="gridWrapper">
+        <div class="playhead" id="gridPlayhead"></div>
+        <div id="gridRows"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Pauta real de 5 linhas -->
+  <div class="card">
+    <div class="section-title">
+      <span>2. Pauta Real de 5 Linhas (4/4 com barras de ligação)</span>
+      <span>Leitura em tempo real</span>
+    </div>
+    <div class="staff-scroll" id="staffScroll">
+      <svg id="staffSvg" height="126"></svg>
+    </div>
+  </div>
+
+  <!-- 3. Bateria analógica SVG -->
+  <div class="card">
+    <div class="section-title">
+      <span>3. Bateria Interativa (vista de cima)</span>
+      <span>Clica em qualquer peça para ouvir</span>
+    </div>
+    <div class="kit-container">
+      <svg id="drumKitSvg" viewBox="0 0 600 280">
+        <defs>
+          <radialGradient id="cymbalGrad" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#fef08a"/>
+            <stop offset="35%" stop-color="#eab308"/>
+            <stop offset="75%" stop-color="#a16207"/>
+            <stop offset="100%" stop-color="#713f12"/>
+          </radialGradient>
+          <radialGradient id="headGrad" cx="50%" cy="45%" r="55%">
+            <stop offset="0%" stop-color="#f8fafc"/>
+            <stop offset="80%" stop-color="#cbd5e1"/>
+            <stop offset="100%" stop-color="#94a3b8"/>
+          </radialGradient>
+          <radialGradient id="shellGrad" cx="50%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#ea580c"/>
+            <stop offset="100%" stop-color="#7c2d12"/>
+          </radialGradient>
+        </defs>
+
+        <!-- Bombo (Kick) -->
+        <g id="piece-kick" class="drum-piece" data-inst="kick">
+          <rect x="236" y="34" width="128" height="132" rx="14" fill="url(#shellGrad)" stroke="#431407" stroke-width="3"/>
+          <rect x="288" y="166" width="24" height="68" rx="6" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+          <circle cx="300" cy="166" r="10" fill="#fde047" stroke="#713f12" stroke-width="2"/>
+          <text x="300" y="252" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="700">KICK</text>
+        </g>
+
+        <!-- Crash -->
+        <g id="piece-crash" class="drum-piece" data-inst="crash">
+          <circle cx="115" cy="92" r="66" fill="url(#cymbalGrad)" stroke="#713f12" stroke-width="2"/>
+          <circle cx="115" cy="92" r="12" fill="#ca8a04" stroke="#713f12" stroke-width="1.5"/>
+          <circle cx="115" cy="92" r="4" fill="#1e293b"/>
+          <text x="115" y="138" text-anchor="middle" fill="#451a03" font-size="11" font-weight="800">CRASH</text>
+        </g>
+
+        <!-- Hi-Hat -->
+        <g id="piece-hihat" class="drum-piece" data-inst="hihat">
+          <circle cx="78" cy="186" r="46" fill="url(#cymbalGrad)" stroke="#713f12" stroke-width="2"/>
+          <circle cx="78" cy="186" r="9" fill="#ca8a04" stroke="#713f12" stroke-width="1.5"/>
+          <circle cx="78" cy="186" r="3" fill="#1e293b"/>
+          <text x="78" y="218" text-anchor="middle" fill="#451a03" font-size="10" font-weight="800">HI-HAT</text>
+        </g>
+
+        <!-- Ride -->
+        <g id="piece-ride" class="drum-piece" data-inst="ride">
+          <circle cx="485" cy="96" r="70" fill="url(#cymbalGrad)" stroke="#713f12" stroke-width="2"/>
+          <circle cx="485" cy="96" r="13" fill="#ca8a04" stroke="#713f12" stroke-width="1.5"/>
+          <circle cx="485" cy="96" r="4" fill="#1e293b"/>
+          <text x="485" y="146" text-anchor="middle" fill="#451a03" font-size="11" font-weight="800">RIDE</text>
+        </g>
+
+        <!-- Tom 1 (High Tom) -->
+        <g id="piece-tom1" class="drum-piece" data-inst="tom1">
+          <circle cx="242" cy="88" r="44" fill="url(#headGrad)" stroke="#475569" stroke-width="6"/>
+          <text x="242" y="114" text-anchor="middle" fill="#334155" font-size="10" font-weight="800">TOM 1</text>
+        </g>
+
+        <!-- Tom 2 (Mid Tom) -->
+        <g id="piece-tom2" class="drum-piece" data-inst="tom2">
+          <circle cx="358" cy="88" r="48" fill="url(#headGrad)" stroke="#475569" stroke-width="6"/>
+          <text x="358" y="116" text-anchor="middle" fill="#334155" font-size="10" font-weight="800">TOM 2</text>
+        </g>
+
+        <!-- Snare -->
+        <g id="piece-snare" class="drum-piece" data-inst="snare">
+          <circle cx="178" cy="206" r="56" fill="url(#headGrad)" stroke="#475569" stroke-width="6"/>
+          <text x="178" y="238" text-anchor="middle" fill="#334155" font-size="11" font-weight="800">SNARE</text>
+        </g>
+
+        <!-- Floor Tom -->
+        <g id="piece-floortom" class="drum-piece" data-inst="floortom">
+          <circle cx="428" cy="204" r="62" fill="url(#headGrad)" stroke="#475569" stroke-width="6"/>
+          <text x="428" y="238" text-anchor="middle" fill="#334155" font-size="10" font-weight="800">FLOOR TOM</text>
+        </g>
+
+        <!-- Camada de marcadores ativos (R, L, RF, LF) -->
+        <g id="kitBadges"></g>
+      </svg>
+    </div>
+  </div>
+
+  <script>
+    const CELL_W = 30;
+    const LABEL_W = 92;
+    const STEPS_PER_BAR = 16;
+
+    const LIMB_COLORS = {
+      R: '#f97316',
+      L: '#2dd4bf',
+      RF: '#facc15',
+      LF: '#c084fc'
+    };
+
+    const INSTRUMENTS = [
+      { id: 'crash',    label: 'Crash',     staffY: 22, noteType: 'x',    ledger: true,  kitX: 115, kitY: 92 },
+      { id: 'hihat',    label: 'Hi-Hat',    staffY: 32, noteType: 'x',    ledger: false, kitX: 78,  kitY: 186 },
+      { id: 'ride',     label: 'Ride',      staffY: 42, noteType: 'x',    ledger: false, kitX: 485, kitY: 96 },
+      { id: 'tom1',     label: 'Tom 1',     staffY: 48, noteType: 'oval', ledger: false, kitX: 242, kitY: 88 },
+      { id: 'tom2',     label: 'Tom 2',     staffY: 56, noteType: 'oval', ledger: false, kitX: 358, kitY: 88 },
+      { id: 'snare',    label: 'Snare',     staffY: 64, noteType: 'oval', ledger: false, kitX: 178, kitY: 206 },
+      { id: 'floortom', label: 'Floor Tom', staffY: 78, noteType: 'oval', ledger: false, kitX: 428, kitY: 204 },
+      { id: 'kick',     label: 'Kick',      staffY: 90, noteType: 'oval', ledger: false, kitX: 300, kitY: 188 }
+    ];
+
+    let numBars = 2;
+    let activeBrush = 'R';
+    let isPlaying = false;
+    let currentStep = 0;
+    let timerId = null;
+    let bpm = 84;
+    let audioCtx = null;
+    let pattern = {};
+
+    function initPattern() {
+      const total = numBars * STEPS_PER_BAR;
+      INSTRUMENTS.forEach(inst => {
+        pattern[inst.id] = Array(total).fill(null);
+      });
+
+      // Exemplo inicial inspirado em "Come Together"
+      pattern.hihat[0] = 'R'; pattern.hihat[2] = 'R'; pattern.hihat[4] = 'R'; pattern.hihat[6] = 'R';
+      pattern.hihat[8] = 'R'; pattern.hihat[10] = 'R'; pattern.hihat[12] = 'R'; pattern.hihat[14] = 'R';
+      pattern.kick[0] = 'RF'; pattern.kick[2] = 'RF'; pattern.kick[8] = 'RF';
+      pattern.snare[4] = 'L'; pattern.snare[12] = 'L';
+
+      // Segunda barra com virada nos toms
+      pattern.tom1[16] = 'L'; pattern.tom1[17] = 'R'; pattern.tom1[18] = 'L'; pattern.tom1[19] = 'R';
+      pattern.tom2[20] = 'L'; pattern.tom2[22] = 'L';
+      pattern.floortom[24] = 'R'; pattern.floortom[26] = 'R'; pattern.floortom[28] = 'R';
+      pattern.kick[28] = 'RF'; pattern.kick[30] = 'RF';
+    }
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function playSound(instId) {
+      ensureAudio();
+      const now = audioCtx.currentTime;
+
+      if (instId === 'kick') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.frequency.setValueAtTime(145, now);
+        osc.frequency.exponentialRampToValueAtTime(42, now + 0.14);
+        gain.gain.setValueAtTime(0.95, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.26);
+      } else if (instId === 'snare') {
+        const bufferSize = audioCtx.sampleRate * 0.18;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'highpass'; filter.frequency.value = 1100;
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.5, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+        noise.connect(filter).connect(gain).connect(audioCtx.destination);
+        noise.start(now);
+
+        const body = audioCtx.createOscillator();
+        const bodyGain = audioCtx.createGain();
+        body.type = 'triangle';
+        body.frequency.setValueAtTime(190, now);
+        body.frequency.exponentialRampToValueAtTime(100, now + 0.08);
+        bodyGain.gain.setValueAtTime(0.35, now);
+        bodyGain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+        body.connect(bodyGain).connect(audioCtx.destination);
+        body.start(now); body.stop(now + 0.12);
+      } else if (instId === 'hihat' || instId === 'crash' || instId === 'ride') {
+        const dur = instId === 'hihat' ? 0.06 : instId === 'ride' ? 0.35 : 0.6;
+        const bufferSize = Math.floor(audioCtx.sampleRate * dur);
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'highpass';
+        filter.frequency.value = instId === 'hihat' ? 6800 : instId === 'ride' ? 5200 : 3800;
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(instId === 'hihat' ? 0.25 : 0.32, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        noise.connect(filter).connect(gain).connect(audioCtx.destination);
+        noise.start(now);
+      } else if (instId === 'tom1' || instId === 'tom2' || instId === 'floortom') {
+        const startFreq = instId === 'tom1' ? 215 : instId === 'tom2' ? 155 : 102;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.frequency.setValueAtTime(startFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(startFreq * 0.52, now + 0.22);
+        gain.gain.setValueAtTime(0.65, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(now); osc.stop(now + 0.25);
+      }
+    }
+
+    function flashKit(hits) {
+      const badges = document.getElementById('kitBadges');
+      badges.innerHTML = '';
+      document.querySelectorAll('.drum-piece').forEach(el => el.classList.remove('hit'));
+
+      hits.forEach(({ inst, limb }) => {
+        const piece = document.getElementById(`piece-${inst.id}`);
+        if (piece) piece.classList.add('hit');
+
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        c.setAttribute('cx', inst.kitX);
+        c.setAttribute('cy', inst.kitY);
+        c.setAttribute('r', 16);
+        c.setAttribute('fill', LIMB_COLORS[limb] || '#fff');
+        c.setAttribute('stroke', '#111');
+        c.setAttribute('stroke-width', 2);
+
+        const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        t.setAttribute('x', inst.kitX);
+        t.setAttribute('y', inst.kitY + 4);
+        t.setAttribute('text-anchor', 'middle');
+        t.setAttribute('fill', '#111');
+        t.setAttribute('font-size', limb.length > 1 ? '10' : '12');
+        t.setAttribute('font-weight', '800');
+        t.textContent = limb;
+
+        g.appendChild(c);
+        g.appendChild(t);
+        badges.appendChild(g);
+      });
+    }
+
+    function renderGrid() {
+      const total = numBars * STEPS_PER_BAR;
+      const container = document.getElementById('gridRows');
+      container.innerHTML = '';
+      const labels = ['1', 'e', '+', 'a', '2', 'e', '+', 'a', '3', 'e', '+', 'a', '4', 'e', '+', 'a'];
+
+      // Cabeçalho
+      const headerRow = document.createElement('div');
+      headerRow.className = 'grid-row';
+      const corner = document.createElement('div');
+      corner.className = 'row-label header-corner';
+      corner.textContent = '4 / 4';
+      headerRow.appendChild(corner);
+
+      for (let s = 0; s < total; s++) {
+        const h = document.createElement('div');
+        const inBar = s % 16;
+        h.className = 'step-header' + (inBar % 4 === 0 ? ' beat-start' : '') + (inBar === 15 ? ' bar-end' : '');
+        if (inBar === 0) {
+          h.innerHTML = `<span class="bar-num">B${Math.floor(s / 16) + 1}</span><span>1</span>`;
+        } else {
+          h.textContent = labels[inBar];
+        }
+        headerRow.appendChild(h);
+      }
+      container.appendChild(headerRow);
+
+      // Linhas de instrumentos
+      INSTRUMENTS.forEach(inst => {
+        const row = document.createElement('div');
+        row.className = 'grid-row';
+
+        const lbl = document.createElement('div');
+        lbl.className = 'row-label' + (inst.id === 'kick' ? ' kick-label' : '');
+        lbl.textContent = inst.label;
+        row.appendChild(lbl);
+
+        for (let s = 0; s < total; s++) {
+          const cell = document.createElement('div');
+          const inBar = s % 16;
+          cell.className = 'step-cell' + (inBar % 4 === 3 ? ' beat-end' : '') + (inBar === 15 ? ' bar-end' : '');
+          const val = pattern[inst.id][s];
+          if (val) {
+            const dot = document.createElement('div');
+            dot.className = 'note-dot';
+            dot.style.background = LIMB_COLORS[val];
+            dot.textContent = val;
+            cell.appendChild(dot);
+          }
+
+          cell.addEventListener('click', () => {
+            if (inst.id === 'kick') {
+              const targetLimb = activeBrush === 'LF' ? 'LF' : 'RF';
+              pattern.kick[s] = pattern.kick[s] === targetLimb ? null : targetLimb;
+            } else {
+              pattern[inst.id][s] = pattern[inst.id][s] === activeBrush ? null : activeBrush;
+            }
+            if (pattern[inst.id][s]) {
+              playSound(inst.id);
+              flashKit([{ inst, limb: pattern[inst.id][s] }]);
+            }
+            renderGrid();
+            renderStaff();
+          });
+
+          row.appendChild(cell);
+        }
+        container.appendChild(row);
+      });
+
+      document.getElementById('barCountLabel').textContent = numBars;
+      updatePlayhead();
+    }
+
+    function renderStaff() {
+      const svg = document.getElementById('staffSvg');
+      const total = numBars * STEPS_PER_BAR;
+      const width = LABEL_W + total * CELL_W + 20;
+      svg.setAttribute('width', width);
+      svg.innerHTML = '';
+
+      const ns = 'http://www.w3.org/2000/svg';
+      const el = (tag, attrs) => {
+        const node = document.createElementNS(ns, tag);
+        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+        return node;
+      };
+
+      // Cursor da pauta
+      svg.appendChild(el('rect', {
+        id: 'staffPlayhead',
+        x: LABEL_W + currentStep * CELL_W,
+        y: 0,
+        width: CELL_W,
+        height: 126,
+        fill: 'rgba(59,130,246,0.18)'
+      }));
+
+      // 5 linhas do pentagrama
+      [36, 50, 64, 78, 92].forEach(y => {
+        svg.appendChild(el('line', { x1: 10, x2: width - 10, y1: y, y2: y, stroke: '#334155', 'stroke-width': 1.2 }));
+      });
+
+      // Clave neutra + 4/4
+      svg.appendChild(el('rect', { x: 24, y: 48, width: 6, height: 32, fill: '#0f172a' }));
+      svg.appendChild(el('rect', { x: 35, y: 48, width: 6, height: 32, fill: '#0f172a' }));
+      const t4a = el('text', { x: 58, y: 58, 'font-size': 18, 'font-weight': 800, fill: '#0f172a', 'text-anchor': 'middle' });
+      t4a.textContent = '4';
+      const t4b = el('text', { x: 58, y: 82, 'font-size': 18, 'font-weight': 800, fill: '#0f172a', 'text-anchor': 'middle' });
+      t4b.textContent = '4';
+      svg.appendChild(t4a);
+      svg.appendChild(t4b);
+
+      // Divisórias de barra e tempo
+      for (let s = 0; s <= total; s++) {
+        const x = LABEL_W + s * CELL_W;
+        if (s % 16 === 0) {
+          svg.appendChild(el('line', { x1: x, x2: x, y1: 36, y2: 92, stroke: '#0f172a', 'stroke-width': 2 }));
+        } else if (s % 4 === 0) {
+          svg.appendChild(el('line', { x1: x, x2: x, y1: 36, y2: 92, stroke: '#cbd5e1', 'stroke-width': 1 }));
+        }
+      }
+
+      // Barras horizontais de ligação (beams) por tempo de 4/4
+      const beamTopY = 12;
+      const totalBeats = total / 4;
+      for (let b = 0; b < totalBeats; b++) {
+        const startStep = b * 4;
+        const activeSteps = [];
+        for (let i = 0; i < 4; i++) {
+          const s = startStep + i;
+          const hasNote = INSTRUMENTS.some(inst => pattern[inst.id][s]);
+          if (hasNote) activeSteps.push(s);
+        }
+        if (activeSteps.length >= 2) {
+          const x1 = LABEL_W + activeSteps[0] * CELL_W + CELL_W / 2 + 5;
+          const x2 = LABEL_W + activeSteps[activeSteps.length - 1] * CELL_W + CELL_W / 2 + 5;
+          svg.appendChild(el('line', { x1, x2, y1: beamTopY, y2: beamTopY, stroke: '#0f172a', 'stroke-width': 3.5 }));
+          svg.appendChild(el('line', { x1, x2, y1: beamTopY + 6, y2: beamTopY + 6, stroke: '#0f172a', 'stroke-width': 2 }));
+        }
+      }
+
+      // Notas e hastes
+      for (let s = 0; s < total; s++) {
+        const cx = LABEL_W + s * CELL_W + CELL_W / 2;
+        const stepHits = INSTRUMENTS.filter(inst => pattern[inst.id][s]);
+        if (stepHits.length === 0) continue;
+
+        const lowestY = Math.max(...stepHits.map(i => i.staffY));
+        svg.appendChild(el('line', { x1: cx + 5, x2: cx + 5, y1: lowestY, y2: beamTopY, stroke: '#0f172a', 'stroke-width': 1.4 }));
+
+        stepHits.forEach(inst => {
+          const limb = pattern[inst.id][s];
+          const color = LIMB_COLORS[limb] || '#0f172a';
+          if (inst.ledger) {
+            svg.appendChild(el('line', { x1: cx - 8, x2: cx + 8, y1: inst.staffY, y2: inst.staffY, stroke: '#334155', 'stroke-width': 1.2 }));
+          }
+          if (inst.noteType === 'x') {
+            svg.appendChild(el('line', { x1: cx - 4.5, x2: cx + 4.5, y1: inst.staffY - 4.5, y2: inst.staffY + 4.5, stroke: color, 'stroke-width': 2.2 }));
+            svg.appendChild(el('line', { x1: cx - 4.5, x2: cx + 4.5, y1: inst.staffY + 4.5, y2: inst.staffY - 4.5, stroke: color, 'stroke-width': 2.2 }));
+          } else {
+            svg.appendChild(el('ellipse', {
+              cx, cy: inst.staffY, rx: 5.5, ry: 4.2,
+              fill: color, stroke: '#0f172a', 'stroke-width': 1,
+              transform: `rotate(-18 ${cx} ${inst.staffY})`
+            }));
+          }
+        });
+      }
+    }
+
+    function updatePlayhead() {
+      const x = currentStep * CELL_W;
+      document.getElementById('gridPlayhead').style.transform = `translateX(${x}px)`;
+      const staffPh = document.getElementById('staffPlayhead');
+      if (staffPh) staffPh.setAttribute('x', LABEL_W + x);
+
+      const bar = Math.floor(currentStep / 16) + 1;
+      const beat = Math.floor((currentStep % 16) / 4) + 1;
+      document.getElementById('statusLabel').textContent = `Bar ${bar} / ${numBars} · Beat ${beat}`;
+
+      // Scroll horizontal automático sincronizado
+      const gs = document.getElementById('gridScroll');
+      const ss = document.getElementById('staffScroll');
+      const targetLeft = Math.max(0, x - gs.clientWidth / 2 + CELL_W);
+      if (x + LABEL_W > gs.scrollLeft + gs.clientWidth - 40 || x < gs.scrollLeft) {
+        gs.scrollLeft = targetLeft;
+        ss.scrollLeft = targetLeft;
+      }
+    }
+
+    function stepTick() {
+      const total = numBars * STEPS_PER_BAR;
+      if (currentStep >= total) currentStep = 0;
+
+      updatePlayhead();
+      const hits = [];
+      INSTRUMENTS.forEach(inst => {
+        const limb = pattern[inst.id][currentStep];
+        if (limb) {
+          playSound(inst.id);
+          hits.push({ inst, limb });
+        }
+      });
+      if (hits.length) flashKit(hits);
+
+      currentStep = (currentStep + 1) % total;
+    }
+
+    function togglePlay() {
+      const btn = document.getElementById('playBtn');
+      if (isPlaying) {
+        clearInterval(timerId);
+        isPlaying = false;
+        btn.textContent = 'Play';
+        btn.classList.remove('playing');
+      } else {
+        ensureAudio();
+        isPlaying = true;
+        btn.textContent = 'Stop';
+        btn.classList.add('playing');
+        const intervalMs = (60 / bpm / 4) * 1000;
+        stepTick();
+        timerId = setInterval(stepTick, intervalMs);
+      }
+    }
+
+    // Eventos
+    document.getElementById('playBtn').addEventListener('click', togglePlay);
+    window.addEventListener('keydown', e => {
+      if (e.code === 'Space' && e.target.tagName !== 'INPUT') {
+        e.preventDefault();
+        togglePlay();
+      }
+    });
+
+    document.getElementById('bpmInput').addEventListener('input', e => {
+      const val = Math.max(40, Math.min(220, Number(e.target.value) || 84));
+      bpm = val;
+      if (isPlaying) {
+        clearInterval(timerId);
+        timerId = setInterval(stepTick, (60 / bpm / 4) * 1000);
+      }
+    });
+
+    document.getElementById('addBarBtn').addEventListener('click', () => {
+      numBars++;
+      INSTRUMENTS.forEach(inst => {
+        for (let i = 0; i < STEPS_PER_BAR; i++) pattern[inst.id].push(null);
+      });
+      renderGrid();
+      renderStaff();
+    });
+
+    document.getElementById('removeBarBtn').addEventListener('click', () => {
+      if (numBars <= 1) return;
+      numBars--;
+      const newLen = numBars * STEPS_PER_BAR;
+      INSTRUMENTS.forEach(inst => pattern[inst.id].length = newLen);
+      if (currentStep >= newLen) currentStep = 0;
+      renderGrid();
+      renderStaff();
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      INSTRUMENTS.forEach(inst => pattern[inst.id].fill(null));
+      renderGrid();
+      renderStaff();
+    });
+
+    document.querySelectorAll('.brush-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.brush-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeBrush = btn.dataset.limb;
+      });
+    });
+
+    document.querySelectorAll('.drum-piece').forEach(piece => {
+      piece.addEventListener('click', () => {
+        const inst = INSTRUMENTS.find(i => i.id === piece.dataset.inst);
+        if (!inst) return;
+        const limb = inst.id === 'kick' ? (activeBrush === 'LF' ? 'LF' : 'RF') : activeBrush;
+        playSound(inst.id);
+        flashKit([{ inst, limb }]);
+      });
+    });
+
+    // Sincronizar scroll manual entre grelha e pauta
+    const gridScroll = document.getElementById('gridScroll');
+    const staffScroll = document.getElementById('staffScroll');
+    gridScroll.addEventListener('scroll', () => { staffScroll.scrollLeft = gridScroll.scrollLeft; });
+    staffScroll.addEventListener('scroll', () => { gridScroll.scrollLeft = staffScroll.scrollLeft; });
+
+    // Arranque
+    initPattern();
+    renderGrid();
+    renderStaff();
+  </script>
+</body>
+</html>
 
