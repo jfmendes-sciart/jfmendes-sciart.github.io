@@ -1,1 +1,1107 @@
+<!DOCTYPE html>
+<html lang="pt-PT" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Beatriz · Masterplan 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #160f14;
+      --bg-elevated: #21161e;
+      --bg-card: #281a24;
+      --bg-soft: #33212d;
+      --text: #f7eef2;
+      --text-muted: #b89faa;
+      --border: rgba(235, 200, 214, 0.14);
+      --accent: #c95a7e;
+      --accent-hover: #df6f94;
+      --accent-soft: rgba(201, 90, 126, 0.18);
+      --gold: #d8b27c;
+      --success: #79b896;
+      --warning: #e0a96d;
+      --danger: #df6d7a;
+      --shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      --radius: 20px;
+      --radius-sm: 12px;
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+
+    [data-theme="light"] {
+      --bg: #f8f3ee;
+      --bg-elevated: #f1e9e1;
+      --bg-card: #fffcf9;
+      --bg-soft: #efe3e6;
+      --text: #2a1820;
+      --text-muted: #755864;
+      --border: rgba(110, 42, 66, 0.14);
+      --accent: #7a2640;
+      --accent-hover: #963352;
+      --accent-soft: rgba(122, 38, 64, 0.10);
+      --gold: #a5793a;
+      --success: #2f7d57;
+      --warning: #b8732a;
+      --danger: #b53847;
+      --shadow: 0 12px 30px rgba(74, 29, 44, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 260px;
+      background: var(--bg-elevated);
+      border-right: 1px solid var(--border);
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      position: fixed;
+      inset: 0 auto 0 0;
+      z-index: 20;
+    }
+    .brand {
+      padding: 4px 8px;
+    }
+    .brand small {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .brand h1 {
+      font-family: var(--font-serif);
+      font-size: 28px;
+      font-weight: 600;
+      line-height: 1;
+    }
+    .nav-group { display: flex; flex-direction: column; gap: 6px; }
+    .nav-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--text-muted);
+      padding: 8px 10px 4px;
+      font-weight: 600;
+    }
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: left;
+      font-family: inherit;
+    }
+    .nav-btn:hover { background: var(--accent-soft); color: var(--text); }
+    .nav-btn.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(122, 38, 64, 0.28);
+    }
+    .sidebar-footer {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .theme-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    /* Main */
+    .main {
+      margin-left: 260px;
+      flex: 1;
+      padding: 28px 34px 48px;
+      max-width: 1280px;
+      width: 100%;
+    }
+    .topbar {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .greeting h2 {
+      font-family: var(--font-serif);
+      font-size: 38px;
+      font-weight: 500;
+      line-height: 1.05;
+    }
+    .greeting h2 em { font-style: italic; color: var(--accent); }
+    .greeting p { color: var(--text-muted); font-size: 14px; margin-top: 4px; }
+    .date-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .input, select, textarea {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 11px;
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+    .input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    .btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 11px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.1s ease;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .btn:active { transform: scale(0.98); }
+    .btn-ghost {
+      background: var(--bg-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { background: var(--accent-soft); }
+
+    /* Views & Cards */
+    .view { display: none; animation: fadeIn 0.25s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .grid { display: grid; gap: 18px; }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      gap: 10px;
+    }
+    .card-title {
+      font-family: var(--font-serif);
+      font-size: 22px;
+      font-weight: 600;
+    }
+    .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); }
+    .kpi-value { font-family: var(--font-serif); font-size: 36px; font-weight: 600; margin-top: 6px; line-height: 1; }
+    .kpi-sub { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
+
+    /* List Items */
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+    .item-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .check {
+      width: 20px; height: 20px; border-radius: 6px;
+      border: 1.5px solid var(--accent);
+      background: transparent;
+      color: #fff;
+      display: grid; place-items: center;
+      cursor: pointer; flex-shrink: 0;
+      font-size: 12px;
+    }
+    .check.done { background: var(--accent); }
+    .item-text.done { text-decoration: line-through; opacity: 0.55; }
+    .badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .del-btn {
+      background: transparent; border: none; color: var(--text-muted);
+      cursor: pointer; font-size: 16px; padding: 2px 6px;
+    }
+    .del-btn:hover { color: var(--danger); }
+
+    /* Habits Matrix */
+    .habit-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .habit-table th, .habit-table td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: center; }
+    .habit-table th:first-child, .habit-table td:first-child { text-align: left; }
+    .habit-dot {
+      width: 24px; height: 24px; border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      cursor: pointer; margin: 0 auto;
+      display: grid; place-items: center; color: transparent;
+      transition: all 0.15s ease;
+    }
+    .habit-dot.done { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    /* Progress bar */
+    .progress-track {
+      width: 100%; height: 8px; background: var(--bg-soft);
+      border-radius: 999px; overflow: hidden; margin-top: 8px;
+    }
+    .progress-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.3s ease; }
+
+    /* Mood selector */
+    .mood-row { display: flex; gap: 8px; justify-content: space-between; margin-top: 8px; }
+    .mood-btn {
+      flex: 1; padding: 10px 6px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--bg-elevated);
+      color: var(--text); cursor: pointer; font-size: 12px;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+    }
+    .mood-btn.active { border-color: var(--accent); background: var(--accent-soft); }
+
+    /* AI Box */
+    .ai-output {
+      white-space: pre-wrap;
+      line-height: 1.65;
+      font-size: 14px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      min-height: 140px;
+      margin-top: 14px;
+    }
+
+    .form-inline { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .form-inline .input { flex: 1; min-width: 150px; }
+
+    /* Print */
+    @media print {
+      .sidebar, .date-controls, .no-print { display: none !important; }
+      .main { margin-left: 0; padding: 0; }
+      .view { display: none !important; }
+      #view-ai { display: block !important; }
+      body { background: #fff; color: #000; }
+      .card, .ai-output { box-shadow: none; border: 1px solid #ccc; background: #fff; color: #000; }
+    }
+
+    @media (max-width: 960px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 760px) {
+      .sidebar {
+        position: static; width: 100%; height: auto;
+        border-right: none; border-bottom: 1px solid var(--border);
+        padding: 14px;
+      }
+      body { flex-direction: column; }
+      .main { margin-left: 0; padding: 18px 16px 40px; }
+    }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <small>Masterplan 2027</small>
+      <h1>Beatriz</h1>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Principal</div>
+      <button class="nav-btn active" data-view="overview">✦ Visão Geral</button>
+      <button class="nav-btn" data-view="today">◷ Hoje & Tarefas</button>
+      <button class="nav-btn" data-view="habits">◈ Hábitos & Estatísticas</button>
+      <button class="nav-btn" data-view="goals">◎ Metas 2027</button>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Áreas de Vida</div>
+      <button class="nav-btn" data-view="finance">€ Finanças</button>
+      <button class="nav-btn" data-view="study">✎ Estudos</button>
+      <button class="nav-btn" data-view="journal">❝ Diário & Visão</button>
+      <button class="nav-btn" data-view="ai">✧ Análise IA & Relatório</button>
+    </div>
+
+    <div class="sidebar-footer">
+      <button class="theme-btn" id="themeToggle">
+        <span>Alternar Tema</span>
+        <span id="themeIcon">☾</span>
+      </button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="greeting">
+        <h2 id="greetingText">Boa noite, <em>Beatriz</em>.</h2>
+        <p id="dateSubtitle">A carregar a tua data...</p>
+      </div>
+      <div class="date-controls">
+        <input type="date" id="activeDate" class="input" />
+        <button class="btn btn-ghost" id="todayBtn">Hoje</button>
+      </div>
+    </header>
+
+    <!-- VISÃO GERAL -->
+    <section id="view-overview" class="view active">
+      <div class="grid grid-4" style="margin-bottom: 18px;">
+        <div class="card">
+          <div class="kpi-label">Hábitos hoje</div>
+          <div class="kpi-value" id="kpiHabits">0%</div>
+          <div class="kpi-sub" id="kpiHabitsSub">0 de 0 concluídos</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Tarefas hoje</div>
+          <div class="kpi-value" id="kpiTasks">0/0</div>
+          <div class="kpi-sub">Concluídas neste dia</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Hidratação</div>
+          <div class="kpi-value" id="kpiWater">0.0 L</div>
+          <div class="kpi-sub">Meta diária: 2.0 L</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Saldo do mês</div>
+          <div class="kpi-value" id="kpiBalance">0 €</div>
+          <div class="kpi-sub">Entradas menos saídas</div>
+        </div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Foco & Hidratação</h3>
+            <span class="badge" id="timerState">Pronto</span>
+          </div>
+          <div style="text-align:center; padding: 10px 0 18px;">
+            <div style="font-family:var(--font-serif); font-size:52px; font-weight:600;" id="timerDisplay">25:00</div>
+            <div style="display:flex; justify-content:center; gap:8px; margin-top:10px;">
+              <button class="btn" id="timerStartBtn">Iniciar</button>
+              <button class="btn btn-ghost" id="timerResetBtn">Reiniciar</button>
+            </div>
+          </div>
+          <div style="border-top:1px solid var(--border); padding-top:14px; display:flex; align-items:center; justify-content:space-between;">
+            <div>
+              <div style="font-size:13px; font-weight:600;">Água ingerida</div>
+              <div style="font-size:12px; color:var(--text-muted);" id="waterLabel">0.00 L / 2.00 L</div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-ghost" id="waterMinus">-0.25L</button>
+              <button class="btn" id="waterPlus">+0.25L</button>
+            </div>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="waterBar" style="width:0%"></div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">Check-in Diário</h3>
+            <span class="badge" id="moodBadge">Sem registo</span>
+          </div>
+          <p style="font-size:13px; color:var(--text-muted);">Como te sentes neste dia?</p>
+          <div class="mood-row" id="moodRow">
+            <button class="mood-btn" data-mood="1"><span>😫</span><span>Cansada</span></button>
+            <button class="mood-btn" data-mood="2"><span>😔</span><span>Baixa</span></button>
+            <button class="mood-btn" data-mood="3"><span>😐</span><span>Neutra</span></button>
+            <button class="mood-btn" data-mood="4"><span>🙂</span><span>Bem</span></button>
+            <button class="mood-btn" data-mood="5"><span>✨</span><span>Ótima</span></button>
+          </div>
+          <div style="margin-top:18px;">
+            <div style="font-size:13px; font-weight:600; margin-bottom:6px;">Resumo rápido para hoje</div>
+            <div id="overviewTasks"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOJE & TAREFAS -->
+    <section id="view-today" class="view">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Tarefas do Dia</h3>
+          <span class="badge" id="tasksDateBadge"></span>
+        </div>
+        <form class="form-inline" id="taskForm">
+          <input type="text" class="input" id="taskInput" placeholder="Adicionar nova tarefa..." required />
+          <select id="taskCategory">
+            <option value="Estudos">Estudos</option>
+            <option value="Saúde">Saúde</option>
+            <option value="Pessoal">Pessoal</option>
+            <option value="Casa">Casa</option>
+            <option value="Finanças">Finanças</option>
+          </select>
+          <button type="submit" class="btn">+ Adicionar</button>
+        </form>
+        <div id="taskList"></div>
+      </div>
+    </section>
+
+    <!-- HÁBITOS & ESTATÍSTICAS -->
+    <section id="view-habits" class="view">
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-header">
+          <h3 class="card-title">Matriz Semanal de Hábitos</h3>
+          <span class="badge" id="weekConsistency">0%</span>
+        </div>
+        <form class="form-inline" id="habitForm">
+          <input type="text" class="input" id="habitInput" placeholder="Novo hábito diário (ex.: Ler 20 min)..." required />
+          <button type="submit" class="btn">+ Adicionar Hábito</button>
+        </form>
+        <div style="overflow-x:auto;">
+          <table class="habit-table" id="habitTable"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- METAS 2027 -->
+    <section id="view-goals" class="view">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Metas 2027</h3>
+        </div>
+        <form class="form-inline" id="goalForm">
+          <input type="text" class="input" id="goalInput" placeholder="Nova meta..." required />
+          <select id="goalArea">
+            <option value="Estudos">Estudos</option>
+            <option value="Saúde & Bem-estar">Saúde & Bem-estar</option>
+            <option value="Finanças">Finanças</option>
+            <option value="Pessoal">Pessoal</option>
+          </select>
+          <button type="submit" class="btn">+ Meta</button>
+        </form>
+        <div id="goalList"></div>
+      </div>
+    </section>
+
+    <!-- FINANÇAS -->
+    <section id="view-finance" class="view">
+      <div class="grid grid-3" style="margin-bottom:18px;">
+        <div class="card">
+          <div class="kpi-label">Entradas</div>
+          <div class="kpi-value" id="finIncome" style="color:var(--success);">0 €</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Despesas</div>
+          <div class="kpi-value" id="finExpense" style="color:var(--danger);">0 €</div>
+        </div>
+        <div class="card">
+          <div class="kpi-label">Saldo Líquido</div>
+          <div class="kpi-value" id="finNet">0 €</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Lançamentos Financeiros</h3>
+        </div>
+        <form class="form-inline" id="finForm">
+          <input type="text" class="input" id="finDesc" placeholder="Descrição..." required />
+          <input type="number" step="0.01" class="input" id="finAmount" placeholder="Valor (€)" required style="max-width:140px;" />
+          <select id="finType">
+            <option value="expense">Despesa</option>
+            <option value="income">Entrada</option>
+          </select>
+          <button type="submit" class="btn">+ Registar</button>
+        </form>
+        <div id="finList"></div>
+      </div>
+    </section>
+
+    <!-- ESTUDOS -->
+    <section id="view-study" class="view">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Plano de Estudos</h3>
+        </div>
+        <form class="form-inline" id="studyForm">
+          <input type="text" class="input" id="studyTopic" placeholder="Matéria ou tema..." required />
+          <select id="studyStatus">
+            <option value="Por iniciar">Por iniciar</option>
+            <option value="A estudar">A estudar</option>
+            <option value="Revisão">Revisão</option>
+            <option value="Concluído">Concluído</option>
+          </select>
+          <button type="submit" class="btn">+ Adicionar</button>
+        </form>
+        <div id="studyList"></div>
+      </div>
+    </section>
+
+    <!-- DIÁRIO & VISÃO -->
+    <section id="view-journal" class="view">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Diário de Reflexão</h3>
+          <span class="badge" id="journalSavedBadge">Guardado</span>
+        </div>
+        <p style="font-size:13px; color:var(--text-muted); margin-bottom:10px;">
+          Escreve as tuas reflexões, gratidão ou aprendizagens para a data selecionada.
+        </p>
+        <textarea id="journalText" rows="8" style="width:100%; resize:vertical;" placeholder="Hoje senti-me..."></textarea>
+        <div style="margin-top:12px; display:flex; justify-content:flex-end;">
+          <button class="btn" id="saveJournalBtn">Guardar Reflexão</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ANÁLISE IA & RELATÓRIO -->
+    <section id="view-ai" class="view">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Análise IA & Relatório Mensal (Gemini)</h3>
+          <button class="btn btn-ghost no-print" onclick="window.print()">Imprimir / Guardar PDF</button>
+        </div>
+
+        <div class="no-print" style="margin-bottom:14px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <input type="password" id="geminiKey" class="input" placeholder="Chave API Gemini (opcional)" style="flex:1; min-width:220px;" />
+          <input type="month" id="reportMonth" class="input" />
+          <button class="btn" id="runAnalysisBtn">Gerar Análise IA</button>
+          <button class="btn btn-ghost" id="runMonthlyBtn">Gerar Relatório Mensal</button>
+        </div>
+
+        <div class="ai-output" id="aiOutput">
+Clica em "Gerar Análise IA" para obteres uma leitura dos teus hábitos e tarefas recentes, ou em "Gerar Relatório Mensal" para compilar os resultados do mês selecionado.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'beatriz_masterplan_2027_v1';
+
+    const todayStr = () => new Date().toISOString().slice(0, 10);
+
+    const defaultData = () => ({
+      theme: 'dark',
+      geminiKey: '',
+      habits: [
+        { id: 'h1', name: 'Beber 2L de água' },
+        { id: 'h2', name: 'Estudar 2h focadas' },
+        { id: 'h3', name: 'Caminhar / Treino 30m' },
+        { id: 'h4', name: 'Ler 20 minutos' }
+      ],
+      goals: [
+        { id: 'g1', title: 'Concluir cadeiras do semestre com média alta', area: 'Estudos', progress: 45 },
+        { id: 'g2', title: 'Manter consistência nos treinos 4x/semana', area: 'Saúde & Bem-estar', progress: 60 },
+        { id: 'g3', title: 'Poupar 1.500 € para reserva', area: 'Finanças', progress: 30 }
+      ],
+      finances: [
+        { id: 'f1', date: todayStr(), desc: 'Mesada / Rendimento', amount: 600, type: 'income' },
+        { id: 'f2', date: todayStr(), desc: 'Supermercado', amount: 65, type: 'expense' }
+      ],
+      studies: [
+        { id: 's1', topic: 'Revisão de Fisiologia', status: 'A estudar' },
+        { id: 's2', topic: 'Resumo de Farmacologia', status: 'Por iniciar' }
+      ],
+      days: {}
+    });
+
+    let state = loadState();
+    let activeDate = todayStr();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...defaultData(), ...JSON.parse(raw) } : defaultData();
+      } catch {
+        return defaultData();
+      }
+    }
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+    function getDay(date) {
+      if (!state.days[date]) {
+        state.days[date] = { tasks: [], habitLogs: {}, water: 0, mood: null, journal: '' };
+      }
+      return state.days[date];
+    }
+
+    // Theme
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.getElementById('themeIcon').textContent = state.theme === 'dark' ? '☾' : '☀';
+    }
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      saveState();
+    });
+
+    // Navigation
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('view-' + btn.dataset.view).classList.add('active');
+      });
+    });
+
+    // Date Controls
+    const activeDateInput = document.getElementById('activeDate');
+    activeDateInput.value = activeDate;
+    activeDateInput.addEventListener('change', () => {
+      if (activeDateInput.value) {
+        activeDate = activeDateInput.value;
+        renderAll();
+      }
+    });
+    document.getElementById('todayBtn').addEventListener('click', () => {
+      activeDate = todayStr();
+      activeDateInput.value = activeDate;
+      renderAll();
+    });
+
+    document.getElementById('reportMonth').value = todayStr().slice(0, 7);
+    document.getElementById('geminiKey').value = state.geminiKey || '';
+    document.getElementById('geminiKey').addEventListener('change', e => {
+      state.geminiKey = e.target.value.trim();
+      saveState();
+    });
+
+    // Tasks
+    document.getElementById('taskForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const input = document.getElementById('taskInput');
+      const cat = document.getElementById('taskCategory').value;
+      const day = getDay(activeDate);
+      day.tasks.push({ id: 't' + Date.now(), text: input.value.trim(), category: cat, done: false });
+      input.value = '';
+      saveState();
+      renderAll();
+    });
+
+    // Habits
+    document.getElementById('habitForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const input = document.getElementById('habitInput');
+      state.habits.push({ id: 'h' + Date.now(), name: input.value.trim() });
+      input.value = '';
+      saveState();
+      renderAll();
+    });
+
+    // Goals
+    document.getElementById('goalForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const title = document.getElementById('goalInput').value.trim();
+      const area = document.getElementById('goalArea').value;
+      state.goals.push({ id: 'g' + Date.now(), title, area, progress: 0 });
+      document.getElementById('goalInput').value = '';
+      saveState();
+      renderAll();
+    });
+
+    // Finances
+    document.getElementById('finForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const desc = document.getElementById('finDesc').value.trim();
+      const amount = parseFloat(document.getElementById('finAmount').value) || 0;
+      const type = document.getElementById('finType').value;
+      state.finances.unshift({ id: 'f' + Date.now(), date: activeDate, desc, amount, type });
+      document.getElementById('finDesc').value = '';
+      document.getElementById('finAmount').value = '';
+      saveState();
+      renderAll();
+    });
+
+    // Study
+    document.getElementById('studyForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const topic = document.getElementById('studyTopic').value.trim();
+      const status = document.getElementById('studyStatus').value;
+      state.studies.push({ id: 's' + Date.now(), topic, status });
+      document.getElementById('studyTopic').value = '';
+      saveState();
+      renderAll();
+    });
+
+    // Water
+    document.getElementById('waterPlus').addEventListener('click', () => {
+      const day = getDay(activeDate);
+      day.water = Math.min(4, +(day.water + 0.25).toFixed(2));
+      saveState();
+      renderAll();
+    });
+    document.getElementById('waterMinus').addEventListener('click', () => {
+      const day = getDay(activeDate);
+      day.water = Math.max(0, +(day.water - 0.25).toFixed(2));
+      saveState();
+      renderAll();
+    });
+
+    // Mood
+    document.querySelectorAll('.mood-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        getDay(activeDate).mood = Number(btn.dataset.mood);
+        saveState();
+        renderAll();
+      });
+    });
+
+    // Journal
+    document.getElementById('saveJournalBtn').addEventListener('click', () => {
+      getDay(activeDate).journal = document.getElementById('journalText').value;
+      saveState();
+      const badge = document.getElementById('journalSavedBadge');
+      badge.textContent = 'Guardado agora';
+      setTimeout(() => badge.textContent = 'Guardado', 2000);
+    });
+
+    // Focus Timer
+    let timerSeconds = 25 * 60;
+    let timerInterval = null;
+    function updateTimerUI() {
+      const m = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+      const s = String(timerSeconds % 60).padStart(2, '0');
+      document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+    }
+    document.getElementById('timerStartBtn').addEventListener('click', () => {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        document.getElementById('timerStartBtn').textContent = 'Continuar';
+        document.getElementById('timerState').textContent = 'Pausado';
+      } else {
+        document.getElementById('timerStartBtn').textContent = 'Pausar';
+        document.getElementById('timerState').textContent = 'Em foco';
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) {
+            timerSeconds--;
+            updateTimerUI();
+          } else {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            document.getElementById('timerState').textContent = 'Concluído!';
+          }
+        }, 1000);
+      }
+    });
+    document.getElementById('timerResetBtn').addEventListener('click', () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerSeconds = 25 * 60;
+      document.getElementById('timerStartBtn').textContent = 'Iniciar';
+      document.getElementById('timerState').textContent = 'Pronto';
+      updateTimerUI();
+    });
+
+    function getLast7Days(endDateStr) {
+      const arr = [];
+      const base = new Date(endDateStr + 'T12:00:00');
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(base);
+        d.setDate(base.getDate() - i);
+        arr.push(d.toISOString().slice(0, 10));
+      }
+      return arr;
+    }
+
+    function renderAll() {
+      const day = getDay(activeDate);
+      const hr = new Date().getHours();
+      const greet = hr < 12 ? 'Bom dia' : hr < 19 ? 'Boa tarde' : 'Boa noite';
+      document.getElementById('greetingText').innerHTML = `${greet}, <em>Beatriz</em>.`;
+      const niceDate = new Date(activeDate + 'T12:00:00').toLocaleDateString('pt-PT', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      });
+      document.getElementById('dateSubtitle').textContent = niceDate;
+      document.getElementById('tasksDateBadge').textContent = activeDate;
+
+      // KPIs
+      const doneHabits = state.habits.filter(h => day.habitLogs[h.id]).length;
+      const habitPct = state.habits.length ? Math.round((doneHabits / state.habits.length) * 100) : 0;
+      document.getElementById('kpiHabits').textContent = `${habitPct}%`;
+      document.getElementById('kpiHabitsSub').textContent = `${doneHabits} de ${state.habits.length} concluídos`;
+
+      const doneTasks = day.tasks.filter(t => t.done).length;
+      document.getElementById('kpiTasks').textContent = `${doneTasks}/${day.tasks.length}`;
+      document.getElementById('kpiWater').textContent = `${day.water.toFixed(1)} L`;
+      document.getElementById('waterLabel').textContent = `${day.water.toFixed(2)} L / 2.00 L`;
+      document.getElementById('waterBar').style.width = `${Math.min(100, (day.water / 2) * 100)}%`;
+
+      // Mood
+      const moods = { 1: 'Cansada', 2: 'Baixa', 3: 'Neutra', 4: 'Bem', 5: 'Ótima' };
+      document.getElementById('moodBadge').textContent = day.mood ? moods[day.mood] : 'Sem registo';
+      document.querySelectorAll('.mood-btn').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.mood) === day.mood);
+      });
+
+      // Overview Tasks
+      const ov = document.getElementById('overviewTasks');
+      if (!day.tasks.length) {
+        ov.innerHTML = `<div style="font-size:13px; color:var(--text-muted);">Sem tarefas registadas para este dia.</div>`;
+      } else {
+        ov.innerHTML = day.tasks.slice(0, 4).map(t => `
+          <div class="item-row">
+            <div class="item-left">
+              <button class="check ${t.done ? 'done' : ''}" onclick="toggleTask('${t.id}')">${t.done ? '✓' : ''}</button>
+              <span class="item-text ${t.done ? 'done' : ''}" style="font-size:13px;">${t.text}</span>
+            </div>
+            <span class="badge">${t.category}</span>
+          </div>
+        `).join('');
+      }
+
+      // Tasks View
+      const tl = document.getElementById('taskList');
+      if (!day.tasks.length) {
+        tl.innerHTML = `<div style="color:var(--text-muted); font-size:13px;">Adiciona a tua primeira tarefa acima.</div>`;
+      } else {
+        tl.innerHTML = day.tasks.map(t => `
+          <div class="item-row">
+            <div class="item-left">
+              <button class="check ${t.done ? 'done' : ''}" onclick="toggleTask('${t.id}')">${t.done ? '✓' : ''}</button>
+              <span class="item-text ${t.done ? 'done' : ''}">${t.text}</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="badge">${t.category}</span>
+              <button class="del-btn" onclick="deleteTask('${t.id}')">×</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Habits Matrix
+      const days7 = getLast7Days(activeDate);
+      const table = document.getElementById('habitTable');
+      let totalCells = 0, doneCells = 0;
+      let html = `<thead><tr><th>Hábito</th>` + days7.map(d => {
+        const dt = new Date(d + 'T12:00:00');
+        return `<th>${dt.toLocaleDateString('pt-PT', { weekday: 'short' }).replace('.', '')}<br><small style="color:var(--text-muted)">${dt.getDate()}</small></th>`;
+      }).join('') + `<th></th></tr></thead><tbody>`;
+
+      state.habits.forEach(h => {
+        html += `<tr><td>${h.name}</td>`;
+        days7.forEach(d => {
+          const checked = !!(state.days[d] && state.days[d].habitLogs && state.days[d].habitLogs[h.id]);
+          totalCells++;
+          if (checked) doneCells++;
+          html += `<td><button class="habit-dot ${checked ? 'done' : ''}" onclick="toggleHabit('${h.id}','${d}')">${checked ? '✓' : ''}</button></td>`;
+        });
+        html += `<td><button class="del-btn" onclick="deleteHabit('${h.id}')">×</button></td></tr>`;
+      });
+      html += `</tbody>`;
+      table.innerHTML = html;
+      document.getElementById('weekConsistency').textContent = totalCells ? `${Math.round((doneCells / totalCells) * 100)}% esta semana` : '0%';
+
+      // Goals
+      const gl = document.getElementById('goalList');
+      gl.innerHTML = state.goals.map(g => `
+        <div class="card" style="box-shadow:none; background:var(--bg-elevated); margin-bottom:10px; padding:14px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <div>
+              <div style="font-weight:600; font-size:14px;">${g.title}</div>
+              <span class="badge" style="margin-top:4px; display:inline-block;">${g.area}</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <strong>${g.progress}%</strong>
+              <button class="btn btn-ghost" style="padding:4px 9px;" onclick="updateGoal('${g.id}', 10)">+10%</button>
+              <button class="del-btn" onclick="deleteGoal('${g.id}')">×</button>
+            </div>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${g.progress}%"></div></div>
+        </div>
+      `).join('');
+
+      // Finances
+      const inc = state.finances.filter(f => f.type === 'income').reduce((s, f) => s + f.amount, 0);
+      const exp = state.finances.filter(f => f.type === 'expense').reduce((s, f) => s + f.amount, 0);
+      const net = inc - exp;
+      document.getElementById('finIncome').textContent = `${inc.toFixed(2)} €`;
+      document.getElementById('finExpense').textContent = `${exp.toFixed(2)} €`;
+      document.getElementById('finNet').textContent = `${net.toFixed(2)} €`;
+      document.getElementById('kpiBalance').textContent = `${net.toFixed(0)} €`;
+
+      document.getElementById('finList').innerHTML = state.finances.map(f => `
+        <div class="item-row">
+          <div>
+            <div style="font-weight:500; font-size:14px;">${f.desc}</div>
+            <div style="font-size:11px; color:var(--text-muted);">${f.date}</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <strong style="color:${f.type === 'income' ? 'var(--success)' : 'var(--danger)'};">
+              ${f.type === 'income' ? '+' : '-'}${f.amount.toFixed(2)} €
+            </strong>
+            <button class="del-btn" onclick="deleteFin('${f.id}')">×</button>
+          </div>
+        </div>
+      `).join('');
+
+      // Studies
+      document.getElementById('studyList').innerHTML = state.studies.map(s => `
+        <div class="item-row">
+          <div style="font-weight:500;">${s.topic}</div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <select onchange="updateStudy('${s.id}', this.value)">
+              ${['Por iniciar', 'A estudar', 'Revisão', 'Concluído'].map(st => `<option ${s.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+            </select>
+            <button class="del-btn" onclick="deleteStudy('${s.id}')">×</button>
+          </div>
+        </div>
+      `).join('');
+
+      // Journal
+      document.getElementById('journalText').value = day.journal || '';
+    }
+
+    // Global actions
+    window.toggleTask = id => {
+      const t = getDay(activeDate).tasks.find(x => x.id === id);
+      if (t) { t.done = !t.done; saveState(); renderAll(); }
+    };
+    window.deleteTask = id => {
+      getDay(activeDate).tasks = getDay(activeDate).tasks.filter(x => x.id !== id);
+      saveState(); renderAll();
+    };
+    window.toggleHabit = (hId, date) => {
+      const d = getDay(date);
+      d.habitLogs[hId] = !d.habitLogs[hId];
+      saveState(); renderAll();
+    };
+    window.deleteHabit = id => {
+      state.habits = state.habits.filter(h => h.id !== id);
+      saveState(); renderAll();
+    };
+    window.updateGoal = (id, delta) => {
+      const g = state.goals.find(x => x.id === id);
+      if (g) { g.progress = Math.min(100, Math.max(0, g.progress + delta)); saveState(); renderAll(); }
+    };
+    window.deleteGoal = id => {
+      state.goals = state.goals.filter(g => g.id !== id);
+      saveState(); renderAll();
+    };
+    window.deleteFin = id => {
+      state.finances = state.finances.filter(f => f.id !== id);
+      saveState(); renderAll();
+    };
+    window.updateStudy = (id, status) => {
+      const s = state.studies.find(x => x.id === id);
+      if (s) { s.status = status; saveState(); }
+    };
+    window.deleteStudy = id => {
+      state.studies = state.studies.filter(s => s.id !== id);
+      saveState(); renderAll();
+    };
+
+    // AI / Gemini Integration
+    function buildSummary(monthPrefix = null) {
+      const dates = Object.keys(state.days).filter(d => !monthPrefix || d.startsWith(monthPrefix));
+      let totalTasks = 0, doneTasks = 0, waterSum = 0, waterDays = 0, habitChecks = 0, habitPossible = 0;
+      dates.forEach(d => {
+        const day = state.days[d];
+        totalTasks += day.tasks.length;
+        doneTasks += day.tasks.filter(t => t.done).length;
+        if (day.water > 0) { waterSum += day.water; waterDays++; }
+        state.habits.forEach(h => {
+          habitPossible++;
+          if (day.habitLogs && day.habitLogs[h.id]) habitChecks++;
+        });
+      });
+      return {
+        period: monthPrefix || 'Histórico registado',
+        daysLogged: dates.length,
+        tasks: `${doneTasks}/${totalTasks}`,
+        habitRate: habitPossible ? Math.round((habitChecks / habitPossible) * 100) : 0,
+        avgWater: waterDays ? (waterSum / waterDays).toFixed(2) : '0.00',
+        goals: state.goals.map(g => `${g.title}: ${g.progress}%`).join('; ')
+      };
+    }
+
+    async function callGemini(promptText, fallbackText) {
+      const out = document.getElementById('aiOutput');
+      out.textContent = 'A analisar os dados da Beatriz...';
+      const key = document.getElementById('geminiKey').value.trim();
+      if (!key) {
+        setTimeout(() => { out.textContent = fallbackText; }, 450);
+        return;
+      }
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
+        });
+        const data = await res.json();
+        const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        out.textContent = text || fallbackText;
+      } catch {
+        out.textContent = fallbackText + '\n\n(Nota: não foi possível contactar a API do Gemini; foi apresentado o resumo local.)';
+      }
+    }
+
+    document.getElementById('runAnalysisBtn').addEventListener('click', () => {
+      const s = buildSummary(null);
+      const fallback = `ANÁLISE RÁPIDA · BEATRIZ\n\n• Dias registados: ${s.daysLogged}\n• Tarefas concluídas: ${s.tasks}\n• Consistência de hábitos: ${s.habitRate}%\n• Média de hidratação: ${s.avgWater} L/dia\n\nSugestões práticas:\n1. Mantém o foco em concluir 1 hábito-chave logo de manhã.\n2. Revê as metas abaixo de 50% e divide-as em 2 micro-tarefas para esta semana.\n3. Se introduzires a tua chave API do Gemini acima, receberás conselhos personalizados mais detalhados.`;
+      callGemini(
+        `És uma coach pessoal da Beatriz. Responde em português de Portugal de forma clara, calorosa e prática. Analisa estes dados e dá 3 conselhos objetivos:\n${JSON.stringify(s)}`,
+        fallback
+      );
+    });
+
+    document.getElementById('runMonthlyBtn').addEventListener('click', () => {
+      const month = document.getElementById('reportMonth').value;
+      const s = buildSummary(month);
+      const fallback = `RELATÓRIO MENSAL (${month}) · BEATRIZ\n\n1. Resumo de Execução\n• Dias com registo: ${s.daysLogged}\n• Tarefas fechadas: ${s.tasks}\n• Taxa de hábitos cumpridos: ${s.habitRate}%\n• Hidratação média: ${s.avgWater} L/dia\n\n2. Evolução das Metas\n${s.goals || 'Sem metas registadas.'}\n\n3. Próximo Passo\nDefine 3 prioridades principais para o próximo mês e usa a secção "Hoje & Tarefas" todos os dias para acompanhar o progresso.`;
+      callGemini(
+        `Escreve um Relatório Mensal estruturado em português de Portugal para a Beatriz referente ao mês ${month}, com: Resumo Executivo, Pontos Fortes, Alertas e Plano de Ação para o próximo mês. Dados:\n${JSON.stringify(s)}`,
+        fallback
+      );
+    });
+
+    applyTheme();
+    renderAll();
+  </script>
+</body>
+</html>
 
