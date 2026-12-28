@@ -412,6 +412,8 @@
       crash: 0, hihat: 0, ride: 0, tom1: 0, tom2: 0, snare: 0, floortom: 0, kick: 0
     };
     const activeBadges = [];
+    let lastKickLF = 0;
+    let lastKickRF = 0;
 
     function initPattern() {
       const total = numBars * STEPS_PER_BAR;
@@ -507,30 +509,36 @@
       activeBadges.length = 0;
       hits.forEach(({ inst, limb }) => {
         hitEnergy[inst.id] = 1;
+        if (limb === 'RF' && inst.id === 'kick') lastKickRF = 1;
+        if (limb === 'LF') lastKickLF = 1;
         activeBadges.push({ inst, limb });
       });
     }
 
     // ==============================
-    // RENDERIZAÇÃO POV REALISTA
+    // RENDERIZAÇÃO POV REALISTA (v2)
     // ==============================
     const povCanvas = document.getElementById('povCanvas');
     const povCtx = povCanvas.getContext('2d');
 
+    const STICK_LEN = 165;
+    const armState = {
+      L: { tipX: 292, tipY: 396, shoulderX: 235, shoulderY: 515 },
+      R: { tipX: 155, tipY: 332, shoulderX: 525, shoulderY: 515 }
+    };
+
     function drawWoodDrum(cx, cy, rx, ry, height, glow, label) {
-      // Sombra no tapete
-      povCtx.fillStyle = 'rgba(0,0,0,0.34)';
+      povCtx.fillStyle = 'rgba(0,0,0,0.36)';
       povCtx.beginPath();
       povCtx.ellipse(cx + 4, cy + height + 8, rx * 1.04, ry * 0.92, 0, 0, Math.PI * 2);
       povCtx.fill();
 
-      // Corpo cilíndrico em madeira
       const bodyGrad = povCtx.createLinearGradient(cx - rx, cy, cx + rx, cy);
-      bodyGrad.addColorStop(0, '#4a210a');
+      bodyGrad.addColorStop(0, '#3f1c08');
       bodyGrad.addColorStop(0.28, '#9a4715');
       bodyGrad.addColorStop(0.55, '#c86d28');
       bodyGrad.addColorStop(0.85, '#6b2f0e');
-      bodyGrad.addColorStop(1, '#3b1806');
+      bodyGrad.addColorStop(1, '#311305');
 
       povCtx.fillStyle = bodyGrad;
       povCtx.beginPath();
@@ -539,7 +547,6 @@
       povCtx.closePath();
       povCtx.fill();
 
-      // Pele superior
       const headGrad = povCtx.createRadialGradient(cx - rx * 0.2, cy - ry * 0.2, 6, cx, cy, rx);
       headGrad.addColorStop(0, glow > 0.05 ? '#fffbeb' : '#f7f3ea');
       headGrad.addColorStop(0.75, '#e5decb');
@@ -550,20 +557,26 @@
       povCtx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
       povCtx.fill();
 
-      // Aro metálico
       povCtx.strokeStyle = glow > 0.15 ? '#f59e0b' : '#262d38';
       povCtx.lineWidth = glow > 0.15 ? 7 : 6;
       povCtx.stroke();
 
-      // Marca discreta na pele
-      povCtx.fillStyle = 'rgba(30,41,59,0.55)';
+      povCtx.fillStyle = '#94a3b8';
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        povCtx.beginPath();
+        povCtx.arc(cx + Math.cos(a) * rx, cy + Math.sin(a) * ry, 3, 0, Math.PI * 2);
+        povCtx.fill();
+      }
+
+      povCtx.fillStyle = 'rgba(30,41,59,0.5)';
       povCtx.font = '700 11px system-ui, sans-serif';
       povCtx.textAlign = 'center';
       povCtx.fillText(label, cx, cy + ry * 0.52);
     }
 
     function drawBrassCymbal(cx, cy, rx, ry, glow, label) {
-      const bounceY = cy + glow * 6;
+      const bounceY = cy + glow * 5;
       povCtx.fillStyle = 'rgba(0,0,0,0.28)';
       povCtx.beginPath();
       povCtx.ellipse(cx + 5, bounceY + 14, rx * 0.96, ry * 0.85, 0, 0, Math.PI * 2);
@@ -584,7 +597,6 @@
       povCtx.lineWidth = glow > 0.15 ? 3 : 1.5;
       povCtx.stroke();
 
-      // Sino central
       povCtx.fillStyle = '#fde047';
       povCtx.beginPath();
       povCtx.ellipse(cx, bounceY, rx * 0.14, ry * 0.24, 0, 0, Math.PI * 2);
@@ -596,35 +608,60 @@
       povCtx.fillText(label, cx, bounceY + ry * 0.62);
     }
 
-    function drawStickAndHand(handX, handY, targetX, targetY, energy, isLeft) {
-      const lift = energy * 52;
-      const tipX = targetX + (isLeft ? -energy * 10 : energy * 10);
-      const tipY = targetY - lift;
+    function drawArticulatedArm(arm, targetX, targetY, energy, isLeft) {
+      arm.tipX += (targetX - arm.tipX) * 0.38;
+      arm.tipY += (targetY - arm.tipY) * 0.38;
 
-      // Baqueta de madeira
-      povCtx.strokeStyle = '#e7c399';
+      const dx = arm.tipX - arm.shoulderX;
+      const dy = arm.tipY - arm.shoulderY;
+      const baseAngle = Math.atan2(dy, dx);
+
+      const liftY = energy * 24;
+      const tipX = arm.tipX;
+      const tipY = arm.tipY - liftY;
+
+      const gripX = tipX - Math.cos(baseAngle) * STICK_LEN;
+      const gripY = tipY - Math.sin(baseAngle) * STICK_LEN;
+
+      const midX = (arm.shoulderX + gripX) * 0.5 + (isLeft ? -26 : 26);
+      const midY = (arm.shoulderY + gripY) * 0.5 + 14;
+
+      povCtx.strokeStyle = '#d4a17a';
+      povCtx.lineWidth = 26;
+      povCtx.lineCap = 'round';
+      povCtx.lineJoin = 'round';
+      povCtx.beginPath();
+      povCtx.moveTo(arm.shoulderX, arm.shoulderY);
+      povCtx.lineTo(midX, midY);
+      povCtx.lineTo(gripX, gripY);
+      povCtx.stroke();
+
+      povCtx.strokeStyle = 'rgba(92,52,28,0.28)';
       povCtx.lineWidth = 8;
+      povCtx.beginPath();
+      povCtx.moveTo(midX, midY);
+      povCtx.lineTo(gripX, gripY);
+      povCtx.stroke();
+
+      povCtx.strokeStyle = '#ecc9a0';
+      povCtx.lineWidth = 7.5;
       povCtx.lineCap = 'round';
       povCtx.beginPath();
-      povCtx.moveTo(handX, handY);
+      povCtx.moveTo(gripX, gripY);
       povCtx.lineTo(tipX, tipY);
       povCtx.stroke();
 
-      // Ponta (tip)
       povCtx.fillStyle = '#fffbeb';
       povCtx.beginPath();
-      povCtx.arc(tipX, tipY, 5.5, 0, Math.PI * 2);
+      povCtx.arc(tipX, tipY, 5, 0, Math.PI * 2);
       povCtx.fill();
 
-      // Mão realista (POV)
-      const hx = handX + (isLeft ? -energy * 6 : energy * 6);
-      const hy = handY - energy * 10;
-      povCtx.fillStyle = '#d4a17a';
+      povCtx.fillStyle = '#c8926a';
       povCtx.beginPath();
-      povCtx.ellipse(hx, hy, 31, 24, isLeft ? -0.35 : 0.35, 0, Math.PI * 2);
+      povCtx.arc(gripX, gripY, 15, 0, Math.PI * 2);
       povCtx.fill();
       povCtx.strokeStyle = '#8d5b3c';
-      povCtx.lineWidth = 2;
+      povCtx.lineWidth = 1.8;
       povCtx.stroke();
     }
 
@@ -633,87 +670,75 @@
       const H = povCanvas.height;
       const topH = 490;
 
-      // Parede com ripado acústico
       const wallGrad = povCtx.createLinearGradient(0, 0, 0, 235);
       wallGrad.addColorStop(0, '#181513');
       wallGrad.addColorStop(1, '#3b291d');
       povCtx.fillStyle = wallGrad;
       povCtx.fillRect(0, 0, W, 235);
-
       for (let x = 0; x < W; x += 20) {
         povCtx.fillStyle = 'rgba(0,0,0,0.42)';
         povCtx.fillRect(x, 0, 9, 235);
       }
 
-      // Chão de madeira
       const floorGrad = povCtx.createLinearGradient(0, 235, 0, topH);
       floorGrad.addColorStop(0, '#8d5b33');
       floorGrad.addColorStop(1, '#5c381c');
       povCtx.fillStyle = floorGrad;
       povCtx.fillRect(0, 235, W, topH - 235);
 
-      // Tapete roxo do baterista
       povCtx.fillStyle = '#3b2f54';
       povCtx.beginPath();
       povCtx.roundRect(92, 248, 576, 235, 26);
       povCtx.fill();
 
-      // Bombo central (atrás)
       drawWoodDrum(395, 338, 108, 66, 78, hitEnergy.kick, 'KICK');
-
-      // Pratos
       drawBrassCymbal(255, 165, 105, 46, hitEnergy.crash, 'CRASH');
       drawBrassCymbal(605, 215, 112, 50, hitEnergy.ride, 'RIDE');
       drawBrassCymbal(155, 332, 78, 36, hitEnergy.hihat, 'HI-HAT');
 
-      // Toms e tarola
       drawWoodDrum(330, 270, 58, 39, 44, hitEnergy.tom1, 'TOM 1');
       drawWoodDrum(452, 270, 60, 40, 46, hitEnergy.tom2, 'TOM 2');
       drawWoodDrum(292, 396, 82, 54, 54, hitEnergy.snare, 'SNARE');
       drawWoodDrum(552, 402, 92, 60, 68, hitEnergy.floortom, 'FLOOR TOM');
 
-      // Pernas (jeans em POV)
       povCtx.fillStyle = '#2563eb';
       povCtx.beginPath();
-      povCtx.roundRect(225, 428, 96, 72, 18);
-      povCtx.roundRect(435, 428, 96, 72, 18);
+      povCtx.roundRect(225, 434, 96, 66, 18);
+      povCtx.roundRect(435, 434, 96, 66, 18);
       povCtx.fill();
 
-      // Alvos das baquetas conforme o último golpe
-      const leftTarget = hitEnergy.snare >= hitEnergy.tom1
-        ? { x: 292, y: 396, e: hitEnergy.snare }
-        : { x: 330, y: 270, e: hitEnergy.tom1 };
+      let targetL = { x: 292, y: 396, e: hitEnergy.snare };
+      let targetR = { x: 155, y: 332, e: hitEnergy.hihat };
+      activeBadges.forEach(({ inst, limb }) => {
+        if (limb === 'L' && inst.hitZone === 'top') targetL = { x: inst.kitX, y: inst.kitY, e: hitEnergy[inst.id] };
+        if (limb === 'R' && inst.hitZone === 'top') targetR = { x: inst.kitX, y: inst.kitY, e: hitEnergy[inst.id] };
+      });
 
-      const rightPriority = [
-        { x: 155, y: 332, e: hitEnergy.hihat },
-        { x: 255, y: 165, e: hitEnergy.crash },
-        { x: 605, y: 215, e: hitEnergy.ride },
-        { x: 452, y: 270, e: hitEnergy.tom2 },
-        { x: 552, y: 402, e: hitEnergy.floortom }
-      ].sort((a, b) => b.e - a.e)[0];
+      drawArticulatedArm(armState.L, targetL.x, targetL.y, targetL.e, true);
+      drawArticulatedArm(armState.R, targetR.x, targetR.y, targetR.e, false);
 
-      drawStickAndHand(335, 456, leftTarget.x, leftTarget.y, leftTarget.e, true);
-      drawStickAndHand(460, 456, rightPriority.x, rightPriority.y, rightPriority.e, false);
-
-      // Divisor para o painel inferior dos pés e pedal do bombo
       povCtx.fillStyle = '#0f172a';
       povCtx.fillRect(0, topH, W, 10);
 
-      // Painel inferior: chão + bombo lateral + batedor + pés
       povCtx.fillStyle = '#6f4829';
       povCtx.fillRect(0, topH + 10, W, H - topH - 10);
       povCtx.fillStyle = '#2d233d';
       povCtx.fillRect(60, topH + 22, 640, 162);
 
-      // Bombo lateral (visão do batedor)
       drawWoodDrum(530, 595, 96, 68, 36, hitEnergy.kick, 'BASS DRUM');
 
-      // Pedal e batedor do bombo
-      const pedalLift = hitEnergy.kick * 22;
-      povCtx.fillStyle = '#475569';
-      povCtx.fillRect(340, 632 - pedalLift * 0.4, 98, 14);
+      const kickLift = lastKickRF;
+      povCtx.fillStyle = '#334155';
+      povCtx.fillRect(340, 644, 102, 8);
 
-      const beaterAngle = -0.35 + hitEnergy.kick * 0.92;
+      povCtx.save();
+      povCtx.translate(340, 646);
+      povCtx.rotate(kickLift * 0.22);
+      povCtx.fillStyle = '#64748b';
+      povCtx.fillRect(0, -12, 96, 12);
+      povCtx.restore();
+
+      const beaterAngle = -0.45 + kickLift * 0.98;
       povCtx.save();
       povCtx.translate(425, 642);
       povCtx.rotate(beaterAngle);
@@ -729,8 +754,7 @@
       povCtx.fill();
       povCtx.restore();
 
-      // Pés (jeans + meias riscadas + ténis pretos)
-      const drawFoot = (x, y, liftAmt) => {
+      const drawFoot = (x, y, pressAmt, label) => {
         povCtx.fillStyle = '#1d4ed8';
         povCtx.fillRect(x - 20, y - 78, 40, 42);
         povCtx.fillStyle = '#f8fafc';
@@ -741,18 +765,22 @@
         povCtx.fillRect(x - 18, y - 23, 36, 6);
         povCtx.fillStyle = '#0f172a';
         povCtx.beginPath();
-        povCtx.roundRect(x - 22, y - 17 - liftAmt, 74, 22, 7);
+        povCtx.roundRect(x - 22, y - 17 + pressAmt * 8, 74, 22, 7);
         povCtx.fill();
+        povCtx.fillStyle = '#94a3b8';
+        povCtx.font = '700 10px system-ui, sans-serif';
+        povCtx.textAlign = 'center';
+        povCtx.fillText(label, x + 15, y + 20);
       };
-      drawFoot(255, 644, hitEnergy.hihat * 16);
-      drawFoot(362, 648, hitEnergy.kick * 18);
 
-      // Badges ativos (R, L, RF, LF)
+      drawFoot(255, 644, lastKickLF, 'HI-HAT (LF)');
+      drawFoot(362, 644, lastKickRF, 'BOMBO (RF)');
+
       activeBadges.forEach(({ inst, limb }) => {
         const yOff = inst.id === 'kick' ? -hitEnergy.kick * 14 : -hitEnergy[inst.id] * 10;
         povCtx.fillStyle = LIMB_COLORS[limb] || '#fff';
         povCtx.beginPath();
-        povCtx.arc(inst.kitX, inst.kitY + yOff, 15, 0, Math.PI * 2);
+        povCtx.arc(inst.kitX, inst.kitY + yOff, 14, 0, Math.PI * 2);
         povCtx.fill();
         povCtx.strokeStyle = '#111';
         povCtx.lineWidth = 2;
@@ -763,18 +791,18 @@
         povCtx.fillText(limb, inst.kitX, inst.kitY + yOff + 4);
       });
 
-      // Decaimento suave
       Object.keys(hitEnergy).forEach(k => {
         hitEnergy[k] = Math.max(0, hitEnergy[k] - 0.085);
       });
-      if (activeBadges.length && Object.values(hitEnergy).every(v => v < 0.15)) {
+      lastKickLF = Math.max(0, lastKickLF - 0.09);
+      lastKickRF = Math.max(0, lastKickRF - 0.09);
+      if (activeBadges.length && Object.values(hitEnergy).every(v => v < 0.12)) {
         activeBadges.length = 0;
       }
 
       requestAnimationFrame(renderPovScene);
     }
 
-    // Clique direto nas peças do canvas POV
     povCanvas.addEventListener('click', (e) => {
       const rect = povCanvas.getBoundingClientRect();
       const x = (e.clientX - rect.left) * (povCanvas.width / rect.width);
@@ -792,9 +820,6 @@
       flashKit([{ inst: hitPiece, limb }]);
     });
 
-    // ==============================
-    // GRELHA E PAUTA
-    // ==============================
     function renderGrid() {
       const total = numBars * STEPS_PER_BAR;
       const container = document.getElementById('gridRows');
