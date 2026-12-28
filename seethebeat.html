@@ -34,7 +34,6 @@
       min-height: 100vh;
     }
 
-    /* Barra de controlos superior */
     .toolbar {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -138,7 +137,6 @@
       outline: none;
     }
 
-    /* Secções principais */
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -168,7 +166,6 @@
     .scroll-area::-webkit-scrollbar-track { background: #12151d; border-radius: 4px; }
     .scroll-area::-webkit-scrollbar-thumb { background: #333c4f; border-radius: 4px; }
 
-    /* 1. Grelha de símbolos */
     .grid-wrapper {
       position: relative;
       display: inline-block;
@@ -278,7 +275,6 @@
       transition: transform 0.03s linear;
     }
 
-    /* 2. Pauta real de 5 linhas */
     .staff-scroll {
       overflow-x: auto;
       position: relative;
@@ -287,11 +283,8 @@
       border: 1px solid #cbd5e1;
     }
 
-    #staffSvg {
-      display: block;
-    }
+    #staffSvg { display: block; }
 
-    /* 3. Bateria analógica SVG */
     .kit-container {
       display: flex;
       justify-content: center;
@@ -299,20 +292,17 @@
       padding: 4px 0;
     }
 
-    #drumKitSvg {
+    #povCanvas {
       width: 100%;
-      max-width: 580px;
+      max-width: 720px;
       height: auto;
-      user-select: none;
-    }
-
-    .drum-piece {
+      border-radius: 10px;
+      border: 1px solid #2e3748;
+      background: #14110f;
       cursor: pointer;
-      transition: filter 0.08s ease;
+      user-select: none;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
     }
-
-    .drum-piece:hover { filter: brightness(1.08); }
-    .drum-piece.hit { filter: brightness(1.35) drop-shadow(0 0 10px rgba(255,255,255,0.45)); }
   </style>
 </head>
 <body>
@@ -375,91 +365,14 @@
     </div>
   </div>
 
-  <!-- 3. Bateria analógica SVG -->
+  <!-- 3. Bateria POV realista com baquetas e pedais -->
   <div class="card">
     <div class="section-title">
-      <span>3. Bateria Interativa (vista de cima)</span>
+      <span>3. Bateria POV Realista (baquetas, mãos e pedal do bombo)</span>
       <span>Clica em qualquer peça para ouvir</span>
     </div>
     <div class="kit-container">
-      <svg id="drumKitSvg" viewBox="0 0 600 280">
-        <defs>
-          <radialGradient id="cymbalGrad" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#fef08a"/>
-            <stop offset="35%" stop-color="#eab308"/>
-            <stop offset="75%" stop-color="#a16207"/>
-            <stop offset="100%" stop-color="#713f12"/>
-          </radialGradient>
-          <radialGradient id="headGrad" cx="50%" cy="45%" r="55%">
-            <stop offset="0%" stop-color="#f8fafc"/>
-            <stop offset="80%" stop-color="#cbd5e1"/>
-            <stop offset="100%" stop-color="#94a3b8"/>
-          </radialGradient>
-          <radialGradient id="shellGrad" cx="50%" cy="30%" r="70%">
-            <stop offset="0%" stop-color="#ea580c"/>
-            <stop offset="100%" stop-color="#7c2d12"/>
-          </radialGradient>
-        </defs>
-
-        <!-- Bombo (Kick) -->
-        <g id="piece-kick" class="drum-piece" data-inst="kick">
-          <rect x="236" y="34" width="128" height="132" rx="14" fill="url(#shellGrad)" stroke="#431407" stroke-width="3"/>
-          <rect x="288" y="166" width="24" height="68" rx="6" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
-          <circle cx="300" cy="166" r="10" fill="#fde047" stroke="#713f12" stroke-width="2"/>
-          <text x="300" y="252" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="700">KICK</text>
-        </g>
-
-        <!-- Crash -->
-        <g id="piece-crash" class="drum-piece" data-inst="crash">
-          <circle cx="115" cy="92" r="66" fill="url(#cymbalGrad)" stroke="#713f12" stroke-width="2"/>
-          <circle cx="115" cy="92" r="12" fill="#ca8a04" stroke="#713f12" stroke-width="1.5"/>
-          <circle cx="115" cy="92" r="4" fill="#1e293b"/>
-          <text x="115" y="138" text-anchor="middle" fill="#451a03" font-size="11" font-weight="800">CRASH</text>
-        </g>
-
-        <!-- Hi-Hat -->
-        <g id="piece-hihat" class="drum-piece" data-inst="hihat">
-          <circle cx="78" cy="186" r="46" fill="url(#cymbalGrad)" stroke="#713f12" stroke-width="2"/>
-          <circle cx="78" cy="186" r="9" fill="#ca8a04" stroke="#713f12" stroke-width="1.5"/>
-          <circle cx="78" cy="186" r="3" fill="#1e293b"/>
-          <text x="78" y="218" text-anchor="middle" fill="#451a03" font-size="10" font-weight="800">HI-HAT</text>
-        </g>
-
-        <!-- Ride -->
-        <g id="piece-ride" class="drum-piece" data-inst="ride">
-          <circle cx="485" cy="96" r="70" fill="url(#cymbalGrad)" stroke="#713f12" stroke-width="2"/>
-          <circle cx="485" cy="96" r="13" fill="#ca8a04" stroke="#713f12" stroke-width="1.5"/>
-          <circle cx="485" cy="96" r="4" fill="#1e293b"/>
-          <text x="485" y="146" text-anchor="middle" fill="#451a03" font-size="11" font-weight="800">RIDE</text>
-        </g>
-
-        <!-- Tom 1 (High Tom) -->
-        <g id="piece-tom1" class="drum-piece" data-inst="tom1">
-          <circle cx="242" cy="88" r="44" fill="url(#headGrad)" stroke="#475569" stroke-width="6"/>
-          <text x="242" y="114" text-anchor="middle" fill="#334155" font-size="10" font-weight="800">TOM 1</text>
-        </g>
-
-        <!-- Tom 2 (Mid Tom) -->
-        <g id="piece-tom2" class="drum-piece" data-inst="tom2">
-          <circle cx="358" cy="88" r="48" fill="url(#headGrad)" stroke="#475569" stroke-width="6"/>
-          <text x="358" y="116" text-anchor="middle" fill="#334155" font-size="10" font-weight="800">TOM 2</text>
-        </g>
-
-        <!-- Snare -->
-        <g id="piece-snare" class="drum-piece" data-inst="snare">
-          <circle cx="178" cy="206" r="56" fill="url(#headGrad)" stroke="#475569" stroke-width="6"/>
-          <text x="178" y="238" text-anchor="middle" fill="#334155" font-size="11" font-weight="800">SNARE</text>
-        </g>
-
-        <!-- Floor Tom -->
-        <g id="piece-floortom" class="drum-piece" data-inst="floortom">
-          <circle cx="428" cy="204" r="62" fill="url(#headGrad)" stroke="#475569" stroke-width="6"/>
-          <text x="428" y="238" text-anchor="middle" fill="#334155" font-size="10" font-weight="800">FLOOR TOM</text>
-        </g>
-
-        <!-- Camada de marcadores ativos (R, L, RF, LF) -->
-        <g id="kitBadges"></g>
-      </svg>
+      <canvas id="povCanvas" width="760" height="690"></canvas>
     </div>
   </div>
 
@@ -476,14 +389,14 @@
     };
 
     const INSTRUMENTS = [
-      { id: 'crash',    label: 'Crash',     staffY: 22, noteType: 'x',    ledger: true,  kitX: 115, kitY: 92 },
-      { id: 'hihat',    label: 'Hi-Hat',    staffY: 32, noteType: 'x',    ledger: false, kitX: 78,  kitY: 186 },
-      { id: 'ride',     label: 'Ride',      staffY: 42, noteType: 'x',    ledger: false, kitX: 485, kitY: 96 },
-      { id: 'tom1',     label: 'Tom 1',     staffY: 48, noteType: 'oval', ledger: false, kitX: 242, kitY: 88 },
-      { id: 'tom2',     label: 'Tom 2',     staffY: 56, noteType: 'oval', ledger: false, kitX: 358, kitY: 88 },
-      { id: 'snare',    label: 'Snare',     staffY: 64, noteType: 'oval', ledger: false, kitX: 178, kitY: 206 },
-      { id: 'floortom', label: 'Floor Tom', staffY: 78, noteType: 'oval', ledger: false, kitX: 428, kitY: 204 },
-      { id: 'kick',     label: 'Kick',      staffY: 90, noteType: 'oval', ledger: false, kitX: 300, kitY: 188 }
+      { id: 'crash',    label: 'Crash',     staffY: 22, noteType: 'x',    ledger: true,  kitX: 255, kitY: 165, rx: 105, ry: 46, hitZone: 'top' },
+      { id: 'hihat',    label: 'Hi-Hat',    staffY: 32, noteType: 'x',    ledger: false, kitX: 155, kitY: 332, rx: 78,  ry: 36, hitZone: 'top' },
+      { id: 'ride',     label: 'Ride',      staffY: 42, noteType: 'x',    ledger: false, kitX: 605, kitY: 215, rx: 112, ry: 50, hitZone: 'top' },
+      { id: 'tom1',     label: 'Tom 1',     staffY: 48, noteType: 'oval', ledger: false, kitX: 330, kitY: 270, rx: 58,  ry: 39, hitZone: 'top' },
+      { id: 'tom2',     label: 'Tom 2',     staffY: 56, noteType: 'oval', ledger: false, kitX: 452, kitY: 270, rx: 60,  ry: 40, hitZone: 'top' },
+      { id: 'snare',    label: 'Snare',     staffY: 64, noteType: 'oval', ledger: false, kitX: 292, kitY: 396, rx: 82,  ry: 54, hitZone: 'top' },
+      { id: 'floortom', label: 'Floor Tom', staffY: 78, noteType: 'oval', ledger: false, kitX: 552, kitY: 402, rx: 92,  ry: 60, hitZone: 'top' },
+      { id: 'kick',     label: 'Kick',      staffY: 90, noteType: 'oval', ledger: false, kitX: 530, kitY: 605, rx: 96,  ry: 68, hitZone: 'foot' }
     ];
 
     let numBars = 2;
@@ -495,19 +408,22 @@
     let audioCtx = null;
     let pattern = {};
 
+    const hitEnergy = {
+      crash: 0, hihat: 0, ride: 0, tom1: 0, tom2: 0, snare: 0, floortom: 0, kick: 0
+    };
+    const activeBadges = [];
+
     function initPattern() {
       const total = numBars * STEPS_PER_BAR;
       INSTRUMENTS.forEach(inst => {
         pattern[inst.id] = Array(total).fill(null);
       });
 
-      // Exemplo inicial inspirado em "Come Together"
       pattern.hihat[0] = 'R'; pattern.hihat[2] = 'R'; pattern.hihat[4] = 'R'; pattern.hihat[6] = 'R';
       pattern.hihat[8] = 'R'; pattern.hihat[10] = 'R'; pattern.hihat[12] = 'R'; pattern.hihat[14] = 'R';
       pattern.kick[0] = 'RF'; pattern.kick[2] = 'RF'; pattern.kick[8] = 'RF';
       pattern.snare[4] = 'L'; pattern.snare[12] = 'L';
 
-      // Segunda barra com virada nos toms
       pattern.tom1[16] = 'L'; pattern.tom1[17] = 'R'; pattern.tom1[18] = 'L'; pattern.tom1[19] = 'R';
       pattern.tom2[20] = 'L'; pattern.tom2[22] = 'L';
       pattern.floortom[24] = 'R'; pattern.floortom[26] = 'R'; pattern.floortom[28] = 'R';
@@ -588,45 +504,303 @@
     }
 
     function flashKit(hits) {
-      const badges = document.getElementById('kitBadges');
-      badges.innerHTML = '';
-      document.querySelectorAll('.drum-piece').forEach(el => el.classList.remove('hit'));
-
+      activeBadges.length = 0;
       hits.forEach(({ inst, limb }) => {
-        const piece = document.getElementById(`piece-${inst.id}`);
-        if (piece) piece.classList.add('hit');
-
-        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-        const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-        c.setAttribute('cx', inst.kitX);
-        c.setAttribute('cy', inst.kitY);
-        c.setAttribute('r', 16);
-        c.setAttribute('fill', LIMB_COLORS[limb] || '#fff');
-        c.setAttribute('stroke', '#111');
-        c.setAttribute('stroke-width', 2);
-
-        const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        t.setAttribute('x', inst.kitX);
-        t.setAttribute('y', inst.kitY + 4);
-        t.setAttribute('text-anchor', 'middle');
-        t.setAttribute('fill', '#111');
-        t.setAttribute('font-size', limb.length > 1 ? '10' : '12');
-        t.setAttribute('font-weight', '800');
-        t.textContent = limb;
-
-        g.appendChild(c);
-        g.appendChild(t);
-        badges.appendChild(g);
+        hitEnergy[inst.id] = 1;
+        activeBadges.push({ inst, limb });
       });
     }
 
+    // ==============================
+    // RENDERIZAÇÃO POV REALISTA
+    // ==============================
+    const povCanvas = document.getElementById('povCanvas');
+    const povCtx = povCanvas.getContext('2d');
+
+    function drawWoodDrum(cx, cy, rx, ry, height, glow, label) {
+      // Sombra no tapete
+      povCtx.fillStyle = 'rgba(0,0,0,0.34)';
+      povCtx.beginPath();
+      povCtx.ellipse(cx + 4, cy + height + 8, rx * 1.04, ry * 0.92, 0, 0, Math.PI * 2);
+      povCtx.fill();
+
+      // Corpo cilíndrico em madeira
+      const bodyGrad = povCtx.createLinearGradient(cx - rx, cy, cx + rx, cy);
+      bodyGrad.addColorStop(0, '#4a210a');
+      bodyGrad.addColorStop(0.28, '#9a4715');
+      bodyGrad.addColorStop(0.55, '#c86d28');
+      bodyGrad.addColorStop(0.85, '#6b2f0e');
+      bodyGrad.addColorStop(1, '#3b1806');
+
+      povCtx.fillStyle = bodyGrad;
+      povCtx.beginPath();
+      povCtx.ellipse(cx, cy + height, rx, ry, 0, 0, Math.PI);
+      povCtx.lineTo(cx - rx, cy);
+      povCtx.closePath();
+      povCtx.fill();
+
+      // Pele superior
+      const headGrad = povCtx.createRadialGradient(cx - rx * 0.2, cy - ry * 0.2, 6, cx, cy, rx);
+      headGrad.addColorStop(0, glow > 0.05 ? '#fffbeb' : '#f7f3ea');
+      headGrad.addColorStop(0.75, '#e5decb');
+      headGrad.addColorStop(1, '#b8ad96');
+
+      povCtx.fillStyle = headGrad;
+      povCtx.beginPath();
+      povCtx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      povCtx.fill();
+
+      // Aro metálico
+      povCtx.strokeStyle = glow > 0.15 ? '#f59e0b' : '#262d38';
+      povCtx.lineWidth = glow > 0.15 ? 7 : 6;
+      povCtx.stroke();
+
+      // Marca discreta na pele
+      povCtx.fillStyle = 'rgba(30,41,59,0.55)';
+      povCtx.font = '700 11px system-ui, sans-serif';
+      povCtx.textAlign = 'center';
+      povCtx.fillText(label, cx, cy + ry * 0.52);
+    }
+
+    function drawBrassCymbal(cx, cy, rx, ry, glow, label) {
+      const bounceY = cy + glow * 6;
+      povCtx.fillStyle = 'rgba(0,0,0,0.28)';
+      povCtx.beginPath();
+      povCtx.ellipse(cx + 5, bounceY + 14, rx * 0.96, ry * 0.85, 0, 0, Math.PI * 2);
+      povCtx.fill();
+
+      const grad = povCtx.createRadialGradient(cx - rx * 0.3, bounceY - ry * 0.3, 8, cx, bounceY, rx);
+      grad.addColorStop(0, '#fef9c3');
+      grad.addColorStop(0.35, '#eab308');
+      grad.addColorStop(0.78, '#a16207');
+      grad.addColorStop(1, '#5c3407');
+
+      povCtx.fillStyle = grad;
+      povCtx.beginPath();
+      povCtx.ellipse(cx, bounceY, rx, ry, 0, 0, Math.PI * 2);
+      povCtx.fill();
+
+      povCtx.strokeStyle = glow > 0.15 ? '#fef08a' : '#713f12';
+      povCtx.lineWidth = glow > 0.15 ? 3 : 1.5;
+      povCtx.stroke();
+
+      // Sino central
+      povCtx.fillStyle = '#fde047';
+      povCtx.beginPath();
+      povCtx.ellipse(cx, bounceY, rx * 0.14, ry * 0.24, 0, 0, Math.PI * 2);
+      povCtx.fill();
+
+      povCtx.fillStyle = 'rgba(69,26,3,0.75)';
+      povCtx.font = '800 10px system-ui, sans-serif';
+      povCtx.textAlign = 'center';
+      povCtx.fillText(label, cx, bounceY + ry * 0.62);
+    }
+
+    function drawStickAndHand(handX, handY, targetX, targetY, energy, isLeft) {
+      const lift = energy * 52;
+      const tipX = targetX + (isLeft ? -energy * 10 : energy * 10);
+      const tipY = targetY - lift;
+
+      // Baqueta de madeira
+      povCtx.strokeStyle = '#e7c399';
+      povCtx.lineWidth = 8;
+      povCtx.lineCap = 'round';
+      povCtx.beginPath();
+      povCtx.moveTo(handX, handY);
+      povCtx.lineTo(tipX, tipY);
+      povCtx.stroke();
+
+      // Ponta (tip)
+      povCtx.fillStyle = '#fffbeb';
+      povCtx.beginPath();
+      povCtx.arc(tipX, tipY, 5.5, 0, Math.PI * 2);
+      povCtx.fill();
+
+      // Mão realista (POV)
+      const hx = handX + (isLeft ? -energy * 6 : energy * 6);
+      const hy = handY - energy * 10;
+      povCtx.fillStyle = '#d4a17a';
+      povCtx.beginPath();
+      povCtx.ellipse(hx, hy, 31, 24, isLeft ? -0.35 : 0.35, 0, Math.PI * 2);
+      povCtx.fill();
+      povCtx.strokeStyle = '#8d5b3c';
+      povCtx.lineWidth = 2;
+      povCtx.stroke();
+    }
+
+    function renderPovScene() {
+      const W = povCanvas.width;
+      const H = povCanvas.height;
+      const topH = 490;
+
+      // Parede com ripado acústico
+      const wallGrad = povCtx.createLinearGradient(0, 0, 0, 235);
+      wallGrad.addColorStop(0, '#181513');
+      wallGrad.addColorStop(1, '#3b291d');
+      povCtx.fillStyle = wallGrad;
+      povCtx.fillRect(0, 0, W, 235);
+
+      for (let x = 0; x < W; x += 20) {
+        povCtx.fillStyle = 'rgba(0,0,0,0.42)';
+        povCtx.fillRect(x, 0, 9, 235);
+      }
+
+      // Chão de madeira
+      const floorGrad = povCtx.createLinearGradient(0, 235, 0, topH);
+      floorGrad.addColorStop(0, '#8d5b33');
+      floorGrad.addColorStop(1, '#5c381c');
+      povCtx.fillStyle = floorGrad;
+      povCtx.fillRect(0, 235, W, topH - 235);
+
+      // Tapete roxo do baterista
+      povCtx.fillStyle = '#3b2f54';
+      povCtx.beginPath();
+      povCtx.roundRect(92, 248, 576, 235, 26);
+      povCtx.fill();
+
+      // Bombo central (atrás)
+      drawWoodDrum(395, 338, 108, 66, 78, hitEnergy.kick, 'KICK');
+
+      // Pratos
+      drawBrassCymbal(255, 165, 105, 46, hitEnergy.crash, 'CRASH');
+      drawBrassCymbal(605, 215, 112, 50, hitEnergy.ride, 'RIDE');
+      drawBrassCymbal(155, 332, 78, 36, hitEnergy.hihat, 'HI-HAT');
+
+      // Toms e tarola
+      drawWoodDrum(330, 270, 58, 39, 44, hitEnergy.tom1, 'TOM 1');
+      drawWoodDrum(452, 270, 60, 40, 46, hitEnergy.tom2, 'TOM 2');
+      drawWoodDrum(292, 396, 82, 54, 54, hitEnergy.snare, 'SNARE');
+      drawWoodDrum(552, 402, 92, 60, 68, hitEnergy.floortom, 'FLOOR TOM');
+
+      // Pernas (jeans em POV)
+      povCtx.fillStyle = '#2563eb';
+      povCtx.beginPath();
+      povCtx.roundRect(225, 428, 96, 72, 18);
+      povCtx.roundRect(435, 428, 96, 72, 18);
+      povCtx.fill();
+
+      // Alvos das baquetas conforme o último golpe
+      const leftTarget = hitEnergy.snare >= hitEnergy.tom1
+        ? { x: 292, y: 396, e: hitEnergy.snare }
+        : { x: 330, y: 270, e: hitEnergy.tom1 };
+
+      const rightPriority = [
+        { x: 155, y: 332, e: hitEnergy.hihat },
+        { x: 255, y: 165, e: hitEnergy.crash },
+        { x: 605, y: 215, e: hitEnergy.ride },
+        { x: 452, y: 270, e: hitEnergy.tom2 },
+        { x: 552, y: 402, e: hitEnergy.floortom }
+      ].sort((a, b) => b.e - a.e)[0];
+
+      drawStickAndHand(335, 456, leftTarget.x, leftTarget.y, leftTarget.e, true);
+      drawStickAndHand(460, 456, rightPriority.x, rightPriority.y, rightPriority.e, false);
+
+      // Divisor para o painel inferior dos pés e pedal do bombo
+      povCtx.fillStyle = '#0f172a';
+      povCtx.fillRect(0, topH, W, 10);
+
+      // Painel inferior: chão + bombo lateral + batedor + pés
+      povCtx.fillStyle = '#6f4829';
+      povCtx.fillRect(0, topH + 10, W, H - topH - 10);
+      povCtx.fillStyle = '#2d233d';
+      povCtx.fillRect(60, topH + 22, 640, 162);
+
+      // Bombo lateral (visão do batedor)
+      drawWoodDrum(530, 595, 96, 68, 36, hitEnergy.kick, 'BASS DRUM');
+
+      // Pedal e batedor do bombo
+      const pedalLift = hitEnergy.kick * 22;
+      povCtx.fillStyle = '#475569';
+      povCtx.fillRect(340, 632 - pedalLift * 0.4, 98, 14);
+
+      const beaterAngle = -0.35 + hitEnergy.kick * 0.92;
+      povCtx.save();
+      povCtx.translate(425, 642);
+      povCtx.rotate(beaterAngle);
+      povCtx.strokeStyle = '#e2e8f0';
+      povCtx.lineWidth = 5;
+      povCtx.beginPath();
+      povCtx.moveTo(0, 0);
+      povCtx.lineTo(0, -72);
+      povCtx.stroke();
+      povCtx.fillStyle = '#f8fafc';
+      povCtx.beginPath();
+      povCtx.arc(0, -72, 13, 0, Math.PI * 2);
+      povCtx.fill();
+      povCtx.restore();
+
+      // Pés (jeans + meias riscadas + ténis pretos)
+      const drawFoot = (x, y, liftAmt) => {
+        povCtx.fillStyle = '#1d4ed8';
+        povCtx.fillRect(x - 20, y - 78, 40, 42);
+        povCtx.fillStyle = '#f8fafc';
+        povCtx.fillRect(x - 18, y - 38, 36, 8);
+        povCtx.fillStyle = '#0f172a';
+        povCtx.fillRect(x - 18, y - 30, 36, 7);
+        povCtx.fillStyle = '#f8fafc';
+        povCtx.fillRect(x - 18, y - 23, 36, 6);
+        povCtx.fillStyle = '#0f172a';
+        povCtx.beginPath();
+        povCtx.roundRect(x - 22, y - 17 - liftAmt, 74, 22, 7);
+        povCtx.fill();
+      };
+      drawFoot(255, 644, hitEnergy.hihat * 16);
+      drawFoot(362, 648, hitEnergy.kick * 18);
+
+      // Badges ativos (R, L, RF, LF)
+      activeBadges.forEach(({ inst, limb }) => {
+        const yOff = inst.id === 'kick' ? -hitEnergy.kick * 14 : -hitEnergy[inst.id] * 10;
+        povCtx.fillStyle = LIMB_COLORS[limb] || '#fff';
+        povCtx.beginPath();
+        povCtx.arc(inst.kitX, inst.kitY + yOff, 15, 0, Math.PI * 2);
+        povCtx.fill();
+        povCtx.strokeStyle = '#111';
+        povCtx.lineWidth = 2;
+        povCtx.stroke();
+        povCtx.fillStyle = '#111';
+        povCtx.font = '800 10px system-ui, sans-serif';
+        povCtx.textAlign = 'center';
+        povCtx.fillText(limb, inst.kitX, inst.kitY + yOff + 4);
+      });
+
+      // Decaimento suave
+      Object.keys(hitEnergy).forEach(k => {
+        hitEnergy[k] = Math.max(0, hitEnergy[k] - 0.085);
+      });
+      if (activeBadges.length && Object.values(hitEnergy).every(v => v < 0.15)) {
+        activeBadges.length = 0;
+      }
+
+      requestAnimationFrame(renderPovScene);
+    }
+
+    // Clique direto nas peças do canvas POV
+    povCanvas.addEventListener('click', (e) => {
+      const rect = povCanvas.getBoundingClientRect();
+      const x = (e.clientX - rect.left) * (povCanvas.width / rect.width);
+      const y = (e.clientY - rect.top) * (povCanvas.height / rect.height);
+
+      const hitPiece = INSTRUMENTS.find(inst => {
+        const dx = (x - inst.kitX) / inst.rx;
+        const dy = (y - inst.kitY) / inst.ry;
+        return dx * dx + dy * dy <= 1.15;
+      });
+      if (!hitPiece) return;
+
+      const limb = hitPiece.id === 'kick' ? (activeBrush === 'LF' ? 'LF' : 'RF') : activeBrush;
+      playSound(hitPiece.id);
+      flashKit([{ inst: hitPiece, limb }]);
+    });
+
+    // ==============================
+    // GRELHA E PAUTA
+    // ==============================
     function renderGrid() {
       const total = numBars * STEPS_PER_BAR;
       const container = document.getElementById('gridRows');
       container.innerHTML = '';
       const labels = ['1', 'e', '+', 'a', '2', 'e', '+', 'a', '3', 'e', '+', 'a', '4', 'e', '+', 'a'];
 
-      // Cabeçalho
       const headerRow = document.createElement('div');
       headerRow.className = 'grid-row';
       const corner = document.createElement('div');
@@ -647,7 +821,6 @@
       }
       container.appendChild(headerRow);
 
-      // Linhas de instrumentos
       INSTRUMENTS.forEach(inst => {
         const row = document.createElement('div');
         row.className = 'grid-row';
@@ -708,7 +881,6 @@
         return node;
       };
 
-      // Cursor da pauta
       svg.appendChild(el('rect', {
         id: 'staffPlayhead',
         x: LABEL_W + currentStep * CELL_W,
@@ -718,12 +890,10 @@
         fill: 'rgba(59,130,246,0.18)'
       }));
 
-      // 5 linhas do pentagrama
       [36, 50, 64, 78, 92].forEach(y => {
         svg.appendChild(el('line', { x1: 10, x2: width - 10, y1: y, y2: y, stroke: '#334155', 'stroke-width': 1.2 }));
       });
 
-      // Clave neutra + 4/4
       svg.appendChild(el('rect', { x: 24, y: 48, width: 6, height: 32, fill: '#0f172a' }));
       svg.appendChild(el('rect', { x: 35, y: 48, width: 6, height: 32, fill: '#0f172a' }));
       const t4a = el('text', { x: 58, y: 58, 'font-size': 18, 'font-weight': 800, fill: '#0f172a', 'text-anchor': 'middle' });
@@ -733,7 +903,6 @@
       svg.appendChild(t4a);
       svg.appendChild(t4b);
 
-      // Divisórias de barra e tempo
       for (let s = 0; s <= total; s++) {
         const x = LABEL_W + s * CELL_W;
         if (s % 16 === 0) {
@@ -743,7 +912,6 @@
         }
       }
 
-      // Barras horizontais de ligação (beams) por tempo de 4/4
       const beamTopY = 12;
       const totalBeats = total / 4;
       for (let b = 0; b < totalBeats; b++) {
@@ -751,8 +919,7 @@
         const activeSteps = [];
         for (let i = 0; i < 4; i++) {
           const s = startStep + i;
-          const hasNote = INSTRUMENTS.some(inst => pattern[inst.id][s]);
-          if (hasNote) activeSteps.push(s);
+          if (INSTRUMENTS.some(inst => pattern[inst.id][s])) activeSteps.push(s);
         }
         if (activeSteps.length >= 2) {
           const x1 = LABEL_W + activeSteps[0] * CELL_W + CELL_W / 2 + 5;
@@ -762,7 +929,6 @@
         }
       }
 
-      // Notas e hastes
       for (let s = 0; s < total; s++) {
         const cx = LABEL_W + s * CELL_W + CELL_W / 2;
         const stepHits = INSTRUMENTS.filter(inst => pattern[inst.id][s]);
@@ -801,7 +967,6 @@
       const beat = Math.floor((currentStep % 16) / 4) + 1;
       document.getElementById('statusLabel').textContent = `Bar ${bar} / ${numBars} · Beat ${beat}`;
 
-      // Scroll horizontal automático sincronizado
       const gs = document.getElementById('gridScroll');
       const ss = document.getElementById('staffScroll');
       const targetLeft = Math.max(0, x - gs.clientWidth / 2 + CELL_W);
@@ -841,13 +1006,11 @@
         isPlaying = true;
         btn.textContent = 'Stop';
         btn.classList.add('playing');
-        const intervalMs = (60 / bpm / 4) * 1000;
         stepTick();
-        timerId = setInterval(stepTick, intervalMs);
+        timerId = setInterval(stepTick, (60 / bpm / 4) * 1000);
       }
     }
 
-    // Eventos
     document.getElementById('playBtn').addEventListener('click', togglePlay);
     window.addEventListener('keydown', e => {
       if (e.code === 'Space' && e.target.tagName !== 'INPUT') {
@@ -857,8 +1020,7 @@
     });
 
     document.getElementById('bpmInput').addEventListener('input', e => {
-      const val = Math.max(40, Math.min(220, Number(e.target.value) || 84));
-      bpm = val;
+      bpm = Math.max(40, Math.min(220, Number(e.target.value) || 84));
       if (isPlaying) {
         clearInterval(timerId);
         timerId = setInterval(stepTick, (60 / bpm / 4) * 1000);
@@ -898,26 +1060,15 @@
       });
     });
 
-    document.querySelectorAll('.drum-piece').forEach(piece => {
-      piece.addEventListener('click', () => {
-        const inst = INSTRUMENTS.find(i => i.id === piece.dataset.inst);
-        if (!inst) return;
-        const limb = inst.id === 'kick' ? (activeBrush === 'LF' ? 'LF' : 'RF') : activeBrush;
-        playSound(inst.id);
-        flashKit([{ inst, limb }]);
-      });
-    });
-
-    // Sincronizar scroll manual entre grelha e pauta
     const gridScroll = document.getElementById('gridScroll');
     const staffScroll = document.getElementById('staffScroll');
     gridScroll.addEventListener('scroll', () => { staffScroll.scrollLeft = gridScroll.scrollLeft; });
     staffScroll.addEventListener('scroll', () => { gridScroll.scrollLeft = staffScroll.scrollLeft; });
 
-    // Arranque
     initPattern();
     renderGrid();
     renderStaff();
+    requestAnimationFrame(renderPovScene);
   </script>
 </body>
 </html>
